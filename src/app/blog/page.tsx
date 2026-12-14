@@ -4,7 +4,7 @@ import { PostCard } from '@/components/content/Cards'
 import { PageHeader } from '@/components/content/PageHeader'
 import { BlogExplorer } from '@/components/content/BlogExplorer'
 import { posts, series, seriesParts, seriesTopic, postTopic, topicInfo, usedTopics } from '@/lib/content'
-import { blogRadar } from '@/lib/radar'
+import { blogBrief } from '@/lib/brief'
 
 export const metadata: Metadata = { title: 'Blog', description: 'Field notes on offensive and defensive security, DevOps and networking, organised by topic.' }
 
@@ -23,7 +23,7 @@ export default function BlogPage() {
 
   return (
     <main>
-      <PageHeader index="02" kicker="blog" title="Field notes." radar={blogRadar()}>
+      <PageHeader index="02" kicker="blog" title="Field notes." brief={blogBrief()}>
         Answers to my own questions, written down so they stick. Browse by topic, follow a series, or search.
       </PageHeader>
       <Container className="py-14">

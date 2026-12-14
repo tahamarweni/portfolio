@@ -84,7 +84,7 @@ export function Nav() {
           </ul>
 
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-            <span className="hidden items-center gap-2 px-2 font-mono text-[0.68rem] tabular-nums tracking-wide text-paper/45 lg:flex" title="local time, Tunis">
+            <span className="hidden items-center gap-2 whitespace-nowrap px-2 font-mono text-[0.68rem] tabular-nums tracking-wide text-paper/45 2xl:flex" title="local time, Tunis">
               <span className="relative flex size-1.5">
                 <span className="absolute inset-0 animate-ping rounded-full bg-paper/40" />
                 <span className="relative size-1.5 rounded-full bg-paper/70" />
