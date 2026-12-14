@@ -1,6 +1,6 @@
 'use client'
 import Image from 'next/image'
-import { useRef } from 'react'
+import { useId, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { cn } from '@/lib/cn'
 
@@ -18,8 +18,8 @@ export type PathEntry = {
 }
 
 /**
- * The path, drawn as Dhu al-Fiqar standing upright: hilt at the start, light travelling
- * down the blade as you scroll, and the forked tip at the present, splitting into the two stances.
+ * The path, drawn as Dhu al-Fiqar standing upright in fine line: hilt at the start, light running
+ * down the edge as you scroll, and the forked tip at the present, splitting into the two stances.
  */
 export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -27,39 +27,45 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
   const fill = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
 
   return (
-    <div ref={ref} className="relative pb-40">
-      {/* hilt */}
-      <svg viewBox="0 0 64 96" className="absolute left-[3px] top-0 w-[44px] md:left-1/2 md:-translate-x-1/2 md:w-[64px]" aria-hidden>
-        <circle cx="32" cy="10" r="7" fill="#2a2724" stroke="#bdb6ae" strokeWidth="1.5" />
-        <rect x="27" y="17" width="10" height="58" rx="2" fill="#1c1a19" stroke="#6f6a65" />
-        {[24, 34, 44, 54, 64].map((y) => <path key={y} d={`M27 ${y} L37 ${y + 6}`} stroke="#6f6a65" strokeWidth="1.2" />)}
-        <path fill="#bdb6ae" d="M32 75 C14 79 8 87 5 94 L9 96 C13 90 21 86 32 86 C43 86 51 90 55 96 L59 94 C56 87 50 79 32 75 Z" />
+    <div ref={ref} className="relative pb-48">
+      {/* hilt, line-drawn: ring, pommel, ringed grip, crescent guard swept toward the blade */}
+      <svg viewBox="0 0 40 92" className="absolute left-[18px] top-0 w-[34px] -translate-x-1/2 overflow-visible md:left-1/2 md:w-[40px]" aria-hidden
+        fill="none" stroke="var(--color-paper)" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="20" cy="5" r="3.4" strokeWidth="0.9" opacity="0.45" />
+        <path d="M16.4 18 C15 14.4 16.6 10.8 20 9.6 C23.4 10.8 25 14.4 23.6 18" strokeWidth="1" opacity="0.6" />
+        <path d="M17.2 18 V62 M22.8 18 V62" strokeWidth="0.9" opacity="0.55" />
+        {[26, 34, 42, 50, 58].map((y) => <path key={y} d={`M17.2 ${y} H22.8`} strokeWidth="0.6" opacity="0.28" />)}
+        <path d="M1.5 75.5 C8 67.5 32 67.5 38.5 75.5" strokeWidth="1.3" opacity="0.8" />
+        <path d="M6 72.5 C12 69 28 69 34 72.5" strokeWidth="0.6" opacity="0.3" />
+        <path d="M20 65 L23.4 70 L20 75 L16.6 70 Z" strokeWidth="0.9" opacity="0.85" />
+        <circle cx="20" cy="70" r="0.9" fill="var(--color-paper)" stroke="none" />
+        <path d="M16 75.5 L20 84 L24 75.5" strokeWidth="0.8" opacity="0.5" />
       </svg>
 
-      {/* blade */}
-      <div className="absolute bottom-[5rem] left-[18px] top-[62px] w-[14px] -translate-x-1/2 md:left-1/2 md:top-[90px]">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#5d5954] via-[#ece6df] to-[#5d5954] opacity-60" />
-        <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-[#6f6a65]" />
-        <motion.div style={{ height: fill }} className="absolute inset-x-0 top-0 bg-gradient-to-b from-transparent via-paper to-paper shadow-[0_0_24px_rgba(247,242,238,.55)]" />
+      {/* blade: spine and edge as hairlines; light runs down the edge as you scroll */}
+      <div className="absolute bottom-[110px] left-[18px] top-[70px] w-2 -translate-x-1/2 md:bottom-[120px] md:left-1/2 md:top-[82px]">
+        <div className="absolute inset-0 bg-gradient-to-b from-paper/[0.03] to-paper/[0.07]" />
+        <div className="absolute inset-y-0 left-0 w-px bg-paper/20" />
+        <div className="absolute inset-y-0 right-0 w-px bg-paper/35" />
+        <div className="absolute inset-y-0 left-[45%] w-px bg-paper/10" />
+        <motion.div style={{ height: fill }} className="absolute inset-x-0 top-0">
+          <div className="absolute inset-0 bg-gradient-to-b from-paper/0 to-paper/[0.12]" />
+          <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-paper/40 to-paper shadow-[0_0_8px_rgba(247,242,238,.6)]" />
+          <div className="absolute -bottom-1 right-[-3px] size-[7px] rounded-full bg-paper shadow-[0_0_14px_3px_rgba(247,242,238,.55)]" />
+        </motion.div>
       </div>
 
-      {/* forked tip at the present */}
-      <svg viewBox="0 0 32 80" className="absolute bottom-0 left-[3px] h-[5.2rem] w-[30px] md:left-1/2 md:-translate-x-1/2" aria-hidden>
-        <path fill="var(--color-signal)" d="M8.5 0 L16 0 L16 30 L1 79 Z" />
-        <path fill="var(--color-mint)" d="M16 0 L23.5 0 L31 79 L16 30 Z" />
-      </svg>
-      <div className="absolute bottom-6 left-14 flex gap-6 font-mono text-[0.65rem] uppercase tracking-[0.25em] md:left-1/2 md:-translate-x-1/2 md:gap-28">
-        <span className="text-signal-hi md:-translate-x-6">← offense</span>
-        <span className="text-mint-hi">defense →</span>
-      </div>
+      {/* the split tip at the present: the offense point runs longer than the defense point */}
+      <ForkedTip className="absolute bottom-0 left-[18px] h-[110px] w-[120px] -translate-x-1/2 md:hidden" view="90 0 120 110" />
+      <ForkedTip className="absolute bottom-0 left-1/2 hidden h-[120px] w-[300px] -translate-x-1/2 md:block" view="0 0 300 120" />
 
       <ol className="relative space-y-14 pt-32 md:space-y-20">
         {entries.map((e, i) => {
           const right = i % 2 === 1
           return (
-            <li key={e.title} data-stance={e.stance} className="relative grid md:grid-cols-2 md:gap-20">
-              <span className="absolute left-[18px] top-6 z-10 grid size-5 -translate-x-1/2 place-items-center rounded-full border border-[var(--accent)] bg-ink md:left-1/2">
-                <span className="size-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]" />
+            <li key={e.title} id={`path-${e.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`} data-stance={e.stance} className="relative grid scroll-mt-32 md:grid-cols-2 md:gap-20">
+              <span className="absolute left-[18px] top-6 z-10 grid size-4 -translate-x-1/2 rotate-45 place-items-center border border-[var(--accent)] bg-ink md:left-1/2">
+                <span className="size-1 bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]" />
               </span>
               <motion.article
                 initial={{ opacity: 0, x: right ? 30 : -30 }} whileInView={{ opacity: 1, x: 0 }}
@@ -94,5 +100,53 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
         })}
       </ol>
     </div>
+  )
+}
+
+/**
+ * The forked tip, in px units with the blade (8 wide) entering at x 146–154 on top. The left prong (offense)
+ * is the longer, curving out to y 104; the right (defense) stops short at y 86. Steel shades from the spine
+ * (left) to the polished edge (right), with a bevel line along the edge.
+ */
+function ForkedTip({ className, view }: { className?: string; view: string }) {
+  const id = useId().replace(/[:«»]/g, '')
+  const SHAPE = 'M146 0 C146 38 142 70 128 104 C137 88 145 72 149.2 58 C152 66 156 76 163 86 C158 66 154 40 154 0 Z'
+  return (
+    <svg viewBox={view} className={className} overflow="visible" aria-hidden>
+      <defs>
+        <linearGradient id={`st-${id}`} x1="0" y1="0" x2="1" y2="0" >
+          <stop offset="0" stopColor="#2a3047" />
+          <stop offset="0.55" stopColor="#58637f" />
+          <stop offset="1" stopColor="#dfe5f4" />
+        </linearGradient>
+        <linearGradient id={`fade-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0.22" />
+        </linearGradient>
+        <linearGradient id={`in-${id}`} x1="0" y1="0" x2="0" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#fff" stopOpacity="0.12" />
+          <stop offset="1" stopColor="#fff" stopOpacity="1" />
+        </linearGradient>
+        <mask id={`mk-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="130"><rect width="300" height="130" fill={`url(#in-${id})`} /></mask>
+        <filter id={`gl-${id}`} x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="5" /></filter>
+      </defs>
+      {/* glow at both points */}
+      <circle cx="128" cy="104" r="9" fill="var(--color-signal)" opacity="0.45" filter={`url(#gl-${id})`} />
+      <circle cx="163" cy="86" r="8" fill="var(--color-mint)" opacity="0.45" filter={`url(#gl-${id})`} />
+      {/* steel */}
+      <g mask={`url(#mk-${id})`}>
+        <path d={SHAPE} fill={`url(#st-${id})`} opacity="0.55" />
+        <path d={SHAPE} fill={`url(#fade-${id})`} />
+      </g>
+      {/* bevel: the polished edge catches light along each prong */}
+      <path d="M152.6 0 C152.6 36 150 56 149.4 60" fill="none" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.7" />
+      <path d="M151.4 64 C154 72 157.4 78 161 83.5" fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.7" />
+      <path d="M147.2 60 C143 74 137 88 130.4 100.6" fill="none" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="0.6" />
+      {/* outline */}
+      <path d={SHAPE.replace(' Z', '')} fill="none" stroke="var(--color-paper)" strokeOpacity="0.55" strokeWidth="0.8" strokeLinejoin="round" />
+      {/* the two edges */}
+      <path d="M144.6 46 C143 66 138 84 128 104" fill="none" stroke="var(--color-signal)" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M155 50 C156.6 64 159 75 163 86" fill="none" stroke="var(--color-mint)" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
   )
 }

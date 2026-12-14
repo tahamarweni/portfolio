@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { Container } from '@/components/ui/primitives'
 import { HtbCard } from '@/components/content/HtbCard'
 import { Reveal } from '@/components/home/Reveal'
-import { RavenArt } from '@/components/whoami/RavenHero'
+import { Portrait } from '@/components/whoami/Portrait'
+import { PageMap, type MapItem } from '@/components/whoami/PageMap'
 import { BladeTimeline, type PathEntry } from '@/components/whoami/BladeTimeline'
 import { Zulfiqar } from '@/components/brand/Zulfiqar'
 import { RavenMark } from '@/components/brand/RavenMark'
-import { Ravens } from '@/components/brand/Ravens'
 import { htb } from '@/lib/content'
 import { site, experience, education } from '@/lib/site'
 
@@ -50,15 +50,26 @@ const offClock = [
   },
 ] as const
 
+const entryId = (title: string) => `path-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+
+const pageMap: MapItem[] = [
+  { id: 'intro', label: 'whoami' },
+  { id: 'creed', label: 'creed' },
+  { id: 'path', label: 'path' },
+  ...[...path].reverse().filter((e) => e.kind === 'work').map((e) => ({ id: entryId(e.title), label: e.title, sub: true })),
+  { id: 'off-the-clock', label: 'off the clock' },
+  { id: 'board', label: 'on the board' },
+]
+
 export default function WhoamiPage() {
   return (
     <main>
       {/* ---------- the raven ---------- */}
-      <header className="relative isolate overflow-hidden pt-28 md:pt-32">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[38rem] opacity-70"><Ravens count={9} rim="rgba(247,242,238,.14)" /></div>
+      <PageMap items={pageMap} />
+      <header id="intro" className="relative isolate scroll-mt-28 overflow-hidden pt-28 md:pt-32">
         <Container className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr]">
           <div className="relative z-10">
-            <div className="label flex items-center gap-3"><RavenMark className="size-5 text-paper" /> whoami</div>
+            <div className="label flex items-center gap-3"><RavenMark className="size-5" /> whoami</div>
             <h1 className="display mt-6 text-6xl leading-[0.95] text-paper md:text-8xl">Taha<br />Marouani</h1>
             <p className="arabic mt-3 text-4xl text-paper/60 md:text-5xl">طه المرواني</p>
             <p className="mt-8 max-w-xl text-xl leading-relaxed text-paper/85">
@@ -78,12 +89,12 @@ export default function WhoamiPage() {
               ))}
             </nav>
           </div>
-          <RavenArt />
+          <Portrait />
         </Container>
       </header>
 
       {/* ---------- creed ---------- */}
-      <section className="relative py-28 md:py-40">
+      <section id="creed" className="relative scroll-mt-20 py-28 md:py-40">
         <Container className="text-center">
           <Reveal>
             <p className="arabic text-[clamp(3rem,10vw,8rem)] leading-[1.4] text-paper">قيمة كل امرئ ما يحسنه</p>
@@ -100,7 +111,7 @@ export default function WhoamiPage() {
       </section>
 
       {/* ---------- the path ---------- */}
-      <section className="relative py-16">
+      <section id="path" className="relative scroll-mt-24 py-16">
         <Container>
           <Reveal className="mb-6 text-center">
             <div className="label">the path</div>
@@ -112,7 +123,7 @@ export default function WhoamiPage() {
       </section>
 
       {/* ---------- off the clock ---------- */}
-      <section className="py-28">
+      <section id="off-the-clock" className="scroll-mt-20 py-28">
         <Container>
           <Reveal className="mb-12">
             <div className="label">off the clock</div>
@@ -135,7 +146,7 @@ export default function WhoamiPage() {
       </section>
 
       {/* ---------- on the board ---------- */}
-      <section className="py-16">
+      <section id="board" className="scroll-mt-24 py-16">
         <Container className="grid items-center gap-12 md:grid-cols-[1fr_auto]">
           <Reveal>
             <div className="label">on the board</div>

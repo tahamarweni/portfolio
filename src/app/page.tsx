@@ -9,7 +9,7 @@ import { Unsheathe } from '@/components/home/Unsheathe'
 import { Container, SectionHead } from '@/components/ui/primitives'
 import { WriteupCard, PostRow, SeriesCard } from '@/components/content/Cards'
 import { posts, writeups, series, htb } from '@/lib/content'
-import { experience, arsenal } from '@/lib/site'
+import { experience } from '@/lib/site'
 
 export default function Home() {
   const featuredSeries = ['infra-kes7a', 'what-the-sigma'].map((s) => series.find((x) => x.slug === s)).filter((s) => s !== undefined)
@@ -26,7 +26,7 @@ export default function Home() {
         ]}
       />
 
-      <Marquee items={[...arsenal.offense.items, ...arsenal.defense.items]} />
+      <Marquee />
 
       <Unsheathe />
 

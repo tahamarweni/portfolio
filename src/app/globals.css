@@ -189,3 +189,16 @@ figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] + div {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Dhu al-Fiqar: a light that runs along the edge now and then; the two points breathe */
+.zf-glint { stroke-dasharray: 70 1000; stroke-dashoffset: 70; animation: zf-glint 7s cubic-bezier(.6,0,.3,1) infinite; }
+.zf-glint-late { animation-delay: 0.35s; }
+@keyframes zf-glint { 0%, 55% { stroke-dashoffset: 70; } 100% { stroke-dashoffset: -1000; } }
+.zf-pulse { animation: zf-pulse 4.5s ease-in-out infinite; }
+@keyframes zf-pulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .zf-glint { display: none; } .zf-pulse { animation: none; } }
+
+/* a quiet scrollbar for side panels */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: rgba(247, 242, 238, 0.14) transparent; }
+.scroll-thin::-webkit-scrollbar { width: 4px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(247, 242, 238, 0.14); border-radius: 4px; }

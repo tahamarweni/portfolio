@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { MDXContent } from '@/components/mdx'
 import { ArticleHero } from '@/components/content/ArticleHero'
-import { Toc, ReadingProgress } from '@/components/content/Toc'
+import { Toc } from '@/components/content/Toc'
 import { Tag } from '@/components/ui/primitives'
 import { posts, getPost, getSeries, seriesParts, adjacent, formatDate, postStance, postTopic, topicInfo } from '@/lib/content'
 import { cn } from '@/lib/cn'
@@ -30,7 +30,6 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
 
   return (
     <main data-stance={postStance(p)}>
-      <ReadingProgress />
       <ArticleHero cover={p.cover} title={p.title} summary={p.summary}
         crumbs={[{ label: 'blog', href: '/blog' }, { label: topic.slug, href: `/blog#${topic.slug}` }, ...(s ? [{ label: s.slug, href: s.url }] : [])]}>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs text-dim">
@@ -52,9 +51,9 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
           <MDXContent code={p.body} />
         </article>
         <aside className="hidden lg:block">
-          <div className="space-y-10 lg:sticky lg:top-28">
+          <div className="flex flex-col gap-8 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)]">
             {s && (
-              <div className="rounded-sm border border-line bg-ink-1 p-5">
+              <div className="shrink-0 rounded-sm border border-line bg-ink-1 p-5">
                 <div className="label mb-3">{'//'} series</div>
                 <Link href={s.url} className="display text-xl text-paper hover:text-[var(--accent-hi)]">{s.title}</Link>
                 <ol className="mt-4 space-y-2 text-sm">
@@ -69,13 +68,15 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
                 </ol>
               </div>
             )}
-            <Toc toc={p.toc} />
-            {p.tags.length > 0 && (
-              <div>
-                <div className="label mb-3">{'//'} tags</div>
-                <div className="flex flex-wrap gap-1.5">{p.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
-              </div>
-            )}
+            <div data-toc-scroll data-lenis-prevent className="scroll-thin min-h-0 flex-1 space-y-10 overflow-y-auto overscroll-contain pb-6 pr-2 pt-2 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-2rem),transparent)]">
+              <Toc toc={p.toc} />
+              {p.tags.length > 0 && (
+                <div>
+                  <div className="label mb-3">{'//'} tags</div>
+                  <div className="flex flex-wrap gap-1.5">{p.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
+                </div>
+              )}
+            </div>
           </div>
         </aside>
       </div>

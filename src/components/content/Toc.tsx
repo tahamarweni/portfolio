@@ -1,8 +1,6 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
-import { motion, useScroll, useSpring, useTransform } from 'motion/react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
-import { ZulfiqarTip } from '@/components/brand/Zulfiqar'
 
 type Item = { title: string; url: string; items: Item[] }
 
@@ -12,6 +10,15 @@ const flat = (items: Item[], depth = 0): { title: string; url: string; depth: nu
 export function Toc({ toc }: { toc: Item[] }) {
   const items = useMemo(() => flat(toc), [toc])
   const [active, setActive] = useState<string>()
+  const ref = useRef<HTMLElement>(null)
+  // keep the current section in view inside the side bar's own scroll area (never scrolls the page)
+  useEffect(() => {
+    const nav = ref.current, box = nav?.closest<HTMLElement>('[data-toc-scroll]')
+    const link = nav?.querySelector<HTMLElement>(`a[data-url="${CSS.escape(active ?? '')}"]`)
+    if (!box || !link) return
+    const top = box.scrollTop + link.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight * 0.35
+    box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+  }, [active])
   useEffect(() => {
     const els = items.map((i) => document.getElementById(decodeURIComponent(i.url.slice(1)))).filter((e): e is HTMLElement => !!e)
     const obs = new IntersectionObserver(
@@ -26,12 +33,12 @@ export function Toc({ toc }: { toc: Item[] }) {
   }, [items])
   if (!items.length) return null
   return (
-    <nav aria-label="Table of contents" className="text-sm">
+    <nav ref={ref} aria-label="Table of contents" className="text-sm">
       <div className="label mb-4">{'//'} contents</div>
       <ul className="space-y-1 border-l border-line">
         {items.map((i) => (
           <li key={i.url}>
-            <a href={i.url} style={{ paddingLeft: `${0.9 + i.depth * 0.8}rem` }}
+            <a href={i.url} data-url={i.url} style={{ paddingLeft: `${0.9 + i.depth * 0.8}rem` }}
               className={cn('-ml-px block border-l py-1 pr-2 leading-snug transition',
                 active === i.url ? 'border-[var(--accent)] text-paper' : 'border-transparent text-dim hover:text-mute')}>
               {i.title}
@@ -40,17 +47,5 @@ export function Toc({ toc }: { toc: Item[] }) {
         ))}
       </ul>
     </nav>
-  )
-}
-
-export function ReadingProgress() {
-  const { scrollYProgress } = useScroll()
-  const p = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
-  const width = useTransform(p, (v) => `${v * 100}%`)
-  // a blade that grows as you read, with Zulfiqar's forked tip at its head
-  return (
-    <motion.div style={{ width }} className="fixed left-0 top-0 z-[60] h-[3px] bg-gradient-to-r from-transparent via-paper/60 to-paper/90 shadow-[0_0_10px_rgba(247,242,238,.4)]">
-      <ZulfiqarTip className="absolute -right-[22px] -top-[3.5px] h-[10px] w-[24px]" />
-    </motion.div>
   )
 }

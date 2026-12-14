@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { MDXContent } from '@/components/mdx'
 import { Mitre } from '@/components/mdx/KillChain'
 import { ArticleHero } from '@/components/content/ArticleHero'
-import { Toc, ReadingProgress } from '@/components/content/Toc'
+import { Toc } from '@/components/content/Toc'
 import { Difficulty, Tag } from '@/components/ui/primitives'
 import { writeups, getWriteup, adjacent, formatDate, label, writeupStance } from '@/lib/content'
 
@@ -38,7 +38,6 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
 
   return (
     <main data-stance={stance}>
-      <ReadingProgress />
       <ArticleHero cover={w.cover} title={w.title} summary={w.summary}
         crumbs={[{ label: 'writeups', href: '/writeups' }, { label: w.slug, href: w.url }]}>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -60,8 +59,8 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
         </article>
 
         <aside className="hidden lg:block">
-          <div className="space-y-10 lg:sticky lg:top-28">
-            <div className="brackets rounded-sm border border-line bg-ink-1 p-5">
+          <div className="flex flex-col gap-8 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)]">
+            <div className="brackets shrink-0 rounded-sm border border-line bg-ink-1 p-5">
               <div className="label mb-4 flex items-center justify-between">{'//'} target dossier <span className="size-1.5 animate-pulse rounded-full bg-[var(--accent)]" /></div>
               <dl className="space-y-3 text-sm">
                 {dossier.filter(([, v]) => v).map(([k, v]) => (
@@ -73,13 +72,16 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
               </dl>
               {w.mitre.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4">{w.mitre.map((m) => <Mitre key={m} id={m} />)}</div>}
             </div>
-            <div className="hidden lg:block"><Toc toc={w.toc} /></div>
-            {w.tags.length > 0 && (
-              <div>
-                <div className="label mb-3">{'//'} techniques</div>
-                <div className="flex flex-wrap gap-1.5">{w.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
-              </div>
-            )}
+            {/* contents and techniques scroll on their own, so the current section is always in sight */}
+            <div data-toc-scroll data-lenis-prevent className="scroll-thin min-h-0 flex-1 space-y-10 overflow-y-auto overscroll-contain pb-6 pr-2 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-2rem),transparent)] pt-2">
+              <Toc toc={w.toc} />
+              {w.tags.length > 0 && (
+                <div>
+                  <div className="label mb-3">{'//'} techniques</div>
+                  <div className="flex flex-wrap gap-1.5">{w.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
+                </div>
+              )}
+            </div>
           </div>
         </aside>
       </div>

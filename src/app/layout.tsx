@@ -8,6 +8,8 @@ import { Footer } from '@/components/layout/Footer'
 import { CommandPalette, type SearchItem } from '@/components/layout/CommandPalette'
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { Ambient } from '@/components/layout/Ambient'
+import { Sky } from '@/components/ravens/Sky'
+import { SwordProgress } from '@/components/brand/SwordProgress'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -38,6 +40,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh overflow-x-hidden">
         <SmoothScroll />
         <Ambient />
+        <Sky />
+        <SwordProgress />
         <Nav />
         {children}
         <Footer />

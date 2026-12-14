@@ -2,9 +2,10 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import DecryptedText from '@/components/reactbits/DecryptedText'
 import { site } from '@/lib/site'
+import { RoleIcon, roleStance } from './RoleIcon'
 
 const FaultyTerminal = dynamic(() => import('@/components/reactbits/FaultyTerminal'), { ssr: false })
 
@@ -53,8 +54,16 @@ export function Hero({ stats }: { stats: { label: string; value: string }[] }) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.8 }}
           className="mt-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
           <div className="max-w-xl">
-            <div className="flex h-8 items-center font-mono text-base text-paper md:text-lg">
+            <div className="flex h-10 items-center font-mono text-base text-paper md:text-lg">
               <span className="mr-3 text-signal">❯</span>
+              <span data-stance={roleStance(site.roles[role])} className="relative mr-3 grid size-9 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent-hi)] shadow-[0_0_24px_-6px_var(--accent)]">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span key={role} initial={{ opacity: 0, y: 14, scale: 0.7 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -14, scale: 0.7 }}
+                    transition={{ duration: 0.45, ease }} className="grid place-items-center">
+                    <RoleIcon role={site.roles[role]} className="size-5" />
+                  </motion.span>
+                </AnimatePresence>
+              </span>
               <DecryptedText key={role} text={site.roles[role]} animateOn="view" sequential speed={35} revealDirection="start"
                 className="text-paper" encryptedClassName="text-mint/70" />
               <span className="ml-1 inline-block h-5 w-2 animate-blink bg-paper/80" />

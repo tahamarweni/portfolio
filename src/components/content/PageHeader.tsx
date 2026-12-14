@@ -10,7 +10,8 @@ export function PageHeader({ index, kicker, title, children, background, graph, 
   aside?: ReactNode
 }) {
   return (
-    <header className="relative isolate overflow-hidden border-b border-line pt-32 pb-12 md:pt-36 md:pb-16">
+    <header className="relative isolate overflow-hidden pt-32 pb-12 md:pt-36 md:pb-16">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-paper/15 to-transparent" />
       {background && <BackgroundFx kind={background} />}
       <div className={`mx-auto grid max-w-6xl gap-8 px-5 md:px-6 ${graph ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center' : ''}`}>
         <div>
