@@ -18,13 +18,7 @@ export default function Home() {
   return (
     <main>
       <Cursor />
-      <Hero
-        stats={[
-          { label: 'htb rank', value: htb.rank },
-          { label: 'root owns', value: String(htb.systemOwns) },
-          { label: 'global', value: `#${htb.ranking}` },
-        ]}
-      />
+      <Hero />
 
       <Marquee />
 

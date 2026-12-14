@@ -1,17 +1,17 @@
 'use client'
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'motion/react'
 import DecryptedText from '@/components/reactbits/DecryptedText'
 import { site, oneLiner } from '@/lib/site'
 import { RoleIcon, roleStance } from './RoleIcon'
+import { HeroJumps } from './HeroJumps'
 
 const FaultyTerminal = dynamic(() => import('@/components/reactbits/FaultyTerminal'), { ssr: false })
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-export function Hero({ stats }: { stats: { label: string; value: string }[] }) {
+export function Hero() {
   const [role, setRole] = useState(0)
   useEffect(() => {
     const id = setInterval(() => setRole((r) => (r + 1) % site.roles.length), 3600)
@@ -32,15 +32,7 @@ export function Hero({ stats }: { stats: { label: string; value: string }[] }) {
       <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink to-transparent" />
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pt-28 pb-16 md:px-6">
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}
-          className="label flex items-center gap-3">
-          <span className="flex items-center gap-2 text-mint-hi"><span className="size-1.5 animate-pulse rounded-full bg-mint-hi" />online</span>
-          <span className="h-px w-8 bg-line-2" />
-          <span>operator profile</span>
-          <span className="hidden text-dim sm:inline">· {site.location}</span>
-        </motion.div>
-
-        <h1 className="mt-8 text-paper">
+        <h1 className="text-paper">
           <motion.span initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.1 }}
             className="display block text-[clamp(3.2rem,11vw,9.5rem)] leading-[0.92]">
             Taha
@@ -52,8 +44,8 @@ export function Hero({ stats }: { stats: { label: string; value: string }[] }) {
         </h1>
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.8 }}
-          className="mt-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
-          <div className="max-w-xl">
+          className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-[1fr_auto] md:items-end">
+          <div className="min-w-0 max-w-xl">
             <div className="flex h-10 items-center font-mono text-base text-paper md:text-lg">
               <span className="mr-3 text-signal">❯</span>
               <span data-stance={roleStance(site.roles[role])} className="relative mr-3 grid size-9 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent-hi)] shadow-[0_0_24px_-6px_var(--accent)]">
@@ -71,23 +63,8 @@ export function Hero({ stats }: { stats: { label: string; value: string }[] }) {
             <p className="mt-5 text-pretty text-mute md:text-lg">
               Cloud security and DevSecOps. {oneLiner} Writeups, research and field notes from both sides of the wire.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3 font-mono text-sm">
-              <Link href="/writeups" className="cursor-target group relative overflow-hidden rounded-sm border border-mint/50 bg-mint/10 px-5 py-3 text-paper transition hover:bg-mint hover:text-ink">
-                <span className="relative">./writeups --latest</span>
-              </Link>
-              <Link href="/whoami" className="cursor-target rounded-sm border border-line-2 px-5 py-3 text-mute transition hover:border-paper hover:text-paper">
-                cat whoami.md
-              </Link>
-            </div>
           </div>
-          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line font-mono md:grid-cols-1 md:w-56">
-            {stats.map((s) => (
-              <div key={s.label} className="bg-ink/80 px-4 py-3 backdrop-blur">
-                <dt className="text-[0.6rem] uppercase tracking-[0.18em] text-dim">{s.label}</dt>
-                <dd className="mt-0.5 text-lg text-paper">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <HeroJumps />
         </motion.div>
       </div>
 

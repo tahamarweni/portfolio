@@ -9,6 +9,7 @@ import { CommandPalette, type SearchItem } from '@/components/layout/CommandPale
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { Ambient } from '@/components/layout/Ambient'
 import { focusScript } from '@/lib/focus'
+import { TargetFlash } from '@/components/layout/TargetFlash'
 import { Sky } from '@/components/ravens/Sky'
 import { SwordProgress } from '@/components/brand/SwordProgress'
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh overflow-x-hidden">
         <SmoothScroll />
         <Ambient />
+        <TargetFlash />
         <Sky />
         <SwordProgress />
         <Nav />

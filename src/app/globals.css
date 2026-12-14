@@ -207,3 +207,15 @@ figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] + div {
 .scroll-thin::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-paper) 14%, transparent); border-radius: 4px; }
 
 @keyframes wf-in { from { opacity: 0; transform: translateY(3px); } }
+
+/* arriving from a link to one exact paragraph: it glows once in its accent, then settles */
+@keyframes target-flash {
+  from { outline-color: color-mix(in oklab, var(--accent, #55a185) 70%, transparent); background-color: color-mix(in oklab, var(--accent, #55a185) 9%, transparent); }
+  to { outline-color: transparent; background-color: transparent; }
+}
+.target-flash { scroll-margin-top: 8rem; }
+.target-flash:target, .target-flash.is-target, li[id^="path-"]:target > article, li[id^="path-"].is-target > article {
+  outline: 1px solid transparent; outline-offset: 8px; border-radius: 6px;
+  animation: target-flash 2.8s ease-out 0.5s both;
+}
+li[id^="path-"]:target > article, li[id^="path-"].is-target > article { outline-offset: 18px; }
