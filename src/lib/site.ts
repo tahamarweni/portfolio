@@ -170,6 +170,24 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    name: 'Multi-Tenant SaaS Pentest — Hotel Property Management Platform',
+    stance: 'offense',
+    status: 'classified',
+    distinction: 'Triggered a GDPR Article 33 breach assessment',
+    summary:
+      'Authorized black-box penetration test of a commercial multi-tenant hotel property-management SaaS serving a European hotel group — 19 properties across 3 countries. A single API layer exposed unauthenticated access to all 19 production databases, reachable without any credentials.',
+    points: [
+      'Tenant-isolation bypass: a single API endpoint resolved queries against all 19 hotel databases, though the vendor’s connection list presented only 8 tenants — 11 properties were reachable but hidden from the management interface.',
+      '15+ unauthenticated REST endpoints exposed 113-field guest profiles — full names, passport / ID and fiscal numbers, dates of birth, digital signatures, billing amounts and room assignments — an estimated 370,000+ guest records across the platform.',
+      'Novel zero-write schema oracle: two invalid foreign-key values in one INSERT always aborted the transaction while MSSQL error messages disclosed table, column and constraint names — mapping the full relational schema without creating a single record.',
+      'A connection-string injection in the caching layer became a blind file-existence oracle across the production Windows server, confirming the config files that held every tenant’s database connection string.',
+      'Stored-XSS-to-session-hijack chain: an unauthenticated reservation carried a payload that ran inside a staff member’s authenticated dashboard, yielding a session token and 58 authenticated API controllers — guest data, payment cards, door-lock management and audit logs.',
+      'Bypassed Cloudflare’s managed JS challenge and WAF via a content-type / referrer combination, and reached the origin directly past the CDN; unauthenticated SignalR hubs leaked real-time POS events and exposed server methods (reload / operational DoS) across every property at once.',
+      'GDPR Article 33–34 impact: passport, fiscal and billing data reachable without authentication across 19 databases in 3 countries — a notifiable personal-data breach with Article 83(5) exposure. Mapped the vendor’s internal topology (SQL instances, AD forest, an end-of-life Exchange 2013) to show one supplier’s posture governed all 19 properties.',
+    ],
+    stack: ['Multi-tenant SaaS', 'BOLA / IDOR', 'API security', 'Error-based oracle (MSSQL)', 'Cloudflare WAF bypass', 'SignalR exploitation', 'XSS → session hijack', 'GDPR Art. 33/34', 'Supply-chain risk', 'Black-box pentest', 'IIS / ASP.NET'],
+  },
+  {
     name: 'Azure Attack Path Analysis',
     stance: 'defense',
     status: 'active',
