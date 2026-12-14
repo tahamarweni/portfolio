@@ -72,9 +72,6 @@ export default function WhoamiPage() {
             </p>
             <p className="mt-4 font-mono text-xs uppercase tracking-[0.2em] text-dim">{site.location} · {site.relocation}</p>
             <nav className="mt-10 flex flex-wrap gap-x-7 gap-y-3 font-mono text-sm">
-              <a href={site.cv} className="cursor-target group text-paper">
-                <span className="border-b border-mint pb-0.5 transition group-hover:border-paper">curriculum vitae</span> <span className="text-mint">↓</span>
-              </a>
               {Object.entries(site.socials).map(([k, v]) => (
                 <a key={k} href={v} target="_blank" rel="noreferrer" className="cursor-target text-mute transition hover:text-paper">{k} ↗</a>
               ))}
@@ -239,7 +236,7 @@ export default function WhoamiPage() {
           <Reveal>
             <div className="label">open a channel</div>
             <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Write to me.</h2>
-            <a href={`mailto:${site.email}`} className="cursor-target mt-8 inline-block break-all border-b border-[var(--accent)] pb-1 font-mono text-paper transition hover:text-mint-hi">{site.email}</a>
+            <a href={site.socials.linkedin} target="_blank" rel="noreferrer" className="cursor-target mt-8 inline-block border-b border-[var(--accent)] pb-1 font-mono text-paper transition hover:text-mint-hi">message me on linkedin ↗</a>
             <p className="mt-5 text-mute">{site.location}, {site.relocation}.</p>
           </Reveal>
           <Reveal delay={0.1}>

@@ -12,8 +12,6 @@ export const site = {
   roles: ['Cloud Security & DevSecOps', 'Penetration Testing', 'Detection Engineering', 'Red Team Infrastructure', 'DFIR & Threat Hunting'],
   location: 'Ben Arous, Tunisia',
   relocation: 'open to relocating to Paris',
-  email: 'taha.marouani@etudiant-enit.utm.tn',
-  cv: '/taha-marouani-cv.pdf',
   socials: {
     github: 'https://github.com/tahamarweni',
     linkedin: 'https://www.linkedin.com/in/taha-marouani',
@@ -65,7 +63,7 @@ export type Experience = {
   links?: { label: string; href: string }[]
 }
 
-/** in the order of the CV: the ongoing job first */
+/** most recent first: the two ongoing roles (Auvelisse, freelance) side by side, then the internships, then the club */
 export const experience: Experience[] = [
   {
     org: 'Auvelisse',
@@ -83,6 +81,23 @@ export const experience: Experience[] = [
       'Take part in the architecture decisions on how the platform scales and evolves, across cloud and on-premise hardware.',
     ],
     stack: ['Kubernetes', 'GitOps', 'Infrastructure as code', 'Policy-as-code', 'Network policies', 'Runtime security', 'Certificates', 'Warpgate'],
+  },
+  {
+    org: 'Freelance',
+    role: 'Cloud & Infrastructure Security Consultant',
+    period: 'Sep 2024 — Now',
+    start: '2024-09',
+    stance: 'offense',
+    headline: 'Startups and SMEs whose infrastructure grew faster than their security',
+    points: [
+      'Same method for every client: a written scope, a black-box test, a white-box review, findings rated on impact, likelihood and effort, a safe order of fixes, then a re-test.',
+      'Black-box and white-box penetration tests of SME networks (10–20 hosts per VLAN): reconnaissance, exploitation, post-exploitation, privilege escalation.',
+      'Patched CVEs and network misconfigurations (segmentation, VLANs, firewall rules, Wi-Fi); hardened IAM on Azure, AWS and GCP, removing standing privileges, with remediation plans prioritised by risk (CVSS).',
+      'DevSecOps audits of CI/CD pipelines: exposed secrets, over-permissive tokens, unsafe deployment practices, with recommendations on which scanners and controls to adopt.',
+      'CI/CD, infrastructure pipelines and the security of database access for a database-platform startup.',
+      'Purple team exercises replaying APT techniques with the client’s defenders: what an attacker really reaches, and what detection actually sees.',
+    ],
+    stack: ['Pentest', 'Cloud IAM', 'Network segmentation', 'CI/CD security', 'Purple team', 'CVSS'],
   },
   {
     org: 'ODDO BHF Tunis',
@@ -116,23 +131,6 @@ export const experience: Experience[] = [
       'Investigated 2 major incidents end to end: initial indicators, triage, forensic analysis, root cause and written report.',
     ],
     stack: ['Microsoft Sentinel', 'KQL', 'Entra ID', 'Threat intelligence', 'MITRE ATT&CK', 'Incident response'],
-  },
-  {
-    org: 'Freelance',
-    role: 'Cloud & Infrastructure Security Consultant',
-    period: 'Sep 2024 — Now',
-    start: '2024-09',
-    stance: 'offense',
-    headline: 'Startups and SMEs whose infrastructure grew faster than their security',
-    points: [
-      'Same method for every client: a written scope, a black-box test, a white-box review, findings rated on impact, likelihood and effort, a safe order of fixes, then a re-test.',
-      'Black-box and white-box penetration tests of SME networks (10–20 hosts per VLAN): reconnaissance, exploitation, post-exploitation, privilege escalation.',
-      'Patched CVEs and network misconfigurations (segmentation, VLANs, firewall rules, Wi-Fi); hardened IAM on Azure, AWS and GCP, removing standing privileges, with remediation plans prioritised by risk (CVSS).',
-      'DevSecOps audits of CI/CD pipelines: exposed secrets, over-permissive tokens, unsafe deployment practices, with recommendations on which scanners and controls to adopt.',
-      'CI/CD, infrastructure pipelines and the security of database access for a database-platform startup.',
-      'Purple team exercises replaying APT techniques with the client’s defenders: what an attacker really reaches, and what detection actually sees.',
-    ],
-    stack: ['Pentest', 'Cloud IAM', 'Network segmentation', 'CI/CD security', 'Purple team', 'CVSS'],
   },
   {
     org: 'Securinets ENIT',

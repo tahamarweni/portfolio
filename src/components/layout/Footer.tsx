@@ -37,9 +37,9 @@ export function Footer() {
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-mute">
                 Cloud security and DevSecOps, from both edges. Writeups, research and field notes.
               </p>
-              <a href={`mailto:${site.email}`} className="cursor-target group mt-6 inline-flex items-center gap-2 font-mono text-[0.78rem] text-paper">
+              <a href={site.socials.linkedin} target="_blank" rel="noreferrer" className="cursor-target group mt-6 inline-flex items-center gap-2 font-mono text-[0.78rem] text-paper">
                 <span className="size-1.5 rounded-full bg-mint shadow-[0_0_8px_var(--color-mint)]" />
-                <span className="break-all border-b border-line-2 pb-0.5 transition group-hover:border-paper">{site.email}</span>
+                <span className="border-b border-line-2 pb-0.5 transition group-hover:border-paper">open a channel ↗</span>
               </a>
             </div>
 
@@ -52,7 +52,6 @@ export function Footer() {
                 {Object.entries(site.socials).map(([k, v]) => (
                   <li key={k}><a className={LINK} href={v} target="_blank" rel="noreferrer">{k} <span className="text-dim">↗</span></a></li>
                 ))}
-                <li><a className={LINK} href={site.cv} target="_blank" rel="noreferrer">cv <span className="text-dim">↓</span></a></li>
                 <li><a className={LINK} href="/feed.xml">rss</a></li>
               </ul>
             </nav>
