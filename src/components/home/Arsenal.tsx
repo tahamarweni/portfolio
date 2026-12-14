@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion } from 'motion/react'
 import { arsenal } from '@/lib/site'
 import { cn } from '@/lib/cn'
+import { useTheme } from '@/lib/theme'
 
 const Radar = dynamic(() => import('@/components/reactbits/Radar'), { ssr: false })
 const LetterGlitch = dynamic(() => import('@/components/reactbits/LetterGlitch'), { ssr: false })
@@ -17,6 +18,7 @@ const sides = [
 /** The signature section: two halves of the same craft. Hover one to take over. */
 export function Arsenal() {
   const [active, setActive] = useState<'offense' | 'defense' | null>(null)
+  const theme = useTheme(), L = theme === 'light', bg = L ? '#ebe5de' : '#0e0e10'
   return (
     <div className="flex flex-col gap-3 md:h-[34rem] md:flex-row" onMouseLeave={() => setActive(null)}>
       {sides.map((s) => {
@@ -32,9 +34,9 @@ export function Arsenal() {
           >
             <div className="absolute inset-0 opacity-50 transition-opacity duration-700 group-hover:opacity-90">
               {s.key === 'defense' ? (
-                <Radar color="#55a185" backgroundColor="#0e0e10" targets={5} speed={0.6} brightness={0.8} gridOpacity={0.35} centerX={0.72} centerY={0.5} />
+                <Radar key={theme} color={L ? '#2b7a5f' : '#55a185'} backgroundColor={bg} targets={5} speed={0.6} brightness={0.8} gridOpacity={0.35} centerX={0.72} centerY={0.5} />
               ) : (
-                <LetterGlitch glitchColors={['#ff4040', '#ff6b5b', '#8a2020']} baseColor="#5a1c1c" baseOpacity={0.55} backgroundColor="#0e0e10" fontSize={14} speed={0.7} glitchAmount={1.4} edgeFade={0.15} />
+                <LetterGlitch key={theme} glitchColors={L ? ['#d32f2f', '#b42020', '#e3a29a'] : ['#ff4040', '#ff6b5b', '#8a2020']} baseColor={L ? '#e0c3bd' : '#5a1c1c'} baseOpacity={0.55} backgroundColor={bg} fontSize={14} speed={0.7} glitchAmount={1.4} edgeFade={0.15} />
               )}
             </div>
             <div className="absolute inset-0 bg-gradient-to-r from-ink-1 via-ink-1/70 to-ink-1/10" />

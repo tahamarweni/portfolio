@@ -29,7 +29,7 @@ export function Unsheathe() {
     <section ref={ref} className="relative h-[200vh]">
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-5">
         {/* moonlight behind the blade */}
-        <div aria-hidden className="absolute left-1/2 top-1/2 size-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(247,242,238,.07),transparent_60%)]" />
+        <div aria-hidden className="absolute left-1/2 top-1/2 size-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-paper)_7%,transparent),transparent_60%)]" />
 
         <motion.div style={{ opacity: s.intro, y: s.introY }} className="relative z-10 max-w-3xl text-center">
           <div className="label">{'//'} vision &amp; approach</div>
@@ -46,7 +46,7 @@ export function Unsheathe() {
             <Zulfiqar className="w-full" />
             {!reduce && (
               <motion.div aria-hidden style={{ left: glint }}
-                className="absolute top-[38%] h-[24%] w-24 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent blur-[2px] mix-blend-overlay" />
+                className="absolute top-[38%] h-[24%] w-24 -skew-x-12 bg-gradient-to-r from-transparent via-paper/70 to-transparent blur-[2px] mix-blend-overlay" />
             )}
           </motion.div>
 

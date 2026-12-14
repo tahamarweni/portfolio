@@ -26,6 +26,14 @@ const LINE: Record<string, React.ReactNode> = {
   skull: (<><path d="M12 3c-4.4 0-7.5 3-7.5 7 0 2.5 1.2 4 2.5 5v3h10v-3c1.3-1 2.5-2.5 2.5-5 0-4-3.1-7-7.5-7Z" /><circle cx="9" cy="10.5" r="1.7" fill="currentColor" stroke="none" /><circle cx="15" cy="10.5" r="1.7" fill="currentColor" stroke="none" /><path d="M12 13.2l-.9 1.6h1.8Z" fill="currentColor" stroke="none" /><path d="M10 18v3M14 18v3M12 18v3" /></>),
   // a chip read backwards
   reverse: (<><rect x="6" y="6" width="12" height="12" rx="1.5" /><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3" opacity=".5" /><path d="M14.5 10.2a3 3 0 1 0 .3 3.2" /><path d="M14.6 8.4v2h-2" /></>),
+  // an API call with a broken lock on the object id
+  api: (<><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" /><path d="M13.5 5l-3 14" opacity=".55" /></>),
+  // a query over the hunt: the magnifier on a log line
+  hunt: (<><path d="M3 6h9M3 10h6M3 14h5" opacity=".5" /><circle cx="15" cy="13" r="4.5" /><path d="M18.3 16.3L21 19" /></>),
+  // the helm: a cluster steered from one place
+  wheel: (<><circle cx="12" cy="12" r="7.5" /><circle cx="12" cy="12" r="2.2" /><path d="M12 4.5v5.3M12 14.2v5.3M4.9 9.7l5 1.6M14.1 12.7l5 1.6M4.9 14.3l5-1.6M14.1 11.3l5-1.6" opacity=".7" /></>),
+  // infrastructure as code: stacked blocks declared from a file
+  iac: (<><path d="M4 5.5l6 3.4v6.6l-6-3.4Z" /><path d="M11.5 9l6-3.4v6.6l-6 3.4Z" fill="currentColor" fillOpacity=".22" /><path d="M11.5 17.4l6-3.4v5.2l-6 3.4Z" opacity=".55" /></>),
   // Sigma rules
   sigma: (<><path d="M17.5 5H6.5l6 7-6 7h11" /><path d="M17.5 5v2M17.5 19v-2" /></>),
   // Wazuh: a shield with the W
@@ -43,11 +51,10 @@ const LINE: Record<string, React.ReactNode> = {
 }
 
 const MARKS: Record<string, string[]> = {
-  'Mythic C2': ['c2'], 'Domain Fronting': ['fronting'], Redirectors: ['redirect'], Evilginx: ['hook'],
-  'Active Directory': ['windows'], 'AWS / GCP / Cloudflare': ['aws', 'gcp', 'cloudflare'], Pwn: ['skull'],
-  'Reverse Engineering': ['reverse'], Sigma: ['sigma'], 'QRadar / AQL': ['ibm'], Wazuh: ['wazuh'],
-  'TheHive · MISP · Cortex': ['hive'], 'Atomic Red Team': ['atom'], 'ATT&CK': ['matrix'], DFIR: ['disk'],
-  'Malware Analysis': ['bug'],
+  'Black & white-box pentest': ['skull'], 'C2 & Redirectors': ['c2', 'redirect'], 'Domain Fronting': ['fronting'], Evilginx: ['hook'],
+  'Active Directory': ['windows'], 'API security · IDOR / BOLA': ['api'], 'AWS / GCP / Cloudflare': ['aws', 'gcp', 'cloudflare'],
+  'Reverse Engineering': ['reverse'], 'Microsoft Sentinel · KQL': ['hunt'], Sigma: ['sigma'], 'QRadar / AQL': ['ibm'], Wazuh: ['wazuh'],
+  'TheHive · MISP · Cortex': ['hive'], 'ATT&CK': ['matrix'], 'Kubernetes · GitOps': ['wheel'], 'Terraform · Ansible': ['iac'], DFIR: ['disk'],
 }
 
 export function ToolMark({ name, className }: { name: string; className?: string }) {

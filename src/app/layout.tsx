@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Aref_Ruqaa, Geist, Geist_Mono, Libre_Baskerville } from 'next/font/google'
 import './globals.css'
 import { site } from '@/lib/site'
+import { themeScript } from '@/lib/theme'
 import { posts, writeups, series } from '@/lib/content'
 import { Nav } from '@/components/layout/Nav'
 import { Footer } from '@/components/layout/Footer'
@@ -26,7 +27,9 @@ export const metadata: Metadata = {
   alternates: { types: { 'application/rss+xml': '/feed.xml' } },
 }
 
-export const viewport: Viewport = { themeColor: '#09090a' }
+export const viewport: Viewport = {
+  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#09090a' }, { media: '(prefers-color-scheme: light)', color: '#f3eee8' }],
+}
 
 const searchIndex: SearchItem[] = [
   ...writeups.map((w) => ({ type: 'writeup' as const, title: w.title, url: w.url, meta: [w.platform, w.kind, w.difficulty, w.os].filter(Boolean).join(' · '), keywords: w.tags.join(' ') })),
@@ -36,7 +39,11 @@ const searchIndex: SearchItem[] = [
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
+      <head>
+        {/* the chosen theme, applied before the first paint so the page never flashes the other one */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-dvh overflow-x-hidden">
         <SmoothScroll />
         <Ambient />

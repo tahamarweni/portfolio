@@ -1,8 +1,15 @@
 /**
- * Marks for the four roles in the hero ticker. None of these disciplines has an official logo, so each
+ * Marks for the roles in the hero ticker. None of these disciplines has an official logo, so each
  * gets one drawn in the site's line style (24 grid, 1.5 stroke), in its stance colour.
  */
 const ICONS: Record<string, React.ReactNode> = {
+  // a cloud with a shield inside it
+  'Cloud Security & DevSecOps': (
+    <>
+      <path d="M7 18.5h10.2a4.3 4.3 0 0 0 .5-8.6 5.9 5.9 0 0 0-11.3 1.4A3.6 3.6 0 0 0 7 18.5Z" />
+      <path d="M12 10.2l2.6 1v1.9c0 1.7-1.1 2.9-2.6 3.5-1.5-.6-2.6-1.8-2.6-3.5v-1.9Z" fill="currentColor" fillOpacity=".22" />
+    </>
+  ),
   // servers routing out through a single redirector
   'Red Team Infrastructure': (
     <>

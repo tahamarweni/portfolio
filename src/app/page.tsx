@@ -46,11 +46,11 @@ export default function Home() {
           <Reveal>
             <Telemetry items={[
               { value: htb.systemOwns, label: 'system owns', note: 'HackTheBox root flags' },
-              { value: htb.userOwns, label: 'user owns', note: 'HackTheBox user flags' },
+              { value: 38, prefix: '#', label: 'htb sherlocks 2025', note: 'of 11,342 · 1st in Tunisia' },
               { value: writeups.length, label: 'writeups', note: 'machines, rooms, sherlocks' },
               { value: posts.length, label: 'field notes', note: `${series.length} series` },
-              { value: 15, suffix: '+', label: 'ctf tasks', note: 'DFIR · RE · pwn authored' },
-              { value: 200, suffix: '+', label: 'teams served', note: 'national CTFs, 0 downtime' },
+              { value: 20, suffix: '+', label: 'ctf challenges', note: 'DFIR · RE · malware authored' },
+              { value: 200, suffix: '+', label: 'teams served', note: '48-hour CTFs, no downtime' },
             ]} />
           </Reveal>
         </Container>

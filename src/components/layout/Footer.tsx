@@ -15,14 +15,14 @@ const year = Math.max(...[...posts, ...writeups].map((x) => new Date(x.date).get
 export function Footer() {
   return (
     <footer className="relative mt-32 px-3 pb-3">
-      <div data-perch className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-paper/[0.08] bg-[rgba(10,10,13,0.72)] backdrop-blur-xl">
+      <div data-perch className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-paper/[0.08] bg-ink/[0.72] backdrop-blur-xl">
         {/* light: the blade's two edges along the top, a glow under each, a faint grid */}
         <div aria-hidden className="pointer-events-none absolute inset-0">
           <span className="absolute left-0 right-1/2 top-0 h-px bg-gradient-to-r from-transparent via-signal/50 to-signal/80" />
           <span className="absolute left-1/2 right-0 top-0 h-px bg-gradient-to-l from-transparent via-mint/50 to-mint/80" />
           <span className="absolute -left-24 -top-32 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,64,64,.10),transparent_65%)]" />
           <span className="absolute -right-24 -top-32 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(85,161,133,.12),transparent_65%)]" />
-          <span className="absolute inset-0 bg-[linear-gradient(rgba(247,242,238,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(247,242,238,.035)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+          <span className="absolute inset-0 bg-[linear-gradient(color-mix(in_oklab,var(--color-paper)_3.5%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_oklab,var(--color-paper)_3.5%,transparent)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
         </div>
 
         {/* the last line */}
@@ -39,7 +39,7 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap gap-3 md:flex-col md:items-stretch">
             <a href={site.socials.linkedin} target="_blank" rel="noreferrer"
-              className="group flex items-center justify-between gap-6 rounded-2xl bg-paper px-5 py-4 font-mono text-sm text-ink transition hover:bg-white">
+              className="group flex items-center justify-between gap-6 rounded-2xl bg-paper px-5 py-4 font-mono text-sm text-ink transition hover:bg-paper/90">
               open a channel <ArrowUpRight className="size-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
             <a href={site.cv} target="_blank" rel="noreferrer"
@@ -74,6 +74,7 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li><a className="text-mute transition hover:text-paper" href={`mailto:${site.email}`}>email</a></li>
               <li><a className="text-mute transition hover:text-paper" href="/feed.xml">rss</a></li>
             </ul>
           </div>
@@ -87,7 +88,7 @@ export function Footer() {
 
         {/* the name, sinking off the edge */}
         <div aria-hidden className="relative mt-12 select-none overflow-hidden px-4 md:mt-16">
-          <div className="translate-y-[22%] text-center font-sans text-[15.5vw] font-light leading-[0.8] tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_rgba(247,242,238,0.16)] [mask-image:linear-gradient(to_bottom,black_25%,transparent_95%)] lg:text-[13.5rem]">
+          <div className="translate-y-[22%] text-center font-sans text-[15.5vw] font-light leading-[0.8] tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_color-mix(in_oklab,var(--color-paper)_16%,transparent)] [mask-image:linear-gradient(to_bottom,black_25%,transparent_95%)] lg:text-[13.5rem]">
             MAROUANI
           </div>
         </div>
