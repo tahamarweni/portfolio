@@ -84,7 +84,7 @@ export function Nav() {
           </ul>
 
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-            <span className="hidden items-center gap-2 whitespace-nowrap px-2 font-mono text-[0.68rem] tabular-nums tracking-wide text-paper/45 2xl:flex" title="local time, Tunis">
+            <span className="hidden items-center gap-2 whitespace-nowrap px-2 font-mono text-[0.75rem] tabular-nums tracking-wide text-paper/45 2xl:flex" title="local time, Tunis">
               <span className="relative flex size-1.5">
                 <span className="absolute inset-0 animate-ping rounded-full bg-paper/40" />
                 <span className="relative size-1.5 rounded-full bg-paper/70" />
@@ -96,7 +96,7 @@ export function Nav() {
               className="group flex h-9 items-center gap-2 rounded-full border border-paper/[0.08] bg-paper/[0.03] pl-3 pr-1.5 text-[0.8rem] text-paper/55 transition hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper">
               <Search className="size-3.5" strokeWidth={1.8} />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="ml-1 hidden rounded-full border border-paper/10 bg-ink/40 px-2 py-0.5 font-mono text-[0.62rem] text-paper/50 sm:block">⌘K</kbd>
+              <kbd className="ml-1 hidden rounded-full border border-paper/10 bg-ink/40 px-2 py-0.5 font-mono text-[0.75rem] text-paper/50 sm:block">⌘K</kbd>
             </button>
             <button type="button" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setOpen(menu ? null : path)}
               className="grid size-9 place-items-center rounded-full border border-paper/[0.08] bg-paper/[0.03] md:hidden">
@@ -124,7 +124,7 @@ export function Nav() {
                   )
                 })}
               </ul>
-              <div className="flex items-center justify-between border-t border-paper/[0.06] px-4 py-3 font-mono text-[0.68rem] tabular-nums text-paper/40">
+              <div className="flex items-center justify-between border-t border-paper/[0.06] px-4 py-3 font-mono text-[0.75rem] tabular-nums text-paper/40">
                 <span>{site.location}</span><span>TUN {time || '--:--:--'}</span>
               </div>
             </motion.div>

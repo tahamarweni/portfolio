@@ -26,7 +26,7 @@ export function SectionHead({ index, kicker, title, children, href, cta }: {
 }
 
 export function Tag({ children, href, className }: { children: ReactNode; href?: string; className?: string }) {
-  const cls = cn('inline-flex items-center rounded-sm border border-line bg-ink-2/60 px-2 py-0.5 font-mono text-[0.68rem] text-mute transition', href && 'hover:border-[var(--accent)] hover:text-paper', className)
+  const cls = cn('inline-flex items-center rounded-sm border border-line bg-ink-2/60 px-2 py-0.5 font-mono text-[0.75rem] text-mute transition', href && 'hover:border-[var(--accent)] hover:text-paper', className)
   return href ? <Link href={href} className={cls}>#{children}</Link> : <span className={cls}>{children}</span>
 }
 
@@ -37,7 +37,7 @@ export function Difficulty({ level, className }: { level?: string; className?: s
   if (!level) return null
   const [color, n] = diff[level] ?? ['text-mute', 0]
   return (
-    <span className={cn('inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-widest', color, className)}>
+    <span className={cn('inline-flex items-center gap-2 font-mono text-[0.75rem] uppercase tracking-widest', color, className)}>
       <span className="flex gap-0.5">{[1, 2, 3, 4].map((i) => <span key={i} className={cn('h-2.5 w-1 rounded-[1px]', i <= n ? 'bg-current' : 'bg-line-2')} />)}</span>
       {level}
     </span>
@@ -46,7 +46,7 @@ export function Difficulty({ level, className }: { level?: string; className?: s
 
 export function OsBadge({ os }: { os?: string }) {
   if (!os) return null
-  return <span className="font-mono text-[0.68rem] uppercase tracking-widest text-mute">{os === 'windows' ? '⊞' : os === 'linux' ? '🐧' : '◇'} {os}</span>
+  return <span className="font-mono text-[0.75rem] uppercase tracking-widest text-mute">{os === 'windows' ? '⊞' : os === 'linux' ? '🐧' : '◇'} {os}</span>
 }
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {

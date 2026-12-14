@@ -72,7 +72,7 @@ export default function Home() {
               Multi-part builds, documented end to end.
             </SectionHead>
           </Reveal>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {featuredSeries.map((s, i) => (
               <Reveal key={s.slug} delay={i * 0.1}><SeriesCard s={s} className="min-h-[26rem]" /></Reveal>
             ))}
@@ -100,7 +100,7 @@ export default function Home() {
                     <div className="text-xl text-paper transition group-hover:text-[var(--accent-hi)] md:text-2xl">{e.org}</div>
                     <div className="mt-1 text-sm text-mute">{e.role} — {e.headline}</div>
                   </div>
-                  <span className="font-mono text-[0.65rem] uppercase tracking-[0.2em] text-[var(--accent)]">{e.stance === 'neutral' ? 'purple' : e.stance}</span>
+                  <span className="font-mono text-[0.75rem] uppercase tracking-[0.2em] text-[var(--accent)]">{e.stance === 'neutral' ? 'purple' : e.stance}</span>
                 </Link>
               </Reveal>
             ))}

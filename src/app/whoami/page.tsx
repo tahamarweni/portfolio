@@ -87,7 +87,7 @@ export default function WhoamiPage() {
           <Reveal>
             <p className="display mx-auto max-w-5xl text-balance text-[clamp(2.6rem,6.5vw,5.75rem)] leading-[1.05] text-paper">The worth of every person is in what they do well.</p>
             <p className="arabic mt-8 text-3xl leading-[1.5] text-paper/60 md:text-4xl" lang="ar" dir="rtl">قيمة كل امرئ ما يحسنه</p>
-            <p className="mt-3 font-mono text-[0.7rem] uppercase tracking-[0.3em] text-dim">Ali ibn Abi Talib · Nahj al-Balagha</p>
+            <p className="mt-3 font-mono text-[0.75rem] uppercase tracking-[0.3em] text-dim">Ali ibn Abi Talib · Nahj al-Balagha</p>
           </Reveal>
           <Reveal delay={0.15}>
             <p className="mx-auto mt-14 max-w-xl text-mute">So I try to do a few things well, and to show the work: every writeup, series and project on this site is part of that.</p>
@@ -116,7 +116,7 @@ export default function WhoamiPage() {
               <h3 className="display mt-3 text-4xl text-paper md:text-5xl">Then split.</h3>
               <div className="mt-6 inline-flex items-baseline gap-3 rounded-full border border-line-2 bg-ink-1/70 px-5 py-2 backdrop-blur">
                 <span className="font-mono text-3xl text-paper">{experienceYears}</span>
-                <span className="font-mono text-[0.68rem] uppercase tracking-[0.22em] text-mute">years of hands-on security work</span>
+                <span className="font-mono text-[0.75rem] uppercase tracking-[0.22em] text-mute">years of hands-on security work</span>
               </div>
               <p className="mx-auto mt-4 max-w-md text-sm text-dim">Most recent first. Several roles run in parallel.</p>
             </Reveal>
@@ -139,10 +139,10 @@ export default function WhoamiPage() {
                 <div id={`skill-${slug(k.area)}`} className="target-flash grid gap-3 py-6 md:grid-cols-[13rem_1fr] md:gap-8">
                   <div>
                     <h3 className="text-lg text-paper">{k.area}</h3>
-                    <p className="mt-1 font-mono text-[0.66rem] leading-relaxed text-dim">{k.where}</p>
+                    <p className="mt-1 font-mono text-[0.75rem] leading-relaxed text-dim">{k.where}</p>
                   </div>
                   <div className="flex flex-wrap content-start gap-1.5">
-                    {k.items.map((x) => <span key={x} className="rounded-sm border border-line px-2 py-0.5 font-mono text-[0.7rem] text-mute">{x}</span>)}
+                    {k.items.map((x) => <span key={x} className="rounded-sm border border-line px-2 py-0.5 font-mono text-[0.75rem] text-mute">{x}</span>)}
                   </div>
                 </div>
               </Reveal>
@@ -170,7 +170,7 @@ export default function WhoamiPage() {
               <ul className="divide-y divide-line border-y border-line">
                 {rankings.map((r) => (
                   <li key={r.event} className="py-4">
-                    <div className="flex items-baseline justify-between gap-4"><span className="text-paper">{r.result}</span><span className="font-mono text-[0.62rem] uppercase tracking-[0.2em] text-dim">{r.category}</span></div>
+                    <div className="flex items-baseline justify-between gap-4"><span className="text-paper">{r.result}</span><span className="font-mono text-[0.75rem] uppercase tracking-[0.2em] text-dim">{r.category}</span></div>
                     <div className="mt-1 text-sm text-mute">{r.event} · {r.detail}</div>
                   </li>
                 ))}
@@ -183,7 +183,7 @@ export default function WhoamiPage() {
                   <li key={c.name} className="py-4">
                     <div className="flex items-baseline justify-between gap-4">
                       <span className="text-paper">{c.name}</span>
-                      <span className={c.status === 'earned' ? 'shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-mint-hi' : 'shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-amber'}>{c.status}</span>
+                      <span className={c.status === 'earned' ? 'shrink-0 font-mono text-[0.75rem] uppercase tracking-[0.2em] text-mint-hi' : 'shrink-0 font-mono text-[0.75rem] uppercase tracking-[0.2em] text-amber'}>{c.status}</span>
                     </div>
                     <div className="mt-1 text-sm text-mute">{c.issuer} · {c.scope}</div>
                   </li>
@@ -198,7 +198,7 @@ export default function WhoamiPage() {
                     <a href={f.href} className="cursor-target group block">
                       <div className="flex items-baseline justify-between gap-4">
                         <span className="text-paper transition group-hover:text-signal-hi">{f.result}</span>
-                        <span className="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-signal">{f.tag}</span>
+                        <span className="shrink-0 font-mono text-[0.75rem] uppercase tracking-[0.2em] text-signal">{f.tag}</span>
                       </div>
                       <div className="mt-1 text-sm text-mute">{f.context}</div>
                     </a>

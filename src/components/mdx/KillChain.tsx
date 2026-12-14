@@ -32,7 +32,7 @@ export function KillChain({ steps, title = 'Kill chain' }: { steps: Stage[]; tit
                 <span className="size-[5px] rounded-full bg-[var(--accent)]" />
               </span>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-[var(--accent-hi)]">
+                <span className="font-mono text-[0.75rem] uppercase tracking-[0.18em] text-[var(--accent-hi)]">
                   {String(i + 1).padStart(2, '0')} · {s.phase}
                 </span>
                 {s.mitre && <Mitre id={s.mitre} />}
@@ -51,7 +51,7 @@ export function Mitre({ id }: { id: string }) {
   const href = `https://attack.mitre.org/techniques/${id.replace('.', '/')}/`
   return (
     <a href={href} target="_blank" rel="noreferrer"
-      className="not-prose inline-flex items-center gap-1 rounded-sm border border-line-2 bg-ink-2 px-1.5 py-0.5 align-middle font-mono text-[0.68rem] text-mute transition hover:border-[var(--accent)] hover:text-paper">
+      className="not-prose inline-flex items-center gap-1 rounded-sm border border-line-2 bg-ink-2 px-1.5 py-0.5 align-middle font-mono text-[0.75rem] text-mute transition hover:border-[var(--accent)] hover:text-paper">
       <span className="text-[var(--accent)]">ATT&CK</span>{id}
     </a>
   )

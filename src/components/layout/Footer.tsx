@@ -64,7 +64,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line/60 pt-5 font-mono text-[0.66rem] text-dim">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line/60 pt-5 font-mono text-[0.75rem] text-dim">
           <span>© {year} {site.name} · {site.location}</span>
           <div className="flex items-center gap-6">
             <a href="#top" className="group flex items-center gap-1.5 transition hover:text-paper">top <ArrowUp className="size-3 transition group-hover:-translate-y-0.5" /></a>

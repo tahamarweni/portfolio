@@ -69,7 +69,7 @@ export function Hero() {
       </div>
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}
-        className="mx-auto mb-8 flex flex-col items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.3em] text-dim">
+        className="mx-auto mb-8 flex flex-col items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.3em] text-dim">
         scroll
         <span className="relative h-10 w-px overflow-hidden bg-line">
           <span className="absolute inset-x-0 h-1/2 animate-scan bg-mint-hi" />

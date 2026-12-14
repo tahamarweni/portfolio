@@ -20,13 +20,13 @@ export function CodeBlock(props: ComponentProps<'pre'> & { 'data-language'?: str
           <span className="size-2.5 rounded-full bg-line-2" />
           <span className="size-2.5 rounded-full bg-line-2" />
           {lang && lang !== 'plaintext' && (
-            <span className="ml-3 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-mute">{lang}</span>
+            <span className="ml-3 font-mono text-[0.75rem] uppercase tracking-[0.18em] text-mute">{lang}</span>
           )}
         </div>
         <button
           onClick={copy}
           aria-label="Copy code"
-          className="flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-widest text-dim transition hover:text-paper"
+          className="flex items-center gap-1.5 font-mono text-[0.75rem] uppercase tracking-widest text-dim transition hover:text-paper"
         >
           {copied ? <Check className="size-3.5 text-mint-hi" /> : <Copy className="size-3.5" />}
           {copied ? 'copied' : 'copy'}

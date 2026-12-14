@@ -69,7 +69,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
                   if (e.key === 'Enter') go(results[sel])
                 }}
                 className="h-12 flex-1 bg-transparent font-mono text-sm text-paper outline-none placeholder:text-dim" />
-              <kbd className="font-mono text-[0.65rem] text-dim">esc</kbd>
+              <kbd className="font-mono text-[0.75rem] text-dim">esc</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-1.5">
               {results.length === 0 && <li className="px-3 py-6 text-center font-mono text-sm text-dim">no matches. try harder.</li>}
@@ -81,7 +81,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
                       className={`flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left transition ${i === sel ? 'bg-ink-3' : ''}`}>
                       <Icon className={`size-4 shrink-0 ${i === sel ? 'text-[var(--accent)]' : 'text-dim'}`} strokeWidth={1.5} />
                       <span className="flex-1 truncate text-sm text-paper">{r.title}</span>
-                      <span className="hidden truncate font-mono text-[0.66rem] uppercase tracking-wider text-dim sm:block">{r.meta}</span>
+                      <span className="hidden truncate font-mono text-[0.75rem] uppercase tracking-wider text-dim sm:block">{r.meta}</span>
                       {i === sel && <CornerDownLeft className="size-3.5 text-dim" />}
                     </button>
                   </li>

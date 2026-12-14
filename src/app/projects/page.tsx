@@ -46,7 +46,7 @@ export default function ProjectsPage() {
                       {p.points.map((x, j) => <li key={x} id={`op-${i + 1}-p${j + 1}`} className="target-flash flex gap-3"><span className="mt-[0.55em] h-px w-3 shrink-0 bg-[var(--accent)]" />{x}</li>)}
                     </ul>
                   )}
-                  <div className="mt-6 flex flex-wrap gap-1.5">{p.stack.map((s) => <span key={s} className="rounded-sm border border-line px-2 py-0.5 font-mono text-[0.66rem] text-mute">{s}</span>)}</div>
+                  <div className="mt-6 flex flex-wrap gap-1.5">{p.stack.map((s) => <span key={s} className="rounded-sm border border-line px-2 py-0.5 font-mono text-[0.75rem] text-mute">{s}</span>)}</div>
                   <div className="mt-auto flex flex-wrap gap-5 pt-8 font-mono text-xs">
                     {p.series && <Link href={`/series/${p.series}`} className="text-[var(--accent-hi)] hover:underline">→ read the series</Link>}
                     {p.links?.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="text-mute hover:text-paper">{l.label} ↗</a>)}

@@ -20,8 +20,8 @@ export function WriteupCard({ w, priority }: { w: Writeup; priority?: boolean })
           )}
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-1/80 to-transparent" />
           <div className="absolute left-3 top-3 flex gap-1.5">
-            <span className="rounded-sm bg-ink/80 px-2 py-1 font-mono text-[0.62rem] uppercase tracking-widest text-paper backdrop-blur">{label.platform[w.platform]}</span>
-            <span className="rounded-sm bg-[var(--accent)]/90 px-2 py-1 font-mono text-[0.62rem] uppercase tracking-widest text-ink">{label.kind[w.kind]}</span>
+            <span className="rounded-sm bg-ink/80 px-2 py-1 font-mono text-[0.75rem] uppercase tracking-widest text-paper backdrop-blur">{label.platform[w.platform]}</span>
+            <span className="rounded-sm bg-[var(--accent)]/90 px-2 py-1 font-mono text-[0.75rem] uppercase tracking-widest text-ink">{label.kind[w.kind]}</span>
           </div>
         </div>
         <div className="flex flex-col gap-3 p-5">
@@ -31,7 +31,7 @@ export function WriteupCard({ w, priority }: { w: Writeup; priority?: boolean })
           </div>
           <h3 className="display text-2xl leading-tight text-paper">{w.title}</h3>
           {w.summary && <p className="line-clamp-2 text-sm text-mute">{w.summary}</p>}
-          <div className="mt-auto flex items-center justify-between pt-2 font-mono text-[0.68rem] text-dim">
+          <div className="mt-auto flex items-center justify-between pt-2 font-mono text-[0.75rem] text-dim">
             <time>{formatDate(w.date)}</time>
             <span>{w.metadata.readingTime} min read</span>
           </div>
@@ -50,7 +50,7 @@ export function PostRow({ p, index }: { p: Post; index?: number }) {
         <h3 className="text-lg font-medium text-paper transition group-hover:text-[var(--accent-hi)] md:text-xl">{p.title}</h3>
         {p.summary && <p className="mt-1 line-clamp-1 text-sm text-mute">{p.summary}</p>}
       </div>
-      <span className="col-start-2 font-mono text-[0.68rem] uppercase tracking-widest text-dim md:col-start-auto">
+      <span className="col-start-2 font-mono text-[0.75rem] uppercase tracking-widest text-dim md:col-start-auto">
         {p.metadata.readingTime} min <span className="ml-2 inline-block text-[var(--accent)] opacity-0 transition group-hover:translate-x-1 group-hover:opacity-100">→</span>
       </span>
       <span className="absolute -top-px left-0 h-px w-0 bg-[var(--accent)] transition-all duration-700 group-hover:w-full" />
@@ -62,12 +62,12 @@ export function SeriesCard({ s, className }: { s: Series; className?: string }) 
   const parts = seriesParts(s.slug)
   const cover = parts.find((p) => p.cover)?.cover
   return (
-    <Link href={s.url} data-stance={s.stance} className={cn('cursor-target group flex flex-col overflow-hidden rounded-md border border-line bg-ink-1 transition hover:border-[var(--accent)]/60', className)}>
+    <Link href={s.url} data-stance={s.stance} className={cn('cursor-target group flex min-w-0 flex-col overflow-hidden rounded-md border border-line bg-ink-1 transition hover:border-[var(--accent)]/60', className)}>
       {cover && (
         <div className="relative aspect-[21/9] overflow-hidden border-b border-line bg-ink-2">
           <Image src={cover.src} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" placeholder="blur" blurDataURL={cover.blurDataURL}
             className="object-cover transition duration-700 group-hover:scale-[1.04]" />
-          <span className="absolute left-3 top-3 rounded-sm bg-ink/80 px-2 py-1 font-mono text-[0.62rem] uppercase tracking-widest text-paper backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-sm bg-ink/80 px-2 py-1 font-mono text-[0.75rem] uppercase tracking-widest text-paper backdrop-blur">
             series · {parts.length} parts
           </span>
         </div>
@@ -99,7 +99,7 @@ export function PostCard({ p, part }: { p: Post; part?: number }) {
         )}
       </div>
       <div className="min-w-0 self-center">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.66rem] uppercase tracking-widest text-dim">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.75rem] uppercase tracking-widest text-dim">
           {part !== undefined && <span className="text-[var(--accent-hi)]">part {String(part).padStart(2, '0')}</span>}
           <time>{formatDate(p.date)}</time>
           <span>{p.metadata.readingTime} min</span>

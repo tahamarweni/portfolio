@@ -9,7 +9,7 @@ export function Video({ src, caption, poster, controls = false }: { src: string;
     <figure className="not-prose my-8">
       <div className="relative overflow-hidden rounded-md border border-line bg-ink-1">
         <video src={src} poster={poster} autoPlay={!controls} muted loop={!controls} playsInline controls={controls} className="w-full" />
-        <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-sm bg-ink/70 px-2 py-1 font-mono text-[0.62rem] uppercase tracking-widest text-signal-hi backdrop-blur">
+        <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-sm bg-ink/70 px-2 py-1 font-mono text-[0.75rem] uppercase tracking-widest text-signal-hi backdrop-blur">
           <span className="size-1.5 animate-pulse rounded-full bg-signal" /> rec
         </span>
       </div>
@@ -46,7 +46,7 @@ export function CVE({ id, cvss, product, vector, cwe, children }: { id: string; 
         {sev && (
           <div className={`mt-4 inline-flex w-fit items-baseline gap-2 rounded-sm border px-2.5 py-1 font-mono ${sev[1]}`}>
             <span className="text-2xl leading-none">{cvss!.toFixed(1)}</span>
-            <span className="text-[0.65rem] uppercase tracking-widest">{sev[0]}</span>
+            <span className="text-[0.75rem] uppercase tracking-widest">{sev[0]}</span>
           </div>
         )}
       </div>

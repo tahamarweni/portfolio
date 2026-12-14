@@ -22,24 +22,24 @@ export function HeroJumps() {
   const [on, setOn] = useState<number | null>(null)
   return (
     <nav aria-label="Jump to" className="min-w-0 md:w-80" onMouseLeave={() => setOn(null)}>
-      <div className="mb-3 flex items-center gap-3 font-mono text-[0.62rem] uppercase tracking-[0.24em] text-dim">
+      <div className="mb-3 flex items-center gap-3 font-mono text-[0.75rem] uppercase tracking-[0.24em] text-dim">
         <span className="h-px w-6 bg-line-2" />start here
       </div>
       <ul className="border-t border-paper/[0.09]">
         {JUMPS.map((j, i) => (
           <li key={j.href} data-stance={j.stance} className="border-b border-paper/[0.09]">
-            <Link href={j.href} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)}
+            <Link href={j.href} data-track="hero-jump" data-track-label={j.label} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)}
               className="cursor-target group relative flex items-start gap-4 py-3.5 pl-4 pr-1 outline-none">
               {/* the rule that draws down on hover */}
               <span aria-hidden className="absolute left-0 top-0 h-full w-px origin-top scale-y-0 bg-[var(--accent)] shadow-[0_0_10px_var(--accent)] transition-transform duration-500 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100" />
               {/* a faint wash that follows the rule */}
               <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--accent)]/[0.08] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-              <span className="pt-[0.35rem] font-mono text-[0.6rem] tabular-nums text-dim transition-colors group-hover:text-[var(--accent)]">0{i + 1}</span>
+              <span className="pt-[0.35rem] font-mono text-[0.75rem] tabular-nums text-dim transition-colors group-hover:text-[var(--accent)]">0{i + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="display block text-[1.3rem] leading-tight text-paper/90 transition-colors group-hover:text-paper">
                   <Scramble text={j.label} run={on === i} ms={420} />
                 </span>
-                <span className="mt-1 block truncate font-mono text-[0.64rem] uppercase tracking-[0.14em] text-dim transition-colors group-hover:text-mute">{j.sub}</span>
+                <span className="mt-1 block truncate font-mono text-[0.75rem] uppercase tracking-[0.14em] text-dim transition-colors group-hover:text-mute">{j.sub}</span>
               </span>
               <ArrowUpRight className="mt-1.5 size-4 shrink-0 text-dim transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" strokeWidth={1.5} />
             </Link>

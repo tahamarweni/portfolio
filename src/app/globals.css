@@ -14,7 +14,7 @@
   --color-line-2: #34343a;
   --color-paper: #f7f2ee;
   --color-mute: #9c968f;
-  --color-dim: #5f5b57;
+  --color-dim: #86807a; /* 5.1:1 on ink: passes WCAG AA for small text */
   --color-mint: #55a185;
   --color-mint-hi: #7fe0b5;
   --color-armory: #003c30;
@@ -43,7 +43,7 @@
 [data-stance="offense"] { --accent: var(--color-signal); --accent-hi: var(--color-signal-hi); }
 [data-stance="defense"] { --accent: var(--color-mint); --accent-hi: var(--color-mint-hi); }
 
-html { background: var(--color-ink); color-scheme: dark; }
+html { background: var(--color-ink); color-scheme: dark; overflow-x: clip; } /* decorative layers (blurred fog, glows) may bleed past the edge; never let them scroll the page */
 
 /* html carries the page colour so the fixed ambient layer (z -10) can sit above it */
 body {
@@ -100,7 +100,7 @@ html.focus .ambient-glow { animation-play-state: paused; opacity: 0.35; }
 @keyframes eye { 0%, 100% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); } 50% { opacity: 0.85; transform: translate(-50%, -50%) scale(1.15); } }
 
 /* secondary info: mono, uppercase, tracked */
-.label { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--color-mute); }
+.label { font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-mute); }
 
 
 /* corner brackets: [ ] framing for "targeted" elements */

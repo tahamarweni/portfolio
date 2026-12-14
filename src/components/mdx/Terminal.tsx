@@ -55,9 +55,9 @@ export function Terminal({ code, title = 'operator@kali', speed = '28' }: { code
           <span className="size-2.5 rounded-full bg-signal/80" />
           <span className="size-2.5 rounded-full bg-amber/80" />
           <span className="size-2.5 rounded-full bg-mint/80" />
-          <span className="ml-3 font-mono text-[0.7rem] text-mute">{title}</span>
+          <span className="ml-3 font-mono text-[0.75rem] text-mute">{title}</span>
         </div>
-        <button onClick={done ? replay : skip} className="flex items-center gap-1.5 font-mono text-[0.66rem] uppercase tracking-widest text-dim hover:text-paper">
+        <button onClick={done ? replay : skip} className="flex items-center gap-1.5 font-mono text-[0.75rem] uppercase tracking-widest text-dim hover:text-paper">
           {done ? <RotateCcw className="size-3" /> : <FastForward className="size-3" />}
           {done ? 'replay' : 'skip'}
         </button>

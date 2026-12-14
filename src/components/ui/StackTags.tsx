@@ -22,7 +22,7 @@ export function StackTags({ items, align = 'start', className }: { items: string
                 className="absolute inset-0 rounded-full bg-[var(--accent)]/[0.14] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--accent)_55%,transparent),0_0_18px_-6px_var(--accent)]" />
             )}
             <span className={cn(
-              'cursor-target relative z-10 flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.7rem] tracking-[0.01em] transition-colors duration-300',
+              'cursor-target relative z-10 flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[0.75rem] tracking-[0.01em] transition-colors duration-300',
               on ? 'border-transparent text-[var(--accent-hi)]' : 'border-paper/[0.12] bg-ink/50 text-paper/75',
             )}>
               <span className={cn('size-1 rounded-full transition-colors duration-300', on ? 'bg-[var(--accent-hi)] shadow-[0_0_6px_var(--accent)]' : 'bg-[var(--accent)]/60')} />

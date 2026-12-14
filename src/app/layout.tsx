@@ -10,6 +10,7 @@ import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { Ambient } from '@/components/layout/Ambient'
 import { focusScript } from '@/lib/focus'
 import { TargetFlash } from '@/components/layout/TargetFlash'
+import { Observability } from '@/components/layout/Observability'
 import { Sky } from '@/components/ravens/Sky'
 import { SwordProgress } from '@/components/brand/SwordProgress'
 
@@ -46,13 +47,18 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: focusScript }} />
       </head>
       <body className="min-h-dvh overflow-x-hidden">
+        {/* first stop for keyboard users: hidden until focused, then it jumps past the nav */}
+        <a href="#content" className="sr-only rounded-md bg-paper px-4 py-2.5 font-mono text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">
+          Skip to content
+        </a>
         <SmoothScroll />
         <Ambient />
         <TargetFlash />
+        <Observability />
         <Sky />
         <SwordProgress />
         <Nav />
-        {children}
+        <div id="content" tabIndex={-1} className="outline-none">{children}</div>
         <Footer />
         <CommandPalette items={searchIndex} />
       </body>
