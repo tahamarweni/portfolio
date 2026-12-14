@@ -2,7 +2,7 @@
 import ProfileCard from '@/components/reactbits/ProfileCard'
 import { site } from '@/lib/site'
 
-/** the operator file: a holographic, tilting card with the portrait; the button opens the CV */
+/** the operator file: a holographic, tilting card with the portrait; the button opens LinkedIn */
 export function Portrait() {
   return (
     <div className="mx-auto w-full max-w-[22rem]">
@@ -14,8 +14,8 @@ export function Portrait() {
         handle={site.handle}
         status="online"
         statusColor="#55a185"
-        contactText="CV"
-        onContactClick={() => window.open(site.cv, '_blank', 'noopener')}
+        contactText="Contact"
+        onContactClick={() => window.open(site.socials.linkedin, '_blank', 'noopener')}
         theme="dark"
         backdropColor="#15161b"
         radius={22}
