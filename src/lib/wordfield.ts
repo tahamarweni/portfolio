@@ -41,7 +41,7 @@ export function projectField(): Field {
     legend: [{ label: 'offense', color: '#ff4040' }, { label: 'defense', color: '#55a185' }],
     items: projects.map((p, i) => ({
       title: p.name, href: `#op-${i + 1}`, color: p.stance === 'offense' ? '#ff4040' : '#55a185', group: p.stance ?? 'neutral',
-      meta: [p.status, p.stance, p.period, p.distinction ? 'top grade' : ''].filter(Boolean).join(' · '),
+      meta: [p.status, p.stance, p.period, p.distinction?.toLowerCase().includes('top grade') ? 'top grade' : p.status === 'classified' ? 'confidential' : ''].filter(Boolean).join(' · '),
     })),
   }
 }
