@@ -205,3 +205,5 @@ figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] + div {
 .scroll-thin { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-paper) 14%, transparent) transparent; }
 .scroll-thin::-webkit-scrollbar { width: 4px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-paper) 14%, transparent); border-radius: 4px; }
+
+@keyframes wf-in { from { opacity: 0; transform: translateY(3px); } }

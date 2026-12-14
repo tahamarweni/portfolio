@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/content/PageHeader'
 import { Reveal } from '@/components/home/Reveal'
 import { projects } from '@/lib/site'
 import { cn } from '@/lib/cn'
-import { projectGraph } from '@/lib/graphs'
+import { projectField } from '@/lib/wordfield'
 
 export const metadata: Metadata = { title: 'Projects', description: 'Projects: cloud attack paths, red and purple team infrastructure, detection-as-code, AI security and malware analysis.' }
 
@@ -15,7 +15,7 @@ const status = { active: ['active', 'text-mint-hi', 'bg-mint-hi animate-pulse'],
 export default function ProjectsPage() {
   return (
     <main>
-      <PageHeader index="03" kicker="projects" title="Projects." graph={{ ...projectGraph(), hint: 'projects and the tooling behind them' }}>
+      <PageHeader index="03" kicker="projects" title="Projects." field={projectField()}>
         The builds behind the posts: cloud security, infrastructure, detection pipelines and labs, offense and defense.
       </PageHeader>
       <Container className="space-y-6 py-16">

@@ -41,7 +41,7 @@ export function Unsheathe() {
           </p>
         </motion.div>
 
-        <div className="relative z-10 mt-14 w-full max-w-6xl">
+        <div className="relative z-10 mt-10 w-full max-w-[52rem]">
           <motion.div style={{ clipPath: s.reveal, x: s.bladeX }} className="relative">
             <Zulfiqar className="w-full" />
             {!reduce && (
@@ -56,18 +56,18 @@ export function Unsheathe() {
 
           {/* the two edges: both tips point up and right */}
           <motion.div style={{ opacity: s.edges }} className="pointer-events-none absolute inset-0 hidden md:block">
-            <div className="absolute -top-14 right-[1%] text-right">
+            <div className="absolute -top-12 right-[1%] text-right">
               <div className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-signal-hi">upper point</div>
-              <div className="display text-3xl text-paper">Offense</div>
+              <div className="display text-2xl text-paper">Offense</div>
             </div>
-            <div className="absolute right-[-1%] top-[34%] text-right">
-              <div className="display text-3xl text-paper">Defense</div>
+            <div className="absolute right-[-2%] top-[52%] text-right">
+              <div className="display text-2xl text-paper">Defense</div>
               <div className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-mint-hi">lower point</div>
             </div>
           </motion.div>
         </div>
 
-        <motion.div style={{ opacity: s.head, y: s.headY }} className="relative z-10 mt-16 grid w-full max-w-3xl gap-6 text-left sm:grid-cols-2 md:mt-20">
+        <motion.div style={{ opacity: s.head, y: s.headY }} className="relative z-10 mt-12 grid w-full max-w-3xl gap-6 text-left sm:grid-cols-2 md:mt-14">
           <div className="border-l border-signal/60 pl-4">
             <div className="font-mono text-[0.65rem] uppercase tracking-[0.3em] text-signal-hi">offense</div>
             <p className="mt-2 text-sm text-mute">Red team infrastructure, C2, phishing and evasion. Getting in, staying in, and not getting seen.</p>

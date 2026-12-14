@@ -4,7 +4,7 @@ import { PostCard } from '@/components/content/Cards'
 import { PageHeader } from '@/components/content/PageHeader'
 import { BlogExplorer } from '@/components/content/BlogExplorer'
 import { posts, series, seriesParts, seriesTopic, postTopic, topicInfo, usedTopics } from '@/lib/content'
-import { blogGraph } from '@/lib/graphs'
+import { blogField } from '@/lib/wordfield'
 
 export const metadata: Metadata = { title: 'Blog', description: 'Field notes on offensive and defensive security, DevOps and networking, organised by topic.' }
 
@@ -23,16 +23,7 @@ export default function BlogPage() {
 
   return (
     <main>
-      <PageHeader index="02" kicker="blog" title="Field notes." graph={{ ...blogGraph(), hint: 'topics → series → posts · click to open' }}
-        aside={
-          <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
-            {topics.map((t) => (
-              <a key={t.slug} href={`#${t.slug}`} className="flex items-center gap-2 font-mono text-xs text-mute hover:text-paper">
-                <span className="size-2 rounded-full" style={{ background: t.color }} />{t.title}<span className="text-dim">{t.count}</span>
-              </a>
-            ))}
-          </div>
-        }>
+      <PageHeader index="02" kicker="blog" title="Field notes." field={blogField()}>
         Answers to my own questions, written down so they stick. Browse by topic, follow a series, or search.
       </PageHeader>
       <Container className="py-14">
