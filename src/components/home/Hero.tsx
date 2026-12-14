@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { AnimatePresence, motion } from 'motion/react'
 import DecryptedText from '@/components/reactbits/DecryptedText'
-import { site } from '@/lib/site'
+import { site, oneLiner } from '@/lib/site'
 import { RoleIcon, roleStance } from './RoleIcon'
 
 const FaultyTerminal = dynamic(() => import('@/components/reactbits/FaultyTerminal'), { ssr: false })
@@ -69,8 +69,7 @@ export function Hero({ stats }: { stats: { label: string; value: string }[] }) {
               <span className="ml-1 inline-block h-5 w-2 animate-blink bg-paper/80" />
             </div>
             <p className="mt-5 text-pretty text-mute md:text-lg">
-              I build the infrastructure a red team hides behind, then the detections that should catch it.
-              Writeups, research and field notes from both sides of the wire.
+              Cloud security and DevSecOps. {oneLiner} Writeups, research and field notes from both sides of the wire.
             </p>
             <div className="mt-8 flex flex-wrap gap-3 font-mono text-sm">
               <Link href="/writeups" className="cursor-target group relative overflow-hidden rounded-sm border border-mint/50 bg-mint/10 px-5 py-3 text-paper transition hover:bg-mint hover:text-ink">

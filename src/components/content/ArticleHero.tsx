@@ -36,7 +36,7 @@ export function ArticleHero({ cover, crumbs, title, summary, children }: {
           {children}
         </div>
         {cover && (
-          <figure className="brackets relative overflow-hidden rounded-md border border-line-2 bg-ink-1 shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
+          <figure className="brackets relative overflow-hidden rounded-md border border-line-2 bg-ink-1 shadow-[0_30px_80px_-30px_var(--shade)]">
             <div className="relative aspect-[16/10]">
               {/* blurred fill behind, so wide banners and square HTB avatars both sit well */}
               <Image src={cover.src} alt="" fill sizes="40vw" aria-hidden className="scale-110 object-cover opacity-50 blur-xl" />

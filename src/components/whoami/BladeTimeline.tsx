@@ -50,8 +50,8 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
         <div className="absolute inset-y-0 left-[45%] w-px bg-paper/10" />
         <motion.div style={{ height: fill }} className="absolute inset-x-0 top-0">
           <div className="absolute inset-0 bg-gradient-to-b from-paper/0 to-paper/[0.12]" />
-          <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-paper/40 to-paper shadow-[0_0_8px_rgba(247,242,238,.6)]" />
-          <div className="absolute -bottom-1 right-[-3px] size-[7px] rounded-full bg-paper shadow-[0_0_14px_3px_rgba(247,242,238,.55)]" />
+          <div className="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-paper/40 to-paper shadow-[0_0_8px_color-mix(in_oklab,var(--color-paper)_60%,transparent)]" />
+          <div className="absolute -bottom-1 right-[-3px] size-[7px] rounded-full bg-paper shadow-[0_0_14px_3px_color-mix(in_oklab,var(--color-paper)_55%,transparent)]" />
         </motion.div>
       </div>
 

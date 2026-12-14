@@ -49,7 +49,7 @@ export function Terminal({ code, title = 'operator@kali', speed = '28' }: { code
   const replay = () => { setLine(0); setChars(0); setRun((r) => r + 1) }
 
   return (
-    <div ref={ref} className="not-prose my-8 overflow-hidden rounded-md border border-line bg-[#060607] shadow-[0_0_0_1px_rgba(0,0,0,.4),0_30px_60px_-30px_color-mix(in_oklab,var(--accent)_35%,transparent)]">
+    <div ref={ref} className="screen not-prose my-8 overflow-hidden rounded-md border border-line bg-[#060607] shadow-[0_0_0_1px_rgba(0,0,0,.4),0_30px_60px_-30px_color-mix(in_oklab,var(--accent)_35%,transparent)]">
       <div className="flex items-center justify-between border-b border-line bg-ink-2/70 px-4 py-2">
         <div className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-signal/80" />

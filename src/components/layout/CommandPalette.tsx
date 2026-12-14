@@ -58,7 +58,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
           className="fixed inset-0 z-[90] flex items-start justify-center bg-ink/70 px-4 pt-[14vh] backdrop-blur-sm" onClick={() => setOpen(false)}>
           <motion.div initial={{ y: -8, scale: 0.98 }} animate={{ y: 0, scale: 1 }} exit={{ y: -8, scale: 0.98 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl overflow-hidden rounded-md border border-line-2 bg-ink-1 shadow-[0_40px_120px_-20px_rgba(0,0,0,.8)]">
+            className="w-full max-w-xl overflow-hidden rounded-md border border-line-2 bg-ink-1 shadow-[0_40px_120px_-20px_var(--shade-soft)]">
             <div className="flex items-center gap-3 border-b border-line px-4">
               <span className="font-mono text-sm text-[var(--accent)]">$ grep</span>
               <input ref={input} value={q} placeholder="machines, techniques, CVEs, series…"

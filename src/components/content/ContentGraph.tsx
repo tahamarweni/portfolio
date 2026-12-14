@@ -122,6 +122,8 @@ export function ContentGraph({ nodes, links, className }: { nodes: GraphNode[]; 
     }
 
     const draw = () => {
+      // the page theme, read each frame: the graph is drawn in the page's ink on the page's ground
+      const LT = document.documentElement.dataset.theme === 'light', INK = LT ? '29,27,30' : '247,242,238'
       ctx.setTransform(dpr, 0, 0, dpr, W * dpr / 2, H * dpr / 2)
       ctx.clearRect(-W / 2, -H / 2, W, H)
       const focus = drag >= 0 ? drag : hot
@@ -130,7 +132,7 @@ export function ContentGraph({ nodes, links, className }: { nodes: GraphNode[]; 
       for (const [ai, bi] of L) {
         const a = sim[ai], b = sim[bi]
         const on = focus >= 0 && (ai === focus || bi === focus)
-        ctx.strokeStyle = on ? b.kind === 'hub' ? b.color : a.color : 'rgba(247,242,238,' + (focus < 0 ? 0.13 : 0.04) + ')'
+        ctx.strokeStyle = on ? b.kind === 'hub' ? b.color : a.color : 'rgba(' + INK + ',' + (focus < 0 ? (LT ? 0.16 : 0.13) : 0.04) + ')'
         ctx.lineWidth = on ? 1.4 : 1
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
       }
@@ -158,14 +160,14 @@ export function ContentGraph({ nodes, links, className }: { nodes: GraphNode[]; 
           ctx.globalAlpha = on ? 1 : 0.18
         }
         ctx.shadowColor = n.color; ctx.shadowBlur = i === focus ? 18 : n.kind === 'hub' ? 12 : 0
-        ctx.fillStyle = n.kind === 'leaf' && i !== focus ? '#0e0e10' : n.color
+        ctx.fillStyle = n.kind === 'leaf' && i !== focus ? (LT ? '#ebe5de' : '#0e0e10') : n.color
         ctx.strokeStyle = n.color; ctx.lineWidth = 1.4
         ctx.beginPath(); ctx.arc(n.x, n.y, i === focus ? n.r + 2 : n.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke()
         ctx.shadowBlur = 0
         if (n.kind === 'hub' || (n.kind === 'group' && (focus < 0 || on)) || (focus >= 0 && on && n.kind === 'leaf' && neighbours[focus].size < 9)) {
           ctx.font = n.kind === 'hub' ? fontHub : fontSmall
-          ctx.fillStyle = n.kind === 'hub' ? n.color : 'rgba(247,242,238,.75)'
-          ctx.strokeStyle = 'rgba(9,9,10,.9)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'
+          ctx.fillStyle = n.kind === 'hub' ? n.color : 'rgba(' + INK + ',.75)'
+          ctx.strokeStyle = LT ? 'rgba(243,238,232,.9)' : 'rgba(9,9,10,.9)'; ctx.lineWidth = 3; ctx.lineJoin = 'round'
           ctx.strokeText(textOf(n), n.x + n.r + 7, n.y)
           ctx.fillText(textOf(n), n.x + n.r + 7, n.y)
         }

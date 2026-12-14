@@ -10,8 +10,8 @@ export function Portrait() {
         avatarUrl="/img/taha.webp"
         miniAvatarUrl="/icon.svg"
         name={site.name}
-        title="Offense · Defense"
-        handle="7ankalis"
+        title="Cloud security · DevSecOps"
+        handle={site.handle}
         status="online"
         statusColor="#55a185"
         contactText="CV"
