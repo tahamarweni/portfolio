@@ -8,6 +8,7 @@ import { Footer } from '@/components/layout/Footer'
 import { CommandPalette, type SearchItem } from '@/components/layout/CommandPalette'
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { Ambient } from '@/components/layout/Ambient'
+import { focusScript } from '@/lib/focus'
 import { Sky } from '@/components/ravens/Sky'
 import { SwordProgress } from '@/components/brand/SwordProgress'
 
@@ -38,7 +39,11 @@ const searchIndex: SearchItem[] = [
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
+      <head>
+        {/* focus mode, applied before the first paint so the ravens never flash in */}
+        <script dangerouslySetInnerHTML={{ __html: focusScript }} />
+      </head>
       <body className="min-h-dvh overflow-x-hidden">
         <SmoothScroll />
         <Ambient />

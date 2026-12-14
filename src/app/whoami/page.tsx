@@ -131,7 +131,7 @@ export default function WhoamiPage() {
           <Reveal className="mb-12">
             <div className="label">toolkit</div>
             <h2 className="display mt-4 text-5xl text-paper md:text-6xl">What I use, and where.</h2>
-            <p className="mt-5 max-w-lg text-mute">Every row points at the work it was used in, on this page or under ops.</p>
+            <p className="mt-5 max-w-lg text-mute">Every row points at the work it was used in, on this page or under projects.</p>
           </Reveal>
           <div className="divide-y divide-line border-y border-line">
             {skills.map((k) => (

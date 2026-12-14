@@ -63,7 +63,9 @@ body {
    Ambient backdrop (src/components/layout/Ambient.tsx)
 ------------------------------------------------------------------- */
 .ambient { --p: 0; }
-.ambient-glow { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; }
+.ambient-glow { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; will-change: transform; transition: opacity 0.8s ease; }
+/* focus mode: the glows stop drifting and fade back, so nothing moves behind the words */
+html.focus .ambient-glow { animation-play-state: paused; opacity: 0.35; }
 .ambient-a {
   background: radial-gradient(circle, color-mix(in oklab, var(--color-mint) 16%, transparent), transparent 62%);
   top: -25vmax; left: -20vmax;

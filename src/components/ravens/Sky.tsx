@@ -5,9 +5,9 @@ import { createDitherFog } from './sky/ditherFog'
 
 import { airScenes, ledgeScenes, isLedge, ledgePose, social, territorial, territoryMark, territoryPhases, type SceneName } from './sky/scenes'
 
-const KEY = 'ravens'
-export const ravensOn = () => typeof window !== 'undefined' && localStorage.getItem(KEY) !== 'off'
-export function setRavens(on: boolean) { localStorage.setItem(KEY, on ? 'on' : 'off'); window.dispatchEvent(new CustomEvent('ravens:toggle', { detail: on })) }
+import { focusOn } from '@/lib/focus'
+
+const ravensOn = () => typeof window !== 'undefined' && !focusOn()
 
 const motionQuery = '(prefers-reduced-motion: reduce)'
 const reducedMotion = () => matchMedia(motionQuery).matches
@@ -1001,15 +1001,4 @@ export function Sky() {
     <div data-perch data-screen-edge aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[3px]" />
     <canvas data-raven-sky ref={ref} aria-hidden className="pointer-events-none fixed top-0 left-0 -z-10 max-w-none" />
   </>
-}
-
-export function RavenToggle() {
-  const ref = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    const paint = () => { el.textContent = ravensOn() ? 'ravens: aloft' : 'ravens: away' }
-    paint(); addEventListener('ravens:toggle', paint)
-    return () => removeEventListener('ravens:toggle', paint)
-  }, [])
-  return <button ref={ref} type="button" onClick={() => setRavens(!ravensOn())} className="font-mono text-[0.7rem] text-dim transition-colors hover:text-paper">ravens</button>
 }

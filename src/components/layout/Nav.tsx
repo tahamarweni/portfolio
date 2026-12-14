@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
 import { ArrowUpRight, Search } from 'lucide-react'
+import { focusOn, setFocus, useFocus } from '@/lib/focus'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/cn'
 import { RavenMark } from '@/components/brand/RavenMark'
@@ -90,6 +91,7 @@ export function Nav() {
               </span>
               TUN {time || '--:--:--'}
             </span>
+            <FocusToggle />
             <button type="button" onClick={palette} aria-label="Search"
               className="group flex h-9 items-center gap-2 rounded-full border border-paper/[0.08] bg-paper/[0.03] pl-3 pr-1.5 text-[0.8rem] text-paper/55 transition hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper">
               <Search className="size-3.5" strokeWidth={1.8} />
@@ -132,3 +134,37 @@ export function Nav() {
     </header>
   )
 }
+
+/**
+ * Focus mode, in the bar: the ravens and the fog go, the glows hold still. Its mark is an eye that closes;
+ * F toggles it from anywhere that is not a text field.
+ */
+function FocusToggle() {
+  const on = useFocus()
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'f' || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement
+      if (t.closest('input, textarea, select, [contenteditable="true"]')) return
+      setFocus(!focusOn())
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [])
+  return (
+    <button type="button" onClick={() => setFocus(!on)} aria-pressed={on} title={on ? 'Focus mode on: bring the ravens back (F)' : 'Focus mode: hide the ravens and the fog (F)'}
+      className={cn('group flex h-9 items-center gap-2 rounded-full border pl-2.5 pr-3 text-[0.8rem] transition',
+        on ? 'border-mint/40 bg-mint/[0.12] text-paper' : 'border-paper/[0.08] bg-paper/[0.03] text-paper/55 hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper')}>
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {/* the eye: open while the ravens fly, a closed lid with lashes in focus */}
+        <motion.path initial={false} animate={{ d: on ? 'M3 12c3 3.6 15 3.6 18 0' : 'M3 12c3-5 15-5 18 0' }} transition={{ duration: 0.35, ease }} />
+        <path d="M3 12c3 5 15 5 18 0" />
+        <motion.circle cx="12" cy="12" r="2.6" initial={false} animate={{ opacity: on ? 0 : 1, scale: on ? 0.4 : 1 }} transition={{ duration: 0.3 }} />
+        <motion.path d="M7 16.6l-1 1.8M12 17.6v2M17 16.6l1 1.8" initial={false} animate={{ opacity: on ? 1 : 0 }} transition={{ duration: 0.3 }} />
+      </svg>
+      <span className="hidden sm:inline">Focus</span>
+      <span className={cn('size-1.5 rounded-full transition', on ? 'bg-mint-hi shadow-[0_0_8px_var(--color-mint)]' : 'bg-paper/25')} />
+    </button>
+  )
+}
+
