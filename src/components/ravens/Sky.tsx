@@ -112,7 +112,7 @@ export function Sky() {
     }
     resize()
     const mobile = () => W < 700
-    const U = () => (mobile() ? 30 : 50) * clamp(W / 1440, 0.8, 1.15)
+    const U = () => (mobile() ? 25 : 41) * clamp(W / 1440, 0.8, 1.15)
 
     // ---------- the pointer: watched, and kept at a distance ----------
     let mouse: { x: number; y: number; t: number; vx: number; vy: number } | null = null
@@ -199,6 +199,7 @@ export function Sky() {
     // ---------- the pair ----------
     const COLORS = ['#ff4040', '#55a185']
     const MULS = [1, 0.93]
+    const PACE = 0.7
     const birds: Bird[] = []
     for (let i = 0; i < 2; i++) {
       const p = fromScreen(W * (0.3 + i * 0.08), H * (0.3 + i * 0.05), 260 + i * 40)
@@ -580,6 +581,9 @@ export function Sky() {
         }
       }
 
+      // the whole flock flies at a calm pace: slower, and gentler to change speed or heading,
+      // so it stays in the corner of the eye instead of pulling at it
+      speed *= PACE; acc *= PACE * 0.85
       const to = sub(target, b.p), dist = len(to)
       let desired = formation ?? scale(unit(to), Math.min(speed, dist * 2.2 + (waypoint ? 0 : 80)))
       // stay in the frame (softly), and apart from the other one
@@ -591,7 +595,7 @@ export function Sky() {
       if (!waypoint) desired = add(desired, edge, 240)
       const o = other(b)
       if (o.mode === 'fly' && !waypoint) { const d = sub(b.p, o.p), l = len(d); if (l < b.size * 1.1 && l > 0.01) desired = add(desired, d, 140 / l) }
-      const top = G.kind === 'mob' ? 460 : 360
+      const top = (G.kind === 'mob' ? 460 : 360) * PACE
       const before = b.vel
       fly(b, desired, dt, clamp(acc / 470, 0.85, 2.6) * (waypoint ? 1.25 : 1), top)
       b.p = add(b.p, b.vel, dt)
@@ -834,7 +838,7 @@ export function Sky() {
       })
       dfog.render({
         dt, time: still ? 0 : clock, drift: [0, scrollY / H * 0.7], banks: banksNow,
-        color: [158, 170, 206], alpha: 0.36,
+        color: [150, 160, 192], alpha: 0.24,
       })
     }
 
@@ -997,7 +1001,7 @@ export function Sky() {
   }, [on, still])
   if (!on) return null
   return <>
-    <canvas ref={fogRef} aria-hidden className="pointer-events-none transform-gpu fixed inset-0 -z-10 h-dvh w-screen [image-rendering:pixelated]" />
+    <canvas ref={fogRef} aria-hidden className="pointer-events-none transform-gpu fixed inset-0 -z-10 h-dvh w-screen scale-105 blur-[7px]" />
     <div data-perch data-screen-edge aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[3px]" />
     <canvas data-raven-sky ref={ref} aria-hidden className="pointer-events-none fixed top-0 left-0 -z-10 max-w-none" />
   </>

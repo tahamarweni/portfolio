@@ -58,7 +58,7 @@ void main(){
   }
   vec2 p=(q+disp)*2.4+uDrift;
   // domain-warped: the fog curls slowly instead of sliding
-  vec2 w=vec2(fbm(p*.6+vec2(uTime*.018,0.)),fbm(p*.6+vec2(5.2,-uTime*.014)));
+  vec2 w=vec2(fbm(p*.6+vec2(uTime*.011,0.)),fbm(p*.6+vec2(5.2,-uTime*.009)));
   float n=fbm(p+w*1.4+vec2(uTime*.008,uTime*.003));
   float banks=0.;
   for(int i=0;i<7;i++){vec2 d=(uv-uBank[i].xy)/max(uBank[i].zw,vec2(.001));banks+=uBankA[i]*exp(-dot(d,d)*1.6);}
