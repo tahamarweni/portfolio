@@ -3,9 +3,8 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
-import { ArrowUpRight, Search, Moon, Sun } from 'lucide-react'
+import { ArrowUpRight, Search } from 'lucide-react'
 import { site } from '@/lib/site'
-import { setTheme, useTheme } from '@/lib/theme'
 import { cn } from '@/lib/cn'
 import { RavenMark } from '@/components/brand/RavenMark'
 
@@ -117,7 +116,6 @@ export function Nav() {
               </span>
               TUN {time || '--:--:--'}
             </span>
-            <ThemeToggle />
             <button type="button" onClick={palette} aria-label="Search"
               className="group flex h-9 items-center gap-2 rounded-full border border-paper/[0.08] bg-paper/[0.03] pl-3 pr-1.5 text-[0.8rem] text-paper/55 transition hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper">
               <Search className="size-3.5" strokeWidth={1.8} />
@@ -158,20 +156,5 @@ export function Nav() {
         </AnimatePresence>
       </motion.nav>
     </header>
-  )
-}
-
-/** dark (the default) or light; the ravens stay black either way */
-function ThemeToggle() {
-  const theme = useTheme(), light = theme === 'light'
-  return (
-    <button type="button" onClick={() => setTheme(light ? 'dark' : 'light')} aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'} title={light ? 'Dark theme' : 'Light theme'}
-      className="relative grid size-9 place-items-center overflow-hidden rounded-full border border-paper/[0.08] bg-paper/[0.03] text-paper/60 transition hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper">
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span key={theme} initial={{ y: 14, rotate: -60, opacity: 0 }} animate={{ y: 0, rotate: 0, opacity: 1 }} exit={{ y: -14, rotate: 60, opacity: 0 }} transition={{ duration: 0.35, ease }}>
-          {light ? <Moon className="size-[15px]" strokeWidth={1.7} /> : <Sun className="size-[15px]" strokeWidth={1.7} />}
-        </motion.span>
-      </AnimatePresence>
-    </button>
   )
 }

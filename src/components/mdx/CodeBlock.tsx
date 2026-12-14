@@ -13,7 +13,7 @@ export function CodeBlock(props: ComponentProps<'pre'> & { 'data-language'?: str
     setTimeout(() => setCopied(false), 1500)
   }
   return (
-    <div className="screen group not-prose relative my-7 overflow-hidden rounded-md border border-line bg-ink-1">
+    <div className="group not-prose relative my-7 overflow-hidden rounded-md border border-line bg-ink-1">
       <div className="flex items-center justify-between border-b border-line bg-ink-2/60 px-4 py-2">
         <div className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-line-2" />

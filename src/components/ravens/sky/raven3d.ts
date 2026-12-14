@@ -28,7 +28,6 @@ export type Flyer = {
   foot?: number
   blink2?: number                // the far eye (a wink is one without the other)
   sit?: number                   // 0 … 1 perched posture: wings packed short over the back, tail angled down
-  onLight?: boolean              // a light page: light can't be added to it, so glows are painted instead
 }
 
 const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x)
@@ -382,7 +381,7 @@ export function drawRaven3d(ctx: CanvasRenderingContext2D, b: Flyer, cx: number,
   out.visible = true
 
   // ---------- render ----------
-  const ADD: GlobalCompositeOperation = b.onLight ? 'source-over' : 'lighter'
+  const ADD: GlobalCompositeOperation = 'lighter'
   const off = clamp(k0 * S / 60, 0.4, 2)
   const path = (sh: Shape) => {
     ctx.beginPath()
@@ -453,7 +452,7 @@ export function drawRaven3d(ctx: CanvasRenderingContext2D, b: Flyer, cx: number,
     const open = 1 - clamp(shut, 0, 1), R = eyeR
     ctx.save(); ctx.translate(P[0], P[1]); ctx.rotate(eyeAng); if (Math.cos(eyeAng) < 0) ctx.scale(1, -1)
     // glow (dims as the lid closes)
-    ctx.globalCompositeOperation = ADD; ctx.globalAlpha = b.alpha * a * (0.25 + 0.75 * open) * (b.onLight ? 0.55 : 1)
+    ctx.globalCompositeOperation = ADD; ctx.globalAlpha = b.alpha * a * (0.25 + 0.75 * open)
     const G = R * 3.4 * st, gr = ctx.createRadialGradient(0, 0, 0, 0, 0, G)
     gr.addColorStop(0, b.color + 'dd'); gr.addColorStop(0.18, b.color + '55'); gr.addColorStop(1, b.color + '00')
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, G, 0, Math.PI * 2); ctx.fill()

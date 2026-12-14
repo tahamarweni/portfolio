@@ -40,46 +40,11 @@
 
 /* accent follows the "stance" of whatever is being shown */
 :root { --accent: var(--color-mint); --accent-hi: var(--color-mint-hi); --shade: rgba(0, 0, 0, 1); --shade-soft: rgba(0, 0, 0, 0.8); }
-html[data-theme="light"] { --shade: rgba(70, 52, 36, 0.28); --shade-soft: rgba(70, 52, 36, 0.18); }
 [data-stance="offense"] { --accent: var(--color-signal); --accent-hi: var(--color-signal-hi); }
 [data-stance="defense"] { --accent: var(--color-mint); --accent-hi: var(--color-mint-hi); }
 
 html { background: var(--color-ink); color-scheme: dark; }
 
-/* ------------------------------------------------------------------
-   Light theme: the same brand turned over. Greige paper for the ground,
-   slate black for the ink; mint and red deepened to hold contrast on it.
-   Everything built on the tokens follows; the ravens stay black.
-------------------------------------------------------------------- */
-html[data-theme="light"] {
-  color-scheme: light;
-  --color-ink: #f3eee8;
-  --color-ink-1: #ebe5de;
-  --color-ink-2: #e3dcd4;
-  --color-ink-3: #d9d1c8;
-  --color-line: #d4ccc3;
-  --color-line-2: #bcb3a9;
-  --color-paper: #1d1b1e;
-  --color-mute: #5c5650;
-  --color-dim: #8a837b;
-  --color-mint: #2b7a5f;
-  --color-mint-hi: #1d664d;
-  --color-signal: #d32f2f;
-  --color-signal-hi: #b42020;
-  --color-amber: #a56a10;
-  --color-violet: #6a43d4;
-}
-html.theme-switching, html.theme-switching * { transition: none !important; }
-/* a "screen": code blocks and terminals stay dark in either theme (their highlighting is made for it) */
-.screen {
-  color-scheme: dark;
-  --color-ink: #09090a; --color-ink-1: #0e0e10; --color-ink-2: #141416; --color-ink-3: #1c1c1f;
-  --color-line: #26262a; --color-line-2: #34343a; --color-paper: #f7f2ee; --color-mute: #9c968f; --color-dim: #5f5b57;
-  --color-mint: #55a185; --color-mint-hi: #7fe0b5; --color-signal: #ff4040; --color-signal-hi: #ff6b5b; --color-amber: #f2b33d;
-  color: var(--color-paper);
-}
-.screen, [data-stance="defense"] .screen { --accent: #55a185; --accent-hi: #7fe0b5; }
-[data-stance="offense"] .screen { --accent: #ff4040; --accent-hi: #ff6b5b; }
 /* html carries the page colour so the fixed ambient layer (z -10) can sit above it */
 body {
   color: var(--color-paper);
