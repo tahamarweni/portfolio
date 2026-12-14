@@ -8,14 +8,14 @@ import { projects } from '@/lib/site'
 import { cn } from '@/lib/cn'
 import { projectGraph } from '@/lib/graphs'
 
-export const metadata: Metadata = { title: 'Operations', description: 'Projects: cloud attack paths, red and purple team infrastructure, detection-as-code, AI security and malware analysis.' }
+export const metadata: Metadata = { title: 'Projects', description: 'Projects: cloud attack paths, red and purple team infrastructure, detection-as-code, AI security and malware analysis.' }
 
 const status = { active: ['active', 'text-mint-hi', 'bg-mint-hi animate-pulse'], shipped: ['shipped', 'text-paper', 'bg-paper'], classified: ['classified', 'text-amber', 'bg-amber'] } as const
 
 export default function ProjectsPage() {
   return (
     <main>
-      <PageHeader index="03" kicker="operations" title="Ops board." graph={{ ...projectGraph(), hint: 'operations and the tooling behind them' }}>
+      <PageHeader index="03" kicker="projects" title="Projects." graph={{ ...projectGraph(), hint: 'projects and the tooling behind them' }}>
         The builds behind the posts: cloud security, infrastructure, detection pipelines and labs, offense and defense.
       </PageHeader>
       <Container className="space-y-6 py-16">

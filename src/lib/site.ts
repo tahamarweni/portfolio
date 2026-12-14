@@ -20,7 +20,7 @@ export const site = {
   nav: [
     { href: '/writeups', label: 'writeups', key: '01' },
     { href: '/blog', label: 'blog', key: '02' },
-    { href: '/projects', label: 'ops', key: '03' },
+    { href: '/projects', label: 'projects', key: '03' },
     { href: '/whoami', label: 'whoami', key: '04' },
   ],
 } as const
