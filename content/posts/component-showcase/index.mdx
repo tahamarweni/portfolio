@@ -1,0 +1,96 @@
+---
+title: "Component Showcase"
+date: 2026-12-13T00:00:00.000Z
+summary: "Every building block available in .mdx files. Draft, so it never ships; view it with SHOW_DRAFTS=1 npm run dev."
+tags: ["meta"]
+stance: offense
+topic: offensive-security
+draft: true
+---
+
+## Callouts
+
+Plain markdown, works in `.md` and `.mdx`. Add `+` or `-` after the type to make it collapsible.
+
+> [!todo]+ TL;DR
+> - NULL session on SMB leaks a `.NET` project
+> - Hardcoded `sqlsvc` credentials
+
+> [!tip]
+> Types: note, info, abstract, todo/tldr, tip, hint, success, flag, important, warning, caution, failure, danger, bug, quote.
+
+> [!flag] user.txt
+> `3f1b…e9a2`
+
+## Terminal replay
+
+A fenced block with the language `terminal`. Lines starting with `$ ` (or `# ` for root) are typed; everything else is printed as output.
+
+```terminal title="kali@htb"
+$ nxc smb 10.10.11.42 -u '' -p '' --shares
+SMB  10.10.11.42  445  DC01  [+] overwatch.htb\:
+SMB  10.10.11.42  445  DC01  software$  READ
+$ smbclient //10.10.11.42/software$ -N -c 'recurse; ls'
+  Monitoring/                         D        0  Sat May 17 01:27:12 2025
+# whoami /priv
+SeImpersonatePrivilege        Enabled
+```
+
+## Code, with highlighting
+
+```powershell title="enum.ps1" {2}
+$creds = Get-Credential
+Invoke-SQLCmd -Query "EXEC sp_linkedservers" -ServerInstance "SQL07,6520"
+```
+
+## Kill chain
+
+<KillChain steps={[
+  { phase: 'Recon', title: 'Anonymous SMB share exposes a .NET project', mitre: 'T1135' },
+  { phase: 'Credential access', title: 'Hardcoded MSSQL service credentials in app.config', mitre: 'T1552.001' },
+  { phase: 'Lateral movement', title: 'Linked server abuse, NTLM capture via DNS poisoning', mitre: 'T1557.001' },
+  { phase: 'Privilege escalation', title: 'Command injection in a WCF monitoring service', detail: 'Runs as SYSTEM; the endpoint shells out without sanitisation.' },
+]} />
+
+## ATT&CK badges inline
+
+Kerberoasting is <Mitre id="T1558.003" />, DCSync is <Mitre id="T1003.006" />.
+
+## CVE card
+
+<CVE id="CVE-2024-47176" cvss={9.9} product="CUPS cups-browsed" vector="Network, unauthenticated" cwe="CWE-1327" />
+
+## Tabs
+
+<Tabs>
+  <Tab label="impacket">
+    ```bash
+    GetUserSPNs.py overwatch.htb/sqlsvc -request
+    ```
+  </Tab>
+  <Tab label="netexec">
+    ```bash
+    nxc ldap dc01 -u sqlsvc -p 'pass' --kerberoasting out.txt
+    ```
+  </Tab>
+</Tabs>
+
+## Steps
+
+<Steps>
+### Spin up the redirector
+Apache with mod_rewrite, only forward the malleable profile's URIs.
+
+### Point the CDN at it
+Origin = redirector, cache disabled, forward the Host header.
+</Steps>
+
+## Video & embeds
+
+`<Video src="/media/demo.mp4" caption="…" />` autoplays muted and loops like a GIF (put files in `public/media/`). `<Embed src="https://www.youtube.com/embed/…" />` for iframes.
+
+## Text effects
+
+<Decrypt>access granted</Decrypt> works inline. `<Glitch>` is block-level, so give it its own line:
+
+<Glitch>pwned</Glitch>

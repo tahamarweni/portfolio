@@ -1,0 +1,100 @@
+import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { MDXContent } from '@/components/mdx'
+import { ArticleHero } from '@/components/content/ArticleHero'
+import { Toc } from '@/components/content/Toc'
+import { Tag } from '@/components/ui/primitives'
+import { posts, getPost, getSeries, seriesParts, adjacent, formatDate, postStance, postTopic, topicInfo } from '@/lib/content'
+import { cn } from '@/lib/cn'
+
+export function generateStaticParams() {
+  return posts.map((p) => ({ slug: p.slug }))
+}
+
+export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
+  const p = getPost((await params).slug)
+  if (!p) return {}
+  return { title: p.title, description: p.summary, openGraph: { title: p.title, description: p.summary, type: 'article', publishedTime: p.date } }
+}
+
+export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
+  const p = getPost((await params).slug)
+  if (!p) notFound()
+  const s = p.series ? getSeries(p.series) : undefined
+  const topic = topicInfo(postTopic(p))
+  const parts = s ? seriesParts(s.slug) : []
+  const idx = parts.findIndex((x) => x.slug === p.slug)
+  // inside a series, prev/next follow the series order; otherwise chronological
+  const { newer, older } = s ? { older: parts[idx - 1], newer: parts[idx + 1] } : adjacent(posts, p.slug)
+
+  return (
+    <main data-stance={postStance(p)}>
+      <ArticleHero cover={p.cover} title={p.title} summary={p.summary}
+        crumbs={[{ label: 'blog', href: '/blog' }, { label: topic.slug, href: `/blog#${topic.slug}` }, ...(s ? [{ label: s.slug, href: s.url }] : [])]}>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs text-dim">
+          {s && (
+            <Link href={s.url} className="rounded-sm border border-[var(--accent)]/60 bg-[var(--accent)]/10 px-2.5 py-1 uppercase tracking-[0.2em] text-[var(--accent-hi)]">
+              {s.title} · part {String(idx).padStart(2, '0')}/{String(parts.length - 1).padStart(2, '0')}
+            </Link>
+          )}
+          <Link href={`/blog#${topic.slug}`} className="flex items-center gap-2 uppercase tracking-[0.2em] text-mute hover:text-paper">
+            <span className="size-2 rounded-full" style={{ background: topic.color }} />{topic.title}
+          </Link>
+          <span>{formatDate(p.date, 'long')}</span>
+          <span>{p.metadata.readingTime} min read</span>
+        </div>
+      </ArticleHero>
+
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 md:px-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <article className="prose prose-invert prose-cyber min-w-0">
+          <MDXContent code={p.body} />
+        </article>
+        <aside className="hidden lg:block">
+          <div className="flex flex-col gap-8 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)]">
+            {s && (
+              <div className="shrink-0 rounded-sm border border-line bg-ink-1 p-5">
+                <div className="label mb-3">{'//'} series</div>
+                <Link href={s.url} className="display text-xl text-paper hover:text-[var(--accent-hi)]">{s.title}</Link>
+                <ol className="mt-4 space-y-2 text-sm">
+                  {parts.map((x, i) => (
+                    <li key={x.slug}>
+                      <Link href={x.url} className={cn('flex gap-2.5 leading-snug transition', x.slug === p.slug ? 'text-paper' : 'text-dim hover:text-mute')}>
+                        <span className={cn('font-mono text-xs', x.slug === p.slug ? 'text-[var(--accent)]' : '')}>{String(i).padStart(2, '0')}</span>
+                        <span>{x.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            <div data-toc-scroll data-lenis-prevent className="scroll-thin min-h-0 flex-1 space-y-10 overflow-y-auto overscroll-contain pb-6 pr-2 pt-2 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-2rem),transparent)]">
+              <Toc toc={p.toc} />
+              {p.tags.length > 0 && (
+                <div>
+                  <div className="label mb-3">{'//'} tags</div>
+                  <div className="flex flex-wrap gap-1.5">{p.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
+                </div>
+              )}
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <nav className="mx-auto grid max-w-6xl gap-3 px-5 md:grid-cols-2 md:px-6">
+        {older && (
+          <Link href={older.url} className="cursor-target group rounded-md border border-line bg-ink-1 p-6 transition hover:border-[var(--accent)]/60">
+            <div className="label">← {s ? 'previous part' : 'older'}</div>
+            <div className="display mt-2 text-2xl text-paper group-hover:text-[var(--accent-hi)]">{older.title}</div>
+          </Link>
+        )}
+        {newer && (
+          <Link href={newer.url} className="cursor-target group rounded-md border border-line bg-ink-1 p-6 transition hover:border-[var(--accent)]/60 md:col-start-2 md:text-right">
+            <div className="label">{s ? 'next part' : 'newer'} →</div>
+            <div className="display mt-2 text-2xl text-paper group-hover:text-[var(--accent-hi)]">{newer.title}</div>
+          </Link>
+        )}
+      </nav>
+    </main>
+  )
+}

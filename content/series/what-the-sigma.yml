@@ -1,0 +1,4 @@
+title: "What The Sigma"
+summary: "A detection-as-code pipeline around IBM's Sigma-to-QRadar backend: probing the API, converting, deploying idempotently, proving rules fire, and mapping honest coverage."
+stance: defense
+topic: defensive-security
