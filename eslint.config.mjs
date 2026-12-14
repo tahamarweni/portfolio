@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // vendored from reactbits.dev, kept as upstream wrote it
+    "src/components/reactbits/**",
+    ".velite/**",
   ]),
 ]);
 

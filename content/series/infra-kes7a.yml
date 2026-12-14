@@ -1,0 +1,4 @@
+title: "Infra Kes7a"
+summary: "Building a resilient, OPSEC-aware red team infrastructure: attack scenarios, domain names, redirectors and domain fronting across AWS, Cloudflare and GCP."
+stance: offense
+topic: offensive-security
