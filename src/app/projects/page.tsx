@@ -43,7 +43,7 @@ export default function ProjectsPage() {
                   <p className="mt-4 max-w-3xl text-mute">{p.summary}</p>
                   {p.points.length > 0 && (
                     <ul className="mt-5 space-y-2 text-sm text-paper/80">
-                      {p.points.map((x) => <li key={x} className="flex gap-3"><span className="mt-[0.55em] h-px w-3 shrink-0 bg-[var(--accent)]" />{x}</li>)}
+                      {p.points.map((x, j) => <li key={x} id={`op-${i + 1}-p${j + 1}`} className="target-flash flex gap-3"><span className="mt-[0.55em] h-px w-3 shrink-0 bg-[var(--accent)]" />{x}</li>)}
                     </ul>
                   )}
                   <div className="mt-6 flex flex-wrap gap-1.5">{p.stack.map((s) => <span key={s} className="rounded-sm border border-line px-2 py-0.5 font-mono text-[0.66rem] text-mute">{s}</span>)}</div>

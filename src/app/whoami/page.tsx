@@ -7,7 +7,7 @@ import { PageMap, type MapItem } from '@/components/whoami/PageMap'
 import { BladeTimeline, type PathEntry } from '@/components/whoami/BladeTimeline'
 import { RavenMark } from '@/components/brand/RavenMark'
 import { htb } from '@/lib/content'
-import { site, experience, education, skills, certifications, rankings, languages, oneLiner, experienceYears } from '@/lib/site'
+import { site, experience, education, skills, certifications, rankings, findings, languages, oneLiner, experienceYears, slug } from '@/lib/site'
 
 export const metadata: Metadata = { title: 'whoami', description: `${site.name}: the path so far, from both edges of the blade.` }
 
@@ -136,7 +136,7 @@ export default function WhoamiPage() {
           <div className="divide-y divide-line border-y border-line">
             {skills.map((k) => (
               <Reveal key={k.area}>
-                <div className="grid gap-3 py-6 md:grid-cols-[13rem_1fr] md:gap-8">
+                <div id={`skill-${slug(k.area)}`} className="target-flash grid gap-3 py-6 md:grid-cols-[13rem_1fr] md:gap-8">
                   <div>
                     <h3 className="text-lg text-paper">{k.area}</h3>
                     <p className="mt-1 font-mono text-[0.66rem] leading-relaxed text-dim">{k.where}</p>
@@ -159,7 +159,7 @@ export default function WhoamiPage() {
               <div className="label">on the record</div>
               <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Ranked, not resting.</h2>
               <p className="mt-5 max-w-lg text-mute">
-                1st in Tunisia and 38th of 11,342 worldwide at Hack The Box Sherlock Holmes 2025, the DFIR event. CTF player and author.
+                1st in Tunisia and 38th of 11,342 worldwide at the Hack The Box Sherlock Holmes 2025 DFIR event. 34th in MENA at the Kaspersky Corporate CTF — and Kaspersky-certified in reverse engineering. CTF player and author.
               </p>
             </Reveal>
             <Reveal delay={0.1}><HtbCard htb={htb} href={site.socials.hackthebox} /></Reveal>
@@ -191,14 +191,18 @@ export default function WhoamiPage() {
               </ul>
             </Reveal>
             <Reveal delay={0.12}>
-              <div className="label mb-4">{'//'} distinctions</div>
+              <div className="label mb-4">{'//'} field findings</div>
               <ul className="divide-y divide-line border-y border-line">
-                {[
-                  ['Top grade, ENIT ICT department', 'Both independent projects: resilient multi-cloud infrastructure, and malware analysis & reverse engineering'],
-                  ['Top 9%', 'National entrance competition for engineering schools'],
-                  ['17.36/20, highest honours', 'Baccalauréat, 2020'],
-                ].map(([t, d]) => (
-                  <li key={t} className="py-4"><div className="text-paper">{t}</div><div className="mt-1 text-sm text-mute">{d}</div></li>
+                {findings.map((f) => (
+                  <li key={f.result} className="py-4">
+                    <a href={f.href} className="cursor-target group block">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <span className="text-paper transition group-hover:text-signal-hi">{f.result}</span>
+                        <span className="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-signal">{f.tag}</span>
+                      </div>
+                      <div className="mt-1 text-sm text-mute">{f.context}</div>
+                    </a>
+                  </li>
                 ))}
               </ul>
             </Reveal>

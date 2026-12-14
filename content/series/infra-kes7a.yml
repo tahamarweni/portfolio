@@ -1,4 +1,4 @@
 title: "Infra Kes7a"
-summary: "Building a resilient, OPSEC-aware red team infrastructure: attack scenarios, domain names, redirectors and domain fronting across AWS, Cloudflare and GCP."
+summary: "Building a resilient, OPSEC-aware red team infrastructure: attack scenarios, domain names, redirectors and domain fronting across AWS, Cloudflare and GCP. This work earned the top grade in the ENIT ICT department."
 stance: offense
 topic: offensive-security

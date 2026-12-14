@@ -34,6 +34,9 @@ export type Stance = 'offense' | 'defense' | 'neutral'
 export const oneLiner = 'I look at an architecture like an attacker and fix it like a platform engineer: in code, without breaking production.'
 
 /** years of hands-on security work, as the canonical profile states it ("trois ans") */
+/** the id a heading or row gets, so other pages can link straight to it */
+export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 export const experienceYears = 3
 
 export const arsenal: Record<'offense' | 'defense', { title: string; blurb: string; items: string[] }> = {
@@ -206,7 +209,6 @@ export const projects: Project[] = [
     stance: 'offense',
     status: 'shipped',
     period: 'Nov 2025 — May 2026',
-    distinction: 'Top grade, ENIT ICT department',
     summary: 'Multi-cloud red team infrastructure built to test and improve detection, for persistent, weeks-long adversary emulation.',
     points: [
       'Multi-tier design that separates disposable front-line redirectors from protected C2 back-ends, so any exposed node can be replaced without losing the operation.',
@@ -307,7 +309,6 @@ export const projects: Project[] = [
     stance: 'defense',
     status: 'shipped',
     period: 'Oct 2024 — Mar 2025',
-    distinction: 'Top grade, ENIT ICT department',
     summary: 'Reverse engineering of the Zeus banking trojan and WannaCry ransomware, from sample to detection.',
     points: [
       'Static and dynamic analysis in an isolated sandbox with IDA, Ghidra and gdb.',
@@ -345,8 +346,15 @@ export const certifications = [
 
 export const rankings = [
   { event: 'Hack The Box Sherlock Holmes 2025', result: '1st in Tunisia', detail: '38th of 11,342 worldwide', category: 'DFIR' },
-  { event: 'Cube CTF 2025', result: '5th of 375 teams', detail: 'top 1.3%', category: 'CTF' },
   { event: 'Kaspersky Corporate CTF 2025', result: '34th in MENA', detail: 'regional ranking', category: 'CTF' },
+  { event: 'Cube CTF 2025', result: '5th of 375 teams', detail: 'top 1.3%', category: 'CTF' },
+] as const
+
+/** Real-world findings worth leading with — the field counterpart to the rankings. */
+export const findings = [
+  { result: 'Unauthenticated access to 19 production databases', context: 'Multi-tenant hotel SaaS — a single API layer, no credentials', tag: 'CRITICAL', href: '/projects#op-1-p1' },
+  { result: '370,000+ guest records exposed', context: 'Passport, fiscal and billing data — triggered a GDPR Article 33 breach assessment', tag: 'PII', href: '/projects#op-1-p2' },
+  { result: 'Novel zero-write MSSQL schema oracle', context: 'Full relational schema mapped without writing a single record', tag: 'TECHNIQUE', href: '/projects#op-1-p3' },
 ] as const
 
 /** what I know, and where I used it: every row points at evidence on this site */
