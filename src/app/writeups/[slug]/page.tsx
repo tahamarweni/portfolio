@@ -8,6 +8,9 @@ import { Toc } from '@/components/content/Toc'
 import { Difficulty, Tag } from '@/components/ui/primitives'
 import { writeups, getWriteup, adjacent, formatDate, label, writeupStance } from '@/lib/content'
 
+/** a sticky side panel that scrolls on its own, independent of the page */
+const SIDE = 'scroll-thin sticky top-24 max-h-[calc(100dvh-7.5rem)] space-y-10 overflow-y-auto overscroll-contain pb-10 pr-2 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]'
+
 export function generateStaticParams() {
   return writeups.map((w) => ({ slug: w.slug }))
 }
@@ -24,6 +27,7 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
   if (!w) notFound()
   const { newer, older } = adjacent(writeups, w.slug)
   const stance = writeupStance(w)
+  const tags = [...new Set(w.tags)]   // a tag listed twice in front matter shows once
 
   const dossier: [string, React.ReactNode][] = [
     ['platform', label.platform[w.platform]],
@@ -50,17 +54,41 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
         </div>
       </ArticleHero>
 
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 md:px-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <article className="prose prose-invert prose-cyber min-w-0">
+      <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 md:px-6 lg:grid-cols-[minmax(0,1fr)_16rem] xl:max-w-[86rem] xl:grid-cols-[13rem_minmax(0,1fr)_16rem] xl:gap-10">
+        {/* left: tactics and techniques, sticky, scrolling on their own */}
+        {(w.mitre.length > 0 || tags.length > 0) && (
+          <aside className="hidden xl:block">
+            <div data-lenis-prevent className={SIDE}>
+              {w.mitre.length > 0 && (
+                <div>
+                  <div className="label mb-3">{'//'} tactics</div>
+                  <div className="flex flex-wrap gap-1.5">{w.mitre.map((m) => <Mitre key={m} id={m} />)}</div>
+                </div>
+              )}
+              {tags.length > 0 && (
+                <div>
+                  <div className="label mb-3">{'//'} techniques</div>
+                  <div className="flex flex-wrap gap-1.5">{tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
+
+        <article className="prose prose-invert prose-cyber min-w-0 xl:col-start-2">
           <MDXContent code={w.body} />
-          {w.tags.length > 0 && (
-            <div className="not-prose mt-16 flex flex-wrap gap-1.5 border-t border-line pt-8 lg:hidden">{w.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
+          {(w.mitre.length > 0 || tags.length > 0) && (
+            <div className="not-prose mt-16 space-y-6 border-t border-line pt-8 xl:hidden">
+              {w.mitre.length > 0 && <div><div className="label mb-3">{'//'} tactics</div><div className="flex flex-wrap gap-1.5">{w.mitre.map((m) => <Mitre key={m} id={m} />)}</div></div>}
+              {tags.length > 0 && <div><div className="label mb-3">{'//'} techniques</div><div className="flex flex-wrap gap-1.5">{tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div></div>}
+            </div>
           )}
         </article>
 
-        <aside className="hidden lg:block">
-          <div className="flex flex-col gap-8 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7.5rem)]">
-            <div className="brackets shrink-0 rounded-sm border border-line bg-ink-1 p-5">
+        {/* right: the dossier and the contents, one sticky panel that scrolls on its own and follows the reading */}
+        <aside className="hidden lg:block xl:col-start-3">
+          <div data-toc-scroll data-lenis-prevent className={SIDE}>
+            <div className="brackets rounded-sm border border-line bg-ink-1 p-5">
               <div className="label mb-4 flex items-center justify-between">{'//'} target dossier <span className="size-1.5 animate-pulse rounded-full bg-[var(--accent)]" /></div>
               <dl className="space-y-3 text-sm">
                 {dossier.filter(([, v]) => v).map(([k, v]) => (
@@ -70,18 +98,8 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
                   </div>
                 ))}
               </dl>
-              {w.mitre.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4">{w.mitre.map((m) => <Mitre key={m} id={m} />)}</div>}
             </div>
-            {/* contents and techniques scroll on their own, so the current section is always in sight */}
-            <div data-toc-scroll data-lenis-prevent className="scroll-thin min-h-0 flex-1 space-y-10 overflow-y-auto overscroll-contain pb-6 pr-2 [mask-image:linear-gradient(to_bottom,transparent,black_1.25rem,black_calc(100%-2rem),transparent)] pt-2">
-              <Toc toc={w.toc} />
-              {w.tags.length > 0 && (
-                <div>
-                  <div className="label mb-3">{'//'} techniques</div>
-                  <div className="flex flex-wrap gap-1.5">{w.tags.map((t) => <Tag key={t} href={`/tags/${t}`}>{t}</Tag>)}</div>
-                </div>
-              )}
-            </div>
+            <Toc toc={w.toc} />
           </div>
         </aside>
       </div>
