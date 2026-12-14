@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { useId, useRef } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
 import { cn } from '@/lib/cn'
+import { StackTags } from '@/components/ui/StackTags'
 
 export type PathEntry = {
   period: string
@@ -88,10 +89,10 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
                     <Image src={e.image} alt={e.title} fill sizes="(min-width: 768px) 40vw, 90vw" className="object-contain p-3" />
                   </div>
                 )}
-                {(e.stack?.length || e.links?.length) && (
-                  <div className={cn('mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.7rem] text-dim', !right && 'md:justify-end')}>
-                    {e.stack?.map((s) => <span key={s}>{s}</span>)}
-                    {e.links?.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="text-[var(--accent-hi)] hover:underline">{l.label} ↗</a>)}
+                {!!e.stack?.length && <StackTags items={e.stack} align={right ? 'start' : 'end'} className="mt-5" />}
+                {!!e.links?.length && (
+                  <div className={cn('mt-3 flex flex-wrap gap-x-4 font-mono text-[0.72rem]', !right && 'md:justify-end')}>
+                    {e.links.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="cursor-target text-[var(--accent-hi)] hover:underline">{l.label} ↗</a>)}
                   </div>
                 )}
               </motion.article>

@@ -1,12 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/cn'
 import { RavenMark } from '@/components/brand/RavenMark'
+import { Scramble } from '@/components/ui/Scramble'
 
 const ease = [0.22, 1, 0.36, 1] as const
 const palette = () => window.dispatchEvent(new Event('open-palette'))
@@ -16,33 +17,6 @@ const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Tunis', hour: '
 let now = ''
 const tick = (cb: () => void) => { const f = () => { now = fmt.format(new Date()); cb() }; f(); const id = setInterval(f, 1000); return () => clearInterval(id) }
 const useTunisTime = () => useSyncExternalStore(tick, () => now, () => '')
-
-// ---------- a label that decrypts itself on hover ----------
-const GLYPHS = 'abcdefghijklmnopqrstuvwxyz0123456789/<>_#$%'
-function Scramble({ text, run }: { text: string; run: boolean }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || !run || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    const t0 = performance.now()
-    const frame = (t: number) => {
-      const p = Math.min(1, (t - t0) / 380)
-      const fixed = Math.floor(p * text.length)
-      el.textContent = text.split('').map((c, i) => (i < fixed || c === ' ' ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('')
-      if (p < 1) raf = requestAnimationFrame(frame)
-    }
-    raf = requestAnimationFrame(frame)
-    return () => { cancelAnimationFrame(raf); el.textContent = text }
-  }, [run, text])
-  // an invisible copy holds the width, so the scramble never shifts the row
-  return (
-    <span className="inline-grid">
-      <span className="invisible col-start-1 row-start-1">{text}</span>
-      <span ref={ref} className="col-start-1 row-start-1">{text}</span>
-    </span>
-  )
-}
 
 /**
  * The top bar: a slim capsule of dark glass, monochrome. The mark and the name; the sections, whose labels
