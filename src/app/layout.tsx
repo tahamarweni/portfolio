@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Aref_Ruqaa, Geist, Geist_Mono, Libre_Baskerville } from 'next/font/google'
 import './globals.css'
 import { site } from '@/lib/site'
-import { themeScript } from '@/lib/theme'
 import { posts, writeups, series } from '@/lib/content'
 import { Nav } from '@/components/layout/Nav'
 import { Footer } from '@/components/layout/Footer'
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: [{ media: '(prefers-color-scheme: dark)', color: '#09090a' }, { media: '(prefers-color-scheme: light)', color: '#f3eee8' }],
+  themeColor: '#09090a',
 }
 
 const searchIndex: SearchItem[] = [
@@ -39,11 +38,7 @@ const searchIndex: SearchItem[] = [
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
-      <head>
-        {/* the chosen theme, applied before the first paint so the page never flashes the other one */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en" className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
       <body className="min-h-dvh overflow-x-hidden">
         <SmoothScroll />
         <Ambient />

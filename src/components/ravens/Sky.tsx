@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { type Flyer, type V3, drawRaven3d, scaleAt, unproject } from './sky/raven3d'
+import { createDitherFog } from './sky/ditherFog'
 
 import { airScenes, ledgeScenes, isLedge, ledgePose, social, territorial, territoryMark, territoryPhases, type SceneName } from './sky/scenes'
 
@@ -63,7 +64,7 @@ type Bird = Flyer & {
 type Bank = { fx: number; fy: number; z: number; fw: number; fh: number; drift: number; dark: boolean; sprite: HTMLCanvasElement }
 type Feather = { x: number; y: number; vx: number; vy: number; r: number; vr: number; a: number; s: number; t: number }
 
-function cloudSprite(seed: number, dark: boolean, light = false) {
+function cloudSprite(seed: number, dark: boolean) {
   let s = seed
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
   const c = document.createElement('canvas'); c.width = 640; c.height = 260
@@ -73,9 +74,8 @@ function cloudSprite(seed: number, dark: boolean, light = false) {
     const px = 320 + Math.cos(a) * d * 250, py = 140 + Math.sin(a) * d * 70 - (1 - d) * 20
     const R = 40 + r() * 70 * (1.2 - d)
     const g = x.createRadialGradient(px, py - R * 0.2, 0, px, py, R)
-    // on a light page: a faint warm mist, not grey smudges
-    const col = light ? (dark ? '150,132,118' : '185,170,158') : dark ? '70,78,104' : py < 130 ? '178,188,214' : '110,120,150'
-    const k = light ? 0.35 : 1
+    const col = dark ? '70,78,104' : py < 130 ? '178,188,214' : '110,120,150'
+    const k = 1
     g.addColorStop(0, `rgba(${col},${(0.07 + r() * 0.05) * k})`); g.addColorStop(0.55, `rgba(${col},${0.03 * k})`); g.addColorStop(1, `rgba(${col},0)`)
     x.fillStyle = g; x.beginPath(); x.arc(px, py, R, 0, Math.PI * 2); x.fill()
   }
@@ -98,22 +98,16 @@ export function Sky() {
   useEffect(() => {
     if (!on) return
     const cv = ref.current!, ctx = cv.getContext('2d')!
-    const fogCanvas = fogRef.current!, haze = fogCanvas.getContext('2d')!
+    // the fog: dithered WebGL when it can, the old soft sprites when it cannot
+    const fogCanvas = fogRef.current!, dfog = createDitherFog(fogCanvas), haze = dfog ? null : fogCanvas.getContext('2d')!
     let nextFog = -1
-    // the page theme: on light the fog turns to a warm mist and glows are painted rather than added
-    let light = document.documentElement.dataset.theme === 'light'
-    const onTheme = () => {
-      light = document.documentElement.dataset.theme === 'light'
-      banks.forEach((k, i) => { k.sprite = cloudSprite(1234 + i * 977, k.dark, light) })
-      nextFog = -1
-    }
-    addEventListener('theme:change', onTheme)
     const debug = new URLSearchParams(location.search).has('skydebug')
     let W = 0, H = 0, dpr = 1, raf = 0, last = performance.now(), clock = 0, scrollY = window.scrollY
     const resize = () => {
       dpr = Math.min(devicePixelRatio || 1, 1.5)
       W = innerWidth; H = innerHeight
-      fogCanvas.width = Math.ceil(W * 0.6); fogCanvas.height = Math.ceil(H * 0.6)
+      if (dfog) dfog.resize(W, H)
+      else { fogCanvas.width = Math.ceil(W * 0.6); fogCanvas.height = Math.ceil(H * 0.6) }
       nextFog = -1
     }
     resize()
@@ -135,7 +129,7 @@ export function Sky() {
       [0.7, 0.62, 1000, 0.9, 0.34, 4, false], [0.4, 0.5, 1400, 1.1, 0.3, -3, true], [0.15, 0.3, 2000, 1.2, 0.3, 2, true],
       [0.9, 0.18, 1700, 0.8, 0.24, -2, false], [0.25, 0.75, 600, 0.7, 0.22, 6, false], [0.55, 0.12, 2600, 1.4, 0.3, 1.5, true],
       [0.08, 0.5, 850, 0.6, 0.3, 5, false],
-    ].map(([fx, fy, z, fw, fh, drift, dark], i) => ({ fx: fx as number, fy: fy as number, z: z as number, fw: fw as number, fh: fh as number, drift: drift as number, dark: dark as boolean, sprite: cloudSprite(1234 + i * 977, dark as boolean, light) }))
+    ].map(([fx, fy, z, fw, fh, drift, dark], i) => ({ fx: fx as number, fy: fy as number, z: z as number, fw: fw as number, fh: fh as number, drift: drift as number, dark: dark as boolean, sprite: cloudSprite(1234 + i * 977, dark as boolean) }))
     const bankPx = (k: Bank) => { const w = k.fw * W * (mobile() ? 1.8 : 1); return { w, h: Math.min(k.fh * H, w * 0.42) } }
     const bankWorld = (k: Bank) => {
       const kk = scaleAt(k.z)
@@ -168,12 +162,13 @@ export function Sky() {
         const cs = getComputedStyle(el), w = parseFloat(cs.borderTopWidth), m = cs.borderTopColor.match(/[\d.]+/g)
         return w > 0 && !!m && (m.length < 4 || Number(m[3]) > 0.04)
       }
-      perches = [...document.querySelectorAll(PERCH_SEL)].filter((el) => (el.hasAttribute('data-perch') || !el.closest('header, footer, nav')) && rectOk(el.getBoundingClientRect()) && seen(el))
+      perches = [...document.querySelectorAll(PERCH_SEL)].filter((el) => (el.hasAttribute('data-perch') || !el.closest('header, footer, nav')) && (isEdge(el) || rectOk(el.getBoundingClientRect())) && seen(el))
     }
     const bodyH = (b: Bird) => b.size * 0.34
+    const isEdge = (el: Element) => el.hasAttribute('data-screen-edge')
     const perchPoint = (pc: Perch) => {
       const r = pc.el.getBoundingClientRect()
-      return { x: r.left + pc.fx * r.width, y: r.top, ok: pc.el.isConnected && rectOk(r) }
+      return { x: r.left + pc.fx * r.width, y: r.top, ok: pc.el.isConnected && (isEdge(pc.el) || rectOk(r)) }
     }
     const takenNear = (el: Element, x: number, me: Bird) => birds.some((o) => o !== me && (o.perchAt?.el === el || (o.goal.kind === 'seek' && o.goal.perch.el === el)) &&
       Math.abs(perchPoint(o.perchAt ?? (o.goal as { perch: Perch }).perch).x - x) < o.size * 1.3)
@@ -186,6 +181,12 @@ export function Sky() {
           if (fx > 0.06 && fx < 0.94 && !takenNear(seat.el, r.left + fx * r.width, b)) return { el: seat.el, fx }
         }
         return null
+      }
+      // often the frame itself: the bottom edge of the screen, towards a corner, clear of the floating buttons
+      const edge = perches.find(isEdge)
+      if (edge && Math.random() < 0.45) {
+        const r = edge.getBoundingClientRect(), fx = Math.random() < 0.5 ? rnd(0.14, 0.34) : rnd(0.66, 0.86)
+        if (!takenNear(edge, r.left + fx * r.width, b)) return { el: edge, fx }
       }
       for (let i = 0; i < 6 && perches.length; i++) {
         const el = pick(perches), r = el.getBoundingClientRect()
@@ -224,12 +225,21 @@ export function Sky() {
       b.goal = { kind: 'wander', to, until: clock + rnd(4, 8) }
     }
     const screenDist = (b: Bird) => { if (!mouse) return 1e9; const [x, y] = toScreen(b.p); return Math.hypot(x - mouse.x, y - mouse.y) }
-    /** the pointer coming at it: close, and closing */
+    /** the pointer in its space: close, or coming closer. It is taken as a challenge, never as a reason to run */
     const threatened = (b: Bird) => {
       if (!mouse || clock - mouse.t > 0.4) return false
       const [x, y] = toScreen(b.p), dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1
       const closing = (mouse.vx * dx + mouse.vy * dy) / d
-      return d < 150 || (d < 340 && closing > 140)
+      return d < 220 || (d < 420 && closing > 100)
+    }
+    // a strike on the pointer: a call, a feather, a small ring where the bill landed
+    const hits: { x: number; y: number; t: number }[] = []
+    const peck = (b: Bird, x: number, y: number) => {
+      caw(b); b.caw = 1; b.hackle = 1
+      hits.push({ x, y, t: clock }); if (hits.length > 6) hits.shift()
+      dfog?.ripple(x, y, 0.35)
+      if (Math.random() < 0.5) { const [bx, by] = toScreen(b.p); shed(bx, by, b.size / 60, 1) }
+      dispatchEvent(new CustomEvent('ravens:peck', { detail: { x, y } }))
     }
     const mob = (b: Bird) => {
       if (b.goal.kind === 'mob') return
@@ -244,6 +254,8 @@ export function Sky() {
     const takeOff = (b: Bird, away?: { x: number; y: number }) => {
       b.leftFrom = b.perchAt?.el
       b.mode = 'fly'; b.perchAt = undefined; b.takeoff = clock; b.act = undefined; b.ground = undefined; b.w = { x: 0, y: 0, z: 0 }
+      // the first downstroke throws the fog out round it
+      if (dfog) { const [x, y] = toScreen(b.p); dfog.ripple(x, y, 0.3) }
       if (away) { const l = Math.hypot(away.x, away.y) || 1; b.vel = { x: (away.x / l) * 300, y: -220, z: 40 } }
       else b.vel = { x: b.face * rnd(140, 200), y: -rnd(180, 240), z: rnd(40, 120) }
       b.flapUntil = clock + rnd(1.2, 1.8)
@@ -301,6 +313,7 @@ export function Sky() {
         if (name === 'eviction' && ledge) juvenile.goal = { kind: 'seek', perch: ledge, face: 1, via: false }
         nextIntruder = clock + rnd(90, 160)
       }
+      if (name === 'mob') for (const b of residents) { b.goal = { kind: 'wander', to: b.p, until: clock }; mob(b) }
       if ((name === 'inspect' || name === 'mob' || name === 'scatter') && !mouse) {
         syntheticPointer = true
         mouse = { x: W * 0.5, y: H * 0.46, vx: 0, vy: 0, t: clock }
@@ -314,7 +327,7 @@ export function Sky() {
       wary = Math.max(0, wary - dt * 0.035)
       if (!s) {
         if (mouse && residents.some(b => threatened(b)) && clock > nextAlarm) {
-          start('mob'); nextAlarm = clock + 17
+          start('mob'); nextAlarm = clock + 8
         } else if (clock > nextScene) {
           const choices: {name: SceneName; score: number}[] = [
             { name: pick(['thermal','courtship','away']), score: rnd(0, 1.1) },
@@ -332,7 +345,7 @@ export function Sky() {
       }
       const t = clock - s.started
       if (!territorial(s.name) && s.name !== 'scatter' && s.name !== 'mob' && mouse && !syntheticPointer && clock - mouse.t < 0.4 && clock > nextAlarm && residents.some(b => threatened(b))) {
-        start('mob'); nextAlarm = clock + 17; return
+        start('mob'); nextAlarm = clock + 8; return
       }
       if (s.ledge && !perchPoint(s.ledge).ok) { finish(); return }
       if (isLedge(s.name)) {
@@ -376,7 +389,7 @@ export function Sky() {
         if (s.name === 'mob' && mouse && clock - mouse.t < 0.3) wary = Math.min(1, wary + dt * 0.22)
         if (s.name === 'courtship' && t > 3 && s.stage === 0) { roll(birds[0],0.85); roll(birds[1],1,-1); s.stage++ }
         if (s.name === 'scatter' && t > 1.6) { start('inspect'); return }
-        if (t > (s.name === 'away' ? 23 : s.name === 'mob' ? 14 : 10)) finish()
+        if (t > (s.name === 'away' ? 23 : s.name === 'mob' ? 18 : 10)) finish()
       }
     }
     let nextAlarm = 0
@@ -390,11 +403,12 @@ export function Sky() {
         return territoryMark(phase(), b.id, t, W, H, jx, jy)
       }
       if (s.name === 'away' && t < 17) return [W + 160 + b.id * 60, H * 0.23, 180]
-      if (mouse && (s.name === 'inspect' || s.name === 'mob' || s.name === 'scatter')) {
+      if (s.name === 'mob') return
+      if (mouse && (s.name === 'inspect' || s.name === 'scatter')) {
         const m = mouse
         if (s.name === 'scatter') return [m.x + side * W * 0.48, m.y - 220, 180]
         const pass = (t + b.id * 2.4) % 4.8
-        const radius = s.name === 'mob' ? lerp(200, 80 - wary * 22, Math.max(0, 1 - Math.abs(pass - 2) / 1.2)) : 120 + 70 * wary
+        const radius = 120 + 70 * wary
         return [m.x + side * radius, m.y - 75 + Math.cos((pass - 2) * Math.PI / 2.4) * 70, 30]
       }
       const a = t * (s.name === 'thermal' ? 0.47 : 0.67)
@@ -402,7 +416,11 @@ export function Sky() {
     }
     const onDown = (e: PointerEvent) => {
       onMove(e)
-      if (!still && residents.some(b => screenDist(b) < 190)) { wary = 1; start('scatter') }
+      dfog?.ripple(e.clientX, e.clientY, 0.6)
+      if (!still && residents.some(b => screenDist(b) < 260)) {
+        wary = 1; start('mob'); nextAlarm = clock + 8
+        for (const b of residents) if (b.goal.kind === 'mob') { b.goal.phase = 'dive'; b.goal.t0 = clock; caw(b) }
+      }
     }
 
     // what each one does next. They are a pair and behave like one: the male leads, the female keeps
@@ -434,7 +452,7 @@ export function Sky() {
           if (pc) { b.goal = { kind: 'seek', perch: pc, face: Math.random() < 0.5 ? 1 : -1, via: true }; continue }
         }
         if (r < 0.34) { roll(b, Math.random() < 0.6 ? 0.5 : 1); continue }
-        if (r < 0.46 && idle) { b.goal = { kind: 'orbit', a: Math.random() * Math.PI * 2, until: clock + rnd(7, 11) }; b.busyUntil = clock + 11; continue }
+        if (r < 0.62 && idle) { b.goal = { kind: 'orbit', a: Math.random() * Math.PI * 2, until: clock + rnd(7, 11) }; b.busyUntil = clock + 11; continue }
         if (r < 0.56) { const k = pick(banks.filter((k) => k.z < 1100)); const c = bankWorld(k); b.goal = { kind: 'wander', to: { x: c.x, y: c.y, z: k.z }, until: clock + 7 }; b.busyUntil = clock + 4 }
       }
     }
@@ -499,8 +517,10 @@ export function Sky() {
         if (!mouse || now > G.until) wander(b, true)
         else {
           G.a += dt * 0.5
-          const R = mobile() ? 160 : 260
-          target = fromScreen(mouse.x + Math.cos(G.a) * R, mouse.y + Math.sin(G.a) * R * 0.55, 160 + Math.sin(G.a * 2) * 70)
+          const R = mobile() ? 120 : 170
+          target = fromScreen(mouse.x + Math.cos(G.a) * R, mouse.y + Math.sin(G.a) * R * 0.55, 60 + Math.sin(G.a * 2) * 40)
+          // stalking turns into an attack now and then
+          if (Math.random() < dt * 0.25) { mob(b); if (b.goal.kind === 'mob') { b.goal.phase = 'dive'; b.goal.t0 = now }; caw(b) }
           speed = 180; acc = 380
         }
       } else if (G.kind === 'harass') {
@@ -529,30 +549,31 @@ export function Sky() {
           if (!G.via && len(sub(final, b.p)) < 160) { b.mode = 'land'; b.perchAt = G.perch; b.face = G.face; b.landT = now }
         }
       } else if (G.kind === 'mob') {
-        // mobbing the pointer the way crows and ravens mob a hawk: circle it, calling, then dive at it,
-        // talons first, pass close beside it, climb away, come round again. Never quite making contact.
-        if (!mouse || now - mouse.t > 4 && G.phase === 'circle' && now - G.t0 > 3) { wander(b, true); b.busyUntil = now + 3 }
+        // mobbing the pointer the way crows and ravens mob a hawk: circle it, calling, then dive at it
+        // bill first, strike it, climb away, come round again.
+        if (!mouse || now - mouse.t > 8 && G.phase === 'circle' && now - G.t0 > 3) { wander(b, true); b.busyUntil = now + 3 }
         else {
           const m = mouse
           if (G.phase === 'circle') {
             G.a += dt * 0.9 * G.side
-            const R = mobile() ? 130 : 190
+            const R = mobile() ? 110 : 150
             target = fromScreen(m.x + Math.cos(G.a) * R, m.y - 40 + Math.sin(G.a) * R * 0.5, 40)
             speed = 240; acc = 600
-            if (now - G.t0 > rnd(1.2, 2.2)) { G.phase = 'dive'; G.t0 = now; caw(b) }
+            if (now - G.t0 > rnd(0.8, 1.6)) { G.phase = 'dive'; G.t0 = now; caw(b) }
           } else if (G.phase === 'dive') {
-            // aim to pass a little beside it, not through it
+            // straight at it, bill first, aiming a little past so it arrives at speed
             const [x, y] = toScreen(b.p), dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy) || 1
-            const px = (-dy / d) * G.side * 64, py = (dx / d) * G.side * 64
-            target = fromScreen(m.x + px + (dx / d) * 60, m.y + py + (dy / d) * 60, 0)
-            speed = 360; acc = 900; b.stare = 1
-            if (d < 95 || now - G.t0 > 2.2) { G.phase = 'pull'; G.t0 = now; G.passes++; caw(b); b.flapUntil = now + 0.9 }
+            target = fromScreen(m.x + (dx / d) * 40, m.y + (dy / d) * 40, 0)
+            speed = 420; acc = 1100; b.stare = 1; b.caw = Math.max(b.caw ?? 0, 0.6)
+            const [bx, by] = toScreen(add(b.p, unit(b.vel), b.size * 0.64))
+            if (Math.hypot(m.x - bx, m.y - by) < 30 + b.size * scaleAt(b.p.z) * 0.15) { peck(b, m.x, m.y); G.phase = 'pull'; G.t0 = now; G.passes++; b.flapUntil = now + 0.9 }
+            else if (now - G.t0 > 2.6) { G.phase = 'pull'; G.t0 = now; G.passes++; b.flapUntil = now + 0.9 }
           } else {
             const [x, y] = toScreen(b.p)
-            target = fromScreen(x + b.vel.x * 0.6, Math.min(y, m.y) - 160, 120)
+            target = fromScreen(x + b.vel.x * 0.5, Math.min(y, m.y) - 120, 60)
             speed = 280; acc = 700
             if (now - G.t0 > 0.9) {
-              if (G.passes >= 3 + Math.floor(Math.random() * 2) || !threatened(b) && Math.random() < 0.4) { wander(b, true); b.busyUntil = now + 4 }
+              if (G.passes >= 4 + Math.floor(Math.random() * 3) || !threatened(b) && Math.random() < 0.25) { wander(b, true); b.busyUntil = now + 4 }
               else { G.phase = 'circle'; G.t0 = now; G.side = Math.random() < 0.6 ? G.side : -G.side as 1 | -1 }
             }
           }
@@ -570,26 +591,11 @@ export function Sky() {
       if (!waypoint) desired = add(desired, edge, 240)
       const o = other(b)
       if (o.mode === 'fly' && !waypoint) { const d = sub(b.p, o.p), l = len(d); if (l < b.size * 1.1 && l > 0.01) desired = add(desired, d, 140 / l) }
-      // never touched: inside arm's reach it slips sideways, out of the pointer's line
-      let top = G.kind === 'mob' ? 420 : 360
-      if (mouse) {
-        const k = scaleAt(b.p.z), dx = sx - mouse.x, dy = sy - mouse.y, d = Math.hypot(dx, dy) || 1
-        const reach = 70 + b.size * k * 0.7
-        if (d < reach) {
-          const w = 1 - d / reach
-          desired = add(desired, { x: dx / d / k, y: dy / d / k, z: 0 }, 1100 * w); acc = Math.max(acc, 2200); top = 700 / k
-        }
-      }
+      const top = G.kind === 'mob' ? 460 : 360
       const before = b.vel
       fly(b, desired, dt, clamp(acc / 470, 0.85, 2.6) * (waypoint ? 1.25 : 1), top)
       b.p = add(b.p, b.vel, dt)
       const a = scale(sub(b.vel, before), 1 / Math.max(dt, 1e-3))
-      // and a side-slip that scales with how deep inside its reach the pointer is: no contact, ever
-      if (mouse) {
-        const [x, y] = toScreen(b.p), k = scaleAt(b.p.z), dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1
-        const reach = 70 + b.size * k * 0.7
-        if (d < reach) b.p = add(b.p, { x: dx / d / k, y: dy / d / k, z: 0 }, (reach - d) * 10 * dt)
-      }
       return a
     }
 
@@ -618,8 +624,7 @@ export function Sky() {
       b.roll = rt >= 0 && rt <= 1 ? (b.rollAmt < 1 ? Math.sin(Math.PI * rt) * Math.PI : easeIO(rt) * Math.PI * 2) * b.rollDir : 0
       // legs: tucked, except talons-first in the dive
       const intercept = scene && territorial(scene.name) && (phase() === 'grapple' || phase() === 'tumble')
-      const pass = scene?.name === 'mob' && (clock - scene.started + b.id * 2.4) % 4.8
-      const talons = intercept || (pass && pass > 1 && pass < 2.7) ? 0.9 : b.goal.kind === 'mob' && b.goal.phase === 'dive' ? 0.85 : 0
+      const talons = intercept ? 0.9 : b.goal.kind === 'mob' && b.goal.phase === 'dive' ? 0.85 : 0
       b.legs += (talons - b.legs) * Math.min(1, dt * 5)
       b.perch = b.legs; b.ground = undefined
       b.v = v; b.up = undefined
@@ -666,8 +671,12 @@ export function Sky() {
       if (!scene && mate && mate.mode === 'fly' && mate.leftFrom === b.perchAt?.el && clock - mate.takeoff < 2) b.leaveAt = Math.min(b.leaveAt, mate.takeoff + 0.7)
       b.sit = Math.min(1, (b.sit ?? 0) + dt * 3)
       const md = screenDist(b)
-      // the pointer coming: it calls at it first, and if it keeps coming, it goes for it
-      if (!scene && threatened(b) && md < 170) { caw(b); takeOff(b, mouse ? { x: toScreen(b.p)[0] - mouse.x, y: -1 } : undefined); mob(b); return }
+      // the pointer coming: it calls at it, and if it comes close, it goes for it
+      if (!scene && threatened(b) && md < 240) {
+        caw(b); takeOff(b, mouse ? { x: mouse.x - toScreen(b.p)[0], y: -1 } : undefined); mob(b)
+        if (b.goal.kind === 'mob') { b.goal.phase = 'dive'; b.goal.t0 = clock }
+        return
+      }
       if (md < 360 && !b.act && clock - b.cawT > 2.5 && Math.random() < dt * 1.2) b.act = { kind: 'caw', t0: clock, dur: 1.3, arg: 2 }
       if (!scene && !b.act && clock > b.nextAct) {
         const o = other(b), r = Math.random()
@@ -748,13 +757,6 @@ export function Sky() {
         if (b.mode === 'fly') { const a = steer(b, dt); animateFlight(b, a, dt) }
         else if (b.mode === 'land') land(b, dt)
         else perch(b, dt)
-        // Resolve even a pointer event that lands exactly on the centre between frames.
-        if (mouse && screenDist(b) < 55) {
-          const [x, y] = toScreen(b.p)
-          const angle = Math.atan2(y - mouse.y, x - mouse.x)
-          if (b.mode !== 'fly') takeOff(b)
-          b.p = fromScreen(mouse.x + Math.cos(angle) * 55, mouse.y + Math.sin(angle) * 55, b.p.z)
-        }
         // calls: in flight now and then, and whenever something sets one off
         if (!scene && b.mode === 'fly' && clock > b.nextCaw) { caw(b); b.nextCaw = clock + rnd(7, 16) }
         const c = (clock - b.cawT) / 0.8
@@ -793,6 +795,49 @@ export function Sky() {
       for (let i = feathers.length - 1; i >= 0; i--) if (feathers[i].a <= 0 || feathers[i].y > H + 20) feathers.splice(i, 1)
     }
 
+    // ---------- dithered fog: the ravens part it as they fly, the pointer brushes it, it closes again ----------
+    let fogDrawnAt = -1
+    const lastSeen = new Map<number, [number, number]>(), ravenWas = new Map<number, [number, number]>()
+    let lastPointer: [number, number] | null = null
+    const renderFog = () => {
+      if (!dfog || (fogDrawnAt >= 0 && clock - fogDrawnAt < 1 / 30 && !still)) return
+      const dt = fogDrawnAt < 0 ? 1 / 30 : Math.min(0.1, clock - fogDrawnAt); fogDrawnAt = clock
+      // each flying raven carves a soft corridor, stamped along its path so a fast pass leaves no gaps
+      for (const b of birds) {
+        const [x, y] = toScreen(b.p), prev = lastSeen.get(b.id)
+        lastSeen.set(b.id, [x, y])
+        if (b.mode !== 'fly' || x < -80 || x > W + 80 || y < -80 || y > H + 80) continue
+        const r = Math.max(22, b.size * scaleAt(b.p.z) * 1.15)
+        const [px, py] = prev ?? [x, y], n = Math.min(24, Math.ceil(Math.hypot(x - px, y - py) / (r * 0.3)))
+        for (let i = 1; i <= Math.max(1, n); i++) dfog.clear(lerp(px, x, i / Math.max(1, n)), lerp(py, y, i / Math.max(1, n)), r, 0.5 * b.alpha)
+      }
+      // the pointer only while it moves, and gently: a breath through the fog, not a spotlight
+      if (mouse && clock - mouse.t < 0.15) {
+        const sp = Math.hypot(mouse.vx, mouse.vy), s = sp < 60 ? 0 : Math.min(0.45, 0.2 + sp / 5000)
+        if (s > 0) {
+          const [px, py] = lastPointer ?? [mouse.x, mouse.y], n = Math.min(12, Math.ceil(Math.hypot(mouse.x - px, mouse.y - py) / 20))
+          for (let i = 1; i <= Math.max(1, n); i++) dfog.clear(lerp(px, mouse.x, i / Math.max(1, n)), lerp(py, mouse.y, i / Math.max(1, n)), 80, s)
+        }
+        lastPointer = [mouse.x, mouse.y]
+      } else lastPointer = null
+      const moving = !!mouse && !syntheticPointer && clock - mouse.t < 0.1
+      if (mouse && !syntheticPointer) dfog.pointer(mouse.x, mouse.y, moving ? mouse.vx : 0, moving ? mouse.vy : 0, true)
+      else dfog.pointer(-1e4, -1e4, 0, 0, false)
+      dfog.ravens(birds.slice(0, 2).map((b) => {
+        const [x, y] = toScreen(b.p), prev = ravenWas.get(b.id) ?? [x, y]
+        ravenWas.set(b.id, [x, y])
+        return { x, y, vx: (x - prev[0]) / dt, vy: (y - prev[1]) / dt, s: b.mode === 'fly' ? b.alpha : 0 }
+      }))
+      const banksNow = banks.map((k) => {
+        const c = bankWorld(k), [sx, sy] = toScreen({ x: c.x, y: c.y, z: k.z }), { w, h } = bankPx(k)
+        return { x: sx / W, y: sy / H, rx: w / 2 / W, ry: h / 2 / H, a: (1 - smooth(2200, 3200, k.z) * 0.5) * (mobile() ? 0.8 : 1) }
+      })
+      dfog.render({
+        dt, time: still ? 0 : clock, drift: [0, scrollY / H * 0.7], banks: banksNow,
+        color: [158, 170, 206], alpha: 0.36,
+      })
+    }
+
     // Keep the animated surface near the flock. A full-screen transparent canvas
     // behind translucent cards makes the browser composite the entire viewport.
     const draw = () => {
@@ -807,6 +852,7 @@ export function Sky() {
         for (const q of b.vapour) include(q.x,q.y,q.r+2)
       }
       for (const q of feathers) include(q.x,q.y,q.s*1.4+2)
+      for (const h of hits) if (clock - h.t < 0.4) include(h.x, h.y, 26)
       // Quantize the bounds so the backing store can be reused between frames.
       const tile = 128
       const originX = Math.floor(clamp(left,0,W) / tile) * tile
@@ -823,7 +869,8 @@ export function Sky() {
       ctx.clearRect(originX,originY,width,height)
       const items: { z: number; f: () => void }[] = []
       // Fog has no sharp edges. Refresh its own low-resolution layer as the banks drift.
-      if (clock >= nextFog) {
+      if (dfog) renderFog()
+      else if (haze && clock >= nextFog) {
         haze.setTransform(fogCanvas.width / W,0,0,fogCanvas.height / H,0,0)
         haze.clearRect(0,0,W,H)
         for (const k of banks) {
@@ -834,22 +881,22 @@ export function Sky() {
         }
         haze.globalAlpha = 1
         const wash = haze.createLinearGradient(0,H*0.72,0,H)
-        const wc = light ? '150,132,118' : '60,68,92'
-        wash.addColorStop(0,`rgba(${wc},0)`); wash.addColorStop(1,`rgba(${wc},${light ? 0.06 : 0.12})`)
+        const wc = '60,68,92'
+        wash.addColorStop(0,`rgba(${wc},0)`); wash.addColorStop(1,`rgba(${wc},0.12)`)
         haze.fillStyle = wash; haze.fillRect(0,H*0.72,W,H*0.28)
         nextFog = clock + 0.42
       }
       for (const b of birds) items.push({ z: b.p.z, f: () => {
         for (const q of b.vapour) {
           const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r)
-          const vc = light ? '160,145,132' : '170,182,210'
-          g.addColorStop(0, `rgba(${vc},${q.a * (light ? 0.6 : 1)})`); g.addColorStop(1, `rgba(${vc},0)`)
+          const vc = '170,182,210'
+          g.addColorStop(0, `rgba(${vc},${q.a})`); g.addColorStop(1, `rgba(${vc},0)`)
           ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.fill()
         }
         // wingtip trails: long, fading with age, a soft glow under a fine core
         const tr = b.trail
         if (tr.length > 2) {
-          ctx.save(); ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'; ctx.strokeStyle = b.color; ctx.lineCap = 'round'
+          ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = b.color; ctx.lineCap = 'round'
           for (const pass of [{ w: 4, a: 0.1 }, { w: 1.1, a: 0.5 }]) {
             ctx.lineWidth = pass.w
             for (const s of ['a', 'b'] as const) {
@@ -880,8 +927,7 @@ export function Sky() {
         }
         const [cx,cy] = toScreen(b.p), radius = b.size * scaleAt(b.p.z) * 1.7
         if (cx < -radius || cx > W+radius || cy < -radius || cy > H+radius) return
-        b.onLight = light
-        const out = drawRaven3d(ctx,b,W/2,H/2,light ? 'rgba(255,255,255,0.4)' : `rgba(130,148,200,${0.3+0.2*(b.perch??0)})`)
+        const out = drawRaven3d(ctx,b,W/2,H/2,`rgba(130,148,200,${0.3+0.2*(b.perch??0)})`)
         if (out.visible && out.tips.length === 2 && b.mode === 'fly') {
           // smooth the tips' offsets from the body over the wingbeat: the trail flows as a ribbon, not a scribble
           const [p, q] = out.tips, cx = out.sx, cy = out.sy, s0 = b.tipS, k = 0.1
@@ -892,6 +938,13 @@ export function Sky() {
       } })
       items.sort((a, b) => b.z - a.z)
       for (const it of items) it.f()
+      // strikes on the pointer: a quick ring, gone in a third of a second
+      for (const h of hits) {
+        const k = (clock - h.t) / 0.35
+        if (k < 0 || k > 1) continue
+        ctx.save(); ctx.globalAlpha = (1 - k) * 0.85; ctx.strokeStyle = '#ff6b5b'; ctx.lineWidth = 1.4 * (1 - k) + 0.4
+        ctx.beginPath(); ctx.arc(h.x, h.y, 5 + k * 18, 0, Math.PI * 2); ctx.stroke(); ctx.restore()
+      }
       // shed feathers, drifting down
       for (const q of feathers) {
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r); ctx.globalAlpha = Math.min(1, q.a)
@@ -924,7 +977,7 @@ export function Sky() {
     addEventListener('pointermove', onMove, { passive: true }); addEventListener('pointerdown', onDown, { passive: true })
     document.addEventListener('pointerout', onOut)
     if (debug) Object.assign(window, { __sky: { birds, samples, scenes: [...airScenes, ...ledgeScenes], scene: start, state: () => ({...scene, phase: scene && territorial(scene.name) ? phase() : undefined, cached: !!hiddenCache, energy: [...energy], timeApart, wary}),
-      positions: () => birds.map(b => toScreen(b.p)),
+      positions: () => birds.map(b => toScreen(b.p)), fog: () => ({ wake: dfog?.peek(), mouse, modes: birds.map(b => b.mode) }),
       advance: (seconds: number) => { if (!still) for (let i = 0; i < Math.min(25,seconds)*60; i++) step(1/60); draw() },
       portrait: (i: number) => {
         const b = birds[i], cv = document.createElement('canvas'); cv.width = 300; cv.height = 220
@@ -935,15 +988,17 @@ export function Sky() {
     if (still) { step(0.016); draw() } else visibility()
     return () => {
       if (debug) Reflect.deleteProperty(window, '__sky')
+      dfog?.dispose()
       for (const a of animation) a.cancel()
       document.removeEventListener('visibilitychange', visibility)
       cancelAnimationFrame(raf); removeEventListener('resize', onResize); removeEventListener('scroll', onScroll)
-      removeEventListener('pointermove', onMove); removeEventListener('theme:change', onTheme); removeEventListener('pointerdown', onDown); document.removeEventListener('pointerout', onOut)
+      removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onDown); document.removeEventListener('pointerout', onOut)
     }
   }, [on, still])
   if (!on) return null
   return <>
-    <canvas ref={fogRef} aria-hidden className="pointer-events-none transform-gpu fixed inset-0 -z-10 h-dvh w-screen" />
+    <canvas ref={fogRef} aria-hidden className="pointer-events-none transform-gpu fixed inset-0 -z-10 h-dvh w-screen [image-rendering:pixelated]" />
+    <div data-perch data-screen-edge aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[3px]" />
     <canvas data-raven-sky ref={ref} aria-hidden className="pointer-events-none fixed top-0 left-0 -z-10 max-w-none" />
   </>
 }
