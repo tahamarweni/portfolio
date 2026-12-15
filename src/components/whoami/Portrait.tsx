@@ -13,7 +13,7 @@ export function Portrait() {
         title="Cloud security · DevSecOps"
         handle={site.handle}
         status="online"
-        statusColor="#55a185"
+        statusColor="#7f9fce"
         contactText="Contact"
         onContactClick={() => window.open(site.socials.linkedin, '_blank', 'noopener')}
         theme="dark"

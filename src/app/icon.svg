@@ -7,5 +7,5 @@
 <path fill="url(#ma)" stroke="#0b0b0e" stroke-width="1.6" stroke-linejoin="round" d="M32 24.6L38.4 30.6L32 58.6L25.6 30.6Z"/>
 <path d="M20 20.5L29 24M44 20.5L35 24" stroke="#0b0b0e" stroke-width="1.4" stroke-linecap="round"/>
 <path d="M32 13.4V21" stroke="#0b0b0e" stroke-width="1.2" stroke-linecap="round"/>
-<g filter="url(#ga)" opacity=".9"><path fill="#ff4040" d="M16.5 27.5L27 29.6L25.4 32.6Z"/><path fill="#55a185" d="M47.5 27.5L37 29.6L38.6 32.6Z"/></g>
-<path fill="#ff4040" d="M16.5 27.5L27 29.6L25.4 32.6Z"/><path fill="#55a185" d="M47.5 27.5L37 29.6L38.6 32.6Z"/></g></svg>
+<g filter="url(#ga)" opacity=".9"><path fill="#d4925e" d="M16.5 27.5L27 29.6L25.4 32.6Z"/><path fill="#7f9fce" d="M47.5 27.5L37 29.6L38.6 32.6Z"/></g>
+<path fill="#d4925e" d="M16.5 27.5L27 29.6L25.4 32.6Z"/><path fill="#7f9fce" d="M47.5 27.5L37 29.6L38.6 32.6Z"/></g></svg>

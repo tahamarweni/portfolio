@@ -3,7 +3,8 @@
 
 /* ------------------------------------------------------------------
    Tokens. Brand lineage: slate black #272529, greige #f7f2ee,
-   mint #55a185 (defense), armory #003c30. Signal red = offense.
+   steel blue #7f9fce = defense, copper #d4925e = offense (token names
+   --color-mint / --color-signal kept for the defense / offense roles).
 ------------------------------------------------------------------- */
 @theme {
   --color-ink: #09090a;
@@ -15,11 +16,11 @@
   --color-paper: #f7f2ee;
   --color-mute: #9c968f;
   --color-dim: #aaa39c; /* 5.1:1 on ink: passes WCAG AA for small text */
-  --color-mint: #55a185;
-  --color-mint-hi: #7fe0b5;
+  --color-mint: #7f9fce;
+  --color-mint-hi: #a9c3e8;
   --color-armory: #003c30;
-  --color-signal: #ff4040;
-  --color-signal-hi: #ff6b5b;
+  --color-signal: #d4925e;
+  --color-signal-hi: #ecb487;
   --color-amber: #f2b33d;
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -59,11 +60,11 @@ html.light {
   --color-paper: #1f1c19;
   --color-mute: #574f48;
   --color-dim: #554d46;
-  --color-mint: #25704f;
-  --color-mint-hi: #1d6248;
+  --color-mint: #3e6299;
+  --color-mint-hi: #34558a;
   --color-armory: #003c30;
-  --color-signal: #bd2a25;
-  --color-signal-hi: #a8221e;
+  --color-signal: #94572a;
+  --color-signal-hi: #7f4820;
   --color-amber: #835400;
   --color-violet: #6a43d0;
   --shade: rgba(60, 48, 36, 0.35);
@@ -247,7 +248,7 @@ figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] + div {
 
 /* arriving from a link to one exact paragraph: it glows once in its accent, then settles */
 @keyframes target-flash {
-  from { outline-color: color-mix(in oklab, var(--accent, #55a185) 70%, transparent); background-color: color-mix(in oklab, var(--accent, #55a185) 9%, transparent); }
+  from { outline-color: color-mix(in oklab, var(--accent, #7f9fce) 70%, transparent); background-color: color-mix(in oklab, var(--accent, #7f9fce) 9%, transparent); }
   to { outline-color: transparent; background-color: transparent; }
 }
 .target-flash { scroll-margin-top: 8rem; }

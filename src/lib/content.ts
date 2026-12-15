@@ -24,7 +24,7 @@ export function seriesParts(slug: string) {
 }
 
 // ---------- topics ----------
-const stanceColor = { offense: '#ff4040', defense: '#55a185', neutral: '#d6cfc8' } as const
+const stanceColor = { offense: '#d4925e', defense: '#7f9fce', neutral: '#d6cfc8' } as const
 const humanize = (slug: string) => slug.split('-').map((w) => w[0]?.toUpperCase() + w.slice(1)).join(' ')
 
 export type TopicInfo = { slug: string; title: string; summary: string; stance: Stance; color: string; order: number }

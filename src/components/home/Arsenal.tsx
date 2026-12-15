@@ -35,9 +35,9 @@ export function Arsenal() {
           >
             <div className="absolute inset-0 opacity-50 transition-opacity duration-700 group-hover:opacity-90">
               {s.key === 'defense' ? (
-                <Radar key={bg} color={light ? '#25704f' : '#55a185'} backgroundColor={bg} targets={5} speed={0.6} brightness={0.8} gridOpacity={0.35} centerX={0.72} centerY={0.5} />
+                <Radar key={bg} color={light ? '#3e6299' : '#7f9fce'} backgroundColor={bg} targets={5} speed={0.6} brightness={0.8} gridOpacity={0.35} centerX={0.72} centerY={0.5} />
               ) : (
-                <LetterGlitch key={bg} glitchColors={light ? ['#bd2a25', '#d9564f', '#e3a39a'] : ['#ff4040', '#ff6b5b', '#8a2020']} baseColor={light ? '#d9bdb6' : '#5a1c1c'} baseOpacity={0.55} backgroundColor={bg} fontSize={14} speed={0.7} glitchAmount={1.4} edgeFade={0.15} />
+                <LetterGlitch key={bg} glitchColors={light ? ['#94572a', '#b8763f', '#dcb08a'] : ['#d4925e', '#ecb487', '#7a4a24']} baseColor={light ? '#d9bdb6' : '#5a1c1c'} baseOpacity={0.55} backgroundColor={bg} fontSize={14} speed={0.7} glitchAmount={1.4} edgeFade={0.15} />
               )}
             </div>
             <div className="absolute inset-0 bg-gradient-to-r from-ink-1 via-ink-1/70 to-ink-1/10" />

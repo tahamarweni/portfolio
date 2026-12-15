@@ -197,7 +197,7 @@ export function Sky() {
     }
 
     // ---------- the pair ----------
-    const COLORS = ['#ff4040', '#55a185']
+    const COLORS = ['#d4925e', '#7f9fce']
     const MULS = [1, 0.93]
     const PACE = 0.7
     const birds: Bird[] = []

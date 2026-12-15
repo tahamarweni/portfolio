@@ -35,7 +35,7 @@ export function blogField(): Field {
   return { word: 'notes', noun: 'posts', relation: 'same series', legend: [...seen].map(([l, c]) => ({ label: l, color: c })), items }
 }
 
-// the projects word: warm copper for offense, soft steel blue for defense (calmer than signal red / mint)
+// the site's two edges: copper for offense, steel blue for defense
 const SIDE = { offense: '#d4925e', defense: '#7f9fce' } as const
 
 export function projectField(): Field {

@@ -7,7 +7,7 @@ import { site } from './site'
 export const ogSize = { width: 1200, height: 630 }
 export const ogType = 'image/png'
 
-const ACCENT = { offense: '#ff4040', defense: '#55a185', neutral: '#d6cfc8' } as const
+const ACCENT = { offense: '#d4925e', defense: '#7f9fce', neutral: '#d6cfc8' } as const
 type Stance = keyof typeof ACCENT
 
 // read once when the module loads (build time), as the Next docs do: reading inside the handler marks it dynamic
@@ -22,7 +22,7 @@ export async function ogImage({ kicker, title, sub, stance = 'neutral' }: { kick
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 72px', background: '#09090a', color: '#f7f2ee', fontFamily: 'Geist', position: 'relative' }}>
         {/* soft glows: the page's accent top-right, the other edge bottom-left */}
         <div style={{ position: 'absolute', top: -260, right: -200, width: 720, height: 720, borderRadius: 720, background: `radial-gradient(circle, ${accent}38 0%, transparent 65%)`, display: 'flex' }} />
-        <div style={{ position: 'absolute', bottom: -320, left: -260, width: 720, height: 720, borderRadius: 720, background: `radial-gradient(circle, ${stance === 'offense' ? '#55a185' : '#ff4040'}1f 0%, transparent 65%)`, display: 'flex' }} />
+        <div style={{ position: 'absolute', bottom: -320, left: -260, width: 720, height: 720, borderRadius: 720, background: `radial-gradient(circle, ${stance === 'offense' ? '#7f9fce' : '#d4925e'}1f 0%, transparent 65%)`, display: 'flex' }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 24, color: '#9c968f', letterSpacing: 2, textTransform: 'uppercase' }}>
           <div style={{ width: 10, height: 10, borderRadius: 10, background: accent, display: 'flex' }} />
@@ -37,9 +37,9 @@ export async function ogImage({ kicker, title, sub, stance = 'neutral' }: { kick
         <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
           {/* the wire from the footer: red from the left, mint from the right, meeting at a dot */}
           <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-            <div style={{ flex: 1, height: 2, background: 'linear-gradient(to right, #ff4040, #ff404010)', display: 'flex' }} />
+            <div style={{ flex: 1, height: 2, background: 'linear-gradient(to right, #d4925e, #d4925e10)', display: 'flex' }} />
             <div style={{ width: 14, height: 14, borderRadius: 14, border: '2px solid #f7f2ee', margin: '0 14px', display: 'flex' }} />
-            <div style={{ flex: 1, height: 2, background: 'linear-gradient(to left, #55a185, #55a18510)', display: 'flex' }} />
+            <div style={{ flex: 1, height: 2, background: 'linear-gradient(to left, #7f9fce, #7f9fce10)', display: 'flex' }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 26, color: '#9c968f' }}>
             <span style={{ color: '#f7f2ee' }}>{site.name}</span>
