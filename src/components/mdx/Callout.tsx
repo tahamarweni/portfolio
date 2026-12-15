@@ -40,7 +40,7 @@ export function Callout({
   const v = variants[type] ?? variants.note
   const Icon = v.icon
   const head = (
-    <span className="flex items-center gap-2.5 font-mono text-[0.72rem] uppercase tracking-[0.16em]">
+    <span className="flex items-center gap-2.5 font-mono text-[0.75rem] uppercase tracking-[0.16em]">
       <Icon className="size-4 shrink-0" strokeWidth={1.75} />
       <span>{title || v.label}</span>
     </span>

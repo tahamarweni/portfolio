@@ -79,8 +79,8 @@ export function PageMap({ items }: { items: MapItem[] }) {
                     : past ? 'bg-paper/55' : 'border border-paper/30 bg-ink group-hover/item:border-paper/70')} />
               </span>
               <span className={cn('whitespace-nowrap transition-all duration-300',
-                i.sub ? 'text-[0.72rem]' : 'text-[0.8rem] tracking-[-0.005em]',
-                here ? 'text-paper' : past ? 'text-paper/55' : 'text-paper/35 group-hover/item:text-paper/80',
+                i.sub ? 'text-[0.75rem]' : 'text-[0.8rem] tracking-[-0.005em]',
+                here ? 'text-paper' : past ? 'text-mute' : 'text-dim group-hover/item:text-paper/80',
                 rail && 'pointer-events-none -translate-x-1 opacity-0 group-hover/rail:pointer-events-auto group-hover/rail:translate-x-0 group-hover/rail:opacity-100')}>
                 {i.label}
               </span>
@@ -98,7 +98,7 @@ export function PageMap({ items }: { items: MapItem[] }) {
           style={{ left: mode === 'full' ? Math.min(40, g - 196) : Math.max(12, g / 2 - 12) }}
           className={cn('group/rail fixed top-1/2 z-40 -translate-y-1/2 transition-[opacity,transform] duration-700', shown ? 'opacity-100' : 'pointer-events-none -translate-x-2 opacity-0')}>
           {mode === 'full' && (
-            <div className="mb-5 flex items-baseline gap-3 pl-[1px] font-mono text-[0.75rem] uppercase tracking-[0.3em] text-paper/35">
+            <div className="mb-5 flex items-baseline gap-3 pl-[1px] font-mono text-[0.75rem] uppercase tracking-[0.3em] text-dim">
               index <span className="tabular-nums tracking-normal text-paper/25">{String(Math.max(0, at) + 1).padStart(2, '0')}/{String(items.length).padStart(2, '0')}</span>
             </div>
           )}
@@ -115,7 +115,7 @@ export function PageMap({ items }: { items: MapItem[] }) {
             {sheet && (
               <motion.nav aria-label="On this page" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.97 }} transition={{ duration: 0.3, ease }}
                 className="absolute bottom-14 left-1/2 -ml-32 w-64 origin-bottom rounded-2xl border border-paper/[0.08] bg-ink/[0.94] p-5 shadow-[0_24px_60px_-20px_var(--shade)] backdrop-blur-xl">
-                <div className="mb-4 font-mono text-[0.75rem] uppercase tracking-[0.3em] text-paper/35">index</div>
+                <div className="mb-4 font-mono text-[0.75rem] uppercase tracking-[0.3em] text-dim">index</div>
                 {index(false)}
               </motion.nav>
             )}
