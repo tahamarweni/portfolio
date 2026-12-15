@@ -75,7 +75,7 @@ export function BlogExplorer({ topics, series, items, cards }: {
 
       <div className="min-w-0">
         {/* current view heading */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div key={hash + (q ? '?' : '')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {(activeTopic || activeSeries) && (
               <div className="mb-10 border-b border-line pb-8">

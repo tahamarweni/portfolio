@@ -54,7 +54,7 @@ export function WriteupExplorer({ items, cards }: { items: ExplorerItem[]; cards
         </div>
       </div>
       <motion.div layout className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence initial={false} mode="popLayout">
           {shown.map((i) => (
             <motion.div key={i.slug} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
               {cards[i.slug]}

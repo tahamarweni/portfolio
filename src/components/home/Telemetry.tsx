@@ -1,5 +1,3 @@
-'use client'
-import CountUp from '@/components/reactbits/CountUp'
 
 export function Telemetry({ items }: { items: { value: number; prefix?: string; suffix?: string; label: string; note: string }[] }) {
   return (
@@ -7,7 +5,7 @@ export function Telemetry({ items }: { items: { value: number; prefix?: string; 
       {items.map((s) => (
         <div key={s.label} className="group relative bg-ink-1 p-6 transition hover:bg-ink-2">
           <div className="font-mono text-4xl tracking-tight text-paper md:text-5xl">
-            {s.prefix}<CountUp to={s.value} duration={1.6} trigger="view" />{s.suffix}
+            {s.prefix}{s.value}{s.suffix}
           </div>
           <div className="mt-3 font-mono text-[0.75rem] uppercase tracking-[0.18em] text-[var(--accent-hi)]">{s.label}</div>
           <div className="mt-1 text-xs text-dim">{s.note}</div>

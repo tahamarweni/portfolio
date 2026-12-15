@@ -289,7 +289,7 @@ main { overflow-wrap: anywhere; }
 .prose-cyber pre code { grid-template-columns: max-content; min-width: 100%; width: max-content; }
 /* Vesper supplies inline light foregrounds intended for a dark code surface. */
 .prose-cyber pre[data-language] { background: #101010; color: #f7f2ee; --color-dim: #aaa39c; }
-.prose-cyber pre [style*="#565657" i] { color: #aaa39c !important; }
+.prose-cyber pre :is([style*="#8B8B8B94" i], [style*="rgba(139, 139, 139"]) { color: #aaa39c !important; }
 html.focus *, html.focus *::before, html.focus *::after {
   animation-play-state: paused !important;
   transition-duration: 0s !important;
