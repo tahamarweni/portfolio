@@ -121,7 +121,11 @@ export function WordField({ field }: { field: Field }) {
         const L = lift[d.item]
         if (!still) {
           const rise = d.item === hv ? -5 : 0
-          let ax = (d.hx - d.x) * 7, ay = (d.hy + rise - d.y) * 7
+          // arrival: a stiff, near-critically damped pull for the first second (word forms in ~1s), then the
+          // usual soft spring so hover and the cursor keep their slow, elastic feel
+          const boost = Math.min(1, Math.max(0, 2.2 - t))
+          const K = 7 + 38 * boost
+          let ax = (d.hx - d.x) * K, ay = (d.hy + rise - d.y) * K
           if (mouse.on) {
             const dx = d.x - mouse.x, dy = d.y - mouse.y, q = dx * dx + dy * dy
             if (q < R * R && q > 0.01) { const f = 1 - Math.sqrt(q) / R, k = (f * f * 900) / Math.sqrt(q); ax += dx * k; ay += dy * k }
@@ -130,9 +134,9 @@ export function WordField({ field }: { field: Field }) {
             const bt = (now - burst.t) / 1000
             ax += (burst.x - d.x) * 18 * bt + Math.sin(d.seed * 9) * 300; ay += (burst.y - d.y) * 18 * bt - 260
           }
-          const arrive = Math.min(1, Math.max(0, (t - (d.hx / W) * 0.5) / 1.4))
-          const damp = Math.exp(-dt * (6 + 4 * (1 - arrive)))
-          const k = dt * (0.25 + 0.75 * arrive)
+          const arrive = Math.min(1, Math.max(0, (t - (d.hx / W) * 0.25) / 0.45))
+          const damp = Math.exp(-dt * (6 + 6 * boost + 3 * (1 - arrive)))
+          const k = dt * (0.6 + 0.4 * arrive)
           d.vx = (d.vx + ax * k) * damp; d.vy = (d.vy + ay * k) * damp
           d.x += d.vx * dt; d.y += d.vy * dt
           if (Math.abs(d.vx) + Math.abs(d.vy) > 0.5 || Math.abs(d.hx - d.x) > 0.3) moving = true
