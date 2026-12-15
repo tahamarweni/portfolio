@@ -63,8 +63,8 @@ export function Zulfiqar({ className, glow = true, edges = true, live = true }: 
           <stop offset="1" stopColor="#e6ecfb" stopOpacity="0.22" />
         </linearGradient>
         <linearGradient id={`edge-${id}`} gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="1190" y2="0">
-          <stop offset="0" stopColor="#f7f2ee" stopOpacity="0.35" />
-          <stop offset="0.6" stopColor="#f7f2ee" stopOpacity="0.9" />
+          <stop offset="0" style={{ stopColor: "var(--color-paper)" }} stopOpacity="0.35" />
+          <stop offset="0.6" style={{ stopColor: "var(--color-paper)" }} stopOpacity="0.9" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="1" />
         </linearGradient>
         <radialGradient id={`pool-${id}`}>

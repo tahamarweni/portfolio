@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { focusOn, setFocus, useFocus } from '@/lib/focus'
+import { lightOn, setLight, useLight } from '@/lib/theme'
 import { site } from '@/lib/site'
 import { cn } from '@/lib/cn'
 import { RavenMark } from '@/components/brand/RavenMark'
@@ -91,6 +92,7 @@ export function Nav() {
               </span>
               TUN {time || '--:--:--'}
             </span>
+            <ThemeToggle />
             <FocusToggle />
             <button type="button" onClick={palette} aria-label="Search"
               className="group flex h-9 items-center gap-2 rounded-full border border-paper/[0.08] bg-paper/[0.03] pl-3 pr-1.5 text-[0.8rem] text-paper/55 transition hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper">
@@ -132,6 +134,35 @@ export function Nav() {
         </AnimatePresence>
       </motion.nav>
     </header>
+  )
+}
+
+/**
+ * Light / dark. A sun that sets into a moon; T toggles it from anywhere that is not a text field.
+ */
+function ThemeToggle() {
+  const light = useLight()
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 't' || e.metaKey || e.ctrlKey || e.altKey) return
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
+      setLight(!lightOn())
+    }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [])
+  return (
+    <button type="button" onClick={() => setLight(!light)} aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'} title={light ? 'Dark theme (T)' : 'Light theme (T)'}
+      className="grid size-9 place-items-center rounded-full border border-paper/[0.08] bg-paper/[0.03] text-paper/60 transition hover:border-paper/20 hover:bg-paper/[0.06] hover:text-paper">
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {/* the sun's rays retract and a bite turns the disc into a moon */}
+        <motion.g initial={false} animate={{ opacity: light ? 0 : 1, scale: light ? 0.5 : 1, rotate: light ? -45 : 0 }} style={{ originX: '12px', originY: '12px' }} transition={{ duration: 0.35, ease }}>
+          <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+        </motion.g>
+        <motion.path initial={false} transition={{ duration: 0.35, ease }}
+          animate={{ d: light ? 'M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5Z' : 'M16 12A4 4 0 1 1 8 12a4 4 0 0 1 8 0Z' }} />
+      </svg>
+    </button>
   )
 }
 

@@ -1,6 +1,5 @@
 'use client'
 import Link from 'next/link'
-import type { Ref } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { experience, projects, skills } from '@/lib/site'
 
@@ -13,24 +12,27 @@ export const JUMPS = [
 ] as const
 
 /**
- * Direct routes to the evidence a recruiter needs first: plain, readable rows. The hero's background
- * (HeroTraces) extends these rows' hairlines across the page and draws a trace to whichever row is active.
+ * Direct routes to the evidence a recruiter needs first. Clear before clever: a solid panel so the
+ * background never runs through the text, a label and one line of substance, a plain arrow. Hover speaks
+ * in the row's stance colour (an accent bar and a faint wash); "Projects" spans both edges and uses greige.
  */
-export function HeroJumps({ on, onActive, listRef }: { on: number | null; onActive: (i: number | null) => void; listRef?: Ref<HTMLUListElement> }) {
+export function HeroJumps({ on, onActive }: { on: number | null; onActive: (i: number | null) => void }) {
   return (
-    <nav aria-label="Jump to" className="min-w-0 md:w-[22rem]" onMouseLeave={() => onActive(null)}>
-      <ul ref={listRef} className="border-t border-paper/15">
+    <nav aria-label="Jump to" className="min-w-0 md:w-[23rem]" onMouseLeave={() => onActive(null)}>
+      <ul className="overflow-hidden rounded-xl border border-line bg-ink/90 shadow-[0_24px_60px_-30px_var(--shade)] backdrop-blur-md">
         {JUMPS.map((j, i) => (
-          <li key={j.href} data-stance={j.stance} data-jump className="border-b border-paper/15">
+          <li key={j.href} data-stance={j.stance} className={`border-b border-line last:border-b-0 ${j.stance === 'neutral' ? 'accent-greige' : ''}`}>
             <Link href={j.href} data-track="hero-jump" data-track-label={j.label}
               onMouseEnter={() => onActive(i)} onFocus={() => onActive(i)} onBlur={() => onActive(null)}
-              className="cursor-target group flex min-h-20 items-center gap-4 rounded-sm px-3 py-3 text-paper transition-colors duration-300 hover:bg-paper/[0.06] focus-visible:bg-paper/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+              className="group relative flex min-h-[4.75rem] items-center gap-4 px-5 py-3.5 outline-none focus-visible:bg-paper/[0.04]">
+              <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] origin-center scale-y-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100" />
+              <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--accent)]/[0.12] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
               <span className="min-w-0 flex-1">
-                <span className="block text-lg font-medium leading-6">{j.label}</span>
-                <span className={`mt-1 block text-sm leading-5 transition-colors duration-300 ${on === i ? 'text-[var(--accent-hi)]' : 'text-paper/75'}`}>{j.sub}</span>
+                <span className="block text-[1.125rem] font-semibold leading-6 tracking-[-0.01em] text-paper">{j.label}</span>
+                <span className={`mt-1 block text-[0.9rem] leading-5 transition-colors duration-300 ${on === i ? 'text-[var(--accent-hi)]' : 'text-mute'}`}>{j.sub}</span>
               </span>
-              <ArrowUpRight aria-hidden strokeWidth={1.5}
-                className="size-5 shrink-0 text-paper/75 transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)] group-focus-visible:text-[var(--accent)]" />
+              <ArrowUpRight aria-hidden strokeWidth={1.75}
+                className="size-5 shrink-0 text-dim transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-hi)] group-focus-visible:text-[var(--accent-hi)]" />
             </Link>
           </li>
         ))}

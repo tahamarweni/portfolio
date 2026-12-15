@@ -4,7 +4,6 @@ import { Arsenal } from '@/components/home/Arsenal'
 import { Telemetry } from '@/components/home/Telemetry'
 import { Marquee } from '@/components/home/Marquee'
 import { Reveal } from '@/components/home/Reveal'
-import { Cursor } from '@/components/home/Cursor'
 import { Unsheathe } from '@/components/home/Unsheathe'
 import { Container, SectionHead } from '@/components/ui/primitives'
 import { WriteupCard, PostRow, SeriesCard } from '@/components/content/Cards'
@@ -17,7 +16,6 @@ export default function Home() {
 
   return (
     <main>
-      <Cursor />
       <Hero />
 
       <Marquee />
