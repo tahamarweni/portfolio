@@ -19,11 +19,16 @@ jobs:
       - name: Fetch HTB stats
         env:
           HTB_TOKEN: ${{ secrets.HTB_TOKEN }}
+        # Fail closed: if HTB is unreachable or the token has expired, keep the last good file.
+        # (Without pipefail a failed curl produced an empty file, which was committed and broke the build.)
         run: |
+          set -euo pipefail
           curl -sf -H "Authorization: Bearer $HTB_TOKEN" -H "Accept: application/json" \
             "https://labs.hackthebox.com/api/v4/user/profile/basic/1732565" \
           | jq '{profile: (.profile | {name, rank, next_rank, rank_ownership, ranking, system_owns, user_owns, respects, avatar, country_name})}' \
           > content/data/htb-stats.json.tmp
+          # only accept a well-formed profile
+          jq -e '.profile.name and (.profile.system_owns | type == "number")' content/data/htb-stats.json.tmp > /dev/null
           mv content/data/htb-stats.json.tmp content/data/htb-stats.json
 
       - name: Commit
