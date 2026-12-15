@@ -9,6 +9,8 @@ import { CommandPalette, type SearchItem } from '@/components/layout/CommandPale
 import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { Ambient } from '@/components/layout/Ambient'
 import { focusScript } from '@/lib/focus'
+import { themeScript } from '@/lib/theme'
+import { Cursor } from '@/components/home/Cursor'
 import { TargetFlash } from '@/components/layout/TargetFlash'
 import { Observability } from '@/components/layout/Observability'
 import { Sky } from '@/components/ravens/Sky'
@@ -45,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* focus mode, applied before the first paint so the ravens never flash in */}
         <script dangerouslySetInnerHTML={{ __html: focusScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh">
         {/* first stop for keyboard users: hidden until focused, then it jumps past the nav */}
@@ -55,6 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Ambient />
         <TargetFlash />
         <Observability />
+        <Cursor />
         <Sky />
         <SwordProgress />
         <Nav />

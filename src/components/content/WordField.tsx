@@ -6,7 +6,8 @@ import { focusOn } from '@/lib/focus'
 
 type Dot = { hx: number; hy: number; x: number; y: number; vx: number; vy: number; item: number; seed: number }
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
-const PAPER = [247, 242, 238]
+// the text colour of the current theme (off-white on dark, slate on blanc cassé), as [r, g, b]
+const paperRgb = () => hex(getComputedStyle(document.documentElement).getPropertyValue('--color-paper').trim() || '#f7f2ee')
 const TOP = 34, BOTTOM = 22 // room above the letters for the arcs, below for the years
 const WAVE = 9 // seconds between the slow waves that run oldest → newest
 
@@ -32,7 +33,8 @@ export function WordField({ field }: { field: Field }) {
   useEffect(() => {
     const el = wrap.current!, c = cvs.current!, ctx = c.getContext('2d')!
     const colors = field.items.map((i) => hex(i.color))
-    const rest = colors.map((col) => col.map((v, k) => Math.round(v * 0.68 + PAPER[k] * 0.32)))
+    let paper = paperRgb()
+    let rest = colors.map((col) => col.map((v, k) => Math.round(v * 0.68 + paper[k] * 0.32)))
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     let dots: Dot[] = [], W = 0, H = 0, dpr = 1, step = 4, raf = 0, visible = true, t0 = performance.now(), last = t0
     let edges: number[] = [], tops: number[] = [], base = 0, mono = 'monospace'
@@ -42,6 +44,7 @@ export function WordField({ field }: { field: Field }) {
 
     const build = async () => {
       await document.fonts.ready
+      paper = paperRgb(); rest = colors.map((col) => col.map((v, k) => Math.round(v * 0.68 + paper[k] * 0.32)))
       W = el.clientWidth; dpr = Math.min(2, devicePixelRatio || 1)
       step = W < 500 ? 3 : 3.5
       const css = getComputedStyle(document.documentElement)
@@ -151,8 +154,8 @@ export function WordField({ field }: { field: Field }) {
         if (it.year === undefined) return
         if (it.year !== prevYear) {
           const x = edges[i]
-          ctx.fillStyle = 'rgba(247,242,238,0.22)'; ctx.fillRect(x, base + 4, 1, 6)
-          ctx.fillStyle = 'rgba(247,242,238,0.34)'; ctx.textAlign = i === 0 ? 'left' : 'center'; ctx.fillText(String(it.year), x + (i === 0 ? 0 : 0), base + 11)
+          ctx.fillStyle = `rgba(${paper},0.22)`; ctx.fillRect(x, base + 4, 1, 6)
+          ctx.fillStyle = `rgba(${paper},0.4)`; ctx.textAlign = i === 0 ? 'left' : 'center'; ctx.fillText(String(it.year), x + (i === 0 ? 0 : 0), base + 11)
           prevYear = it.year
         }
       })
@@ -194,9 +197,10 @@ export function WordField({ field }: { field: Field }) {
     ro.observe(el)
     const onFocus = () => kick()
     addEventListener('ravens:toggle', onFocus)
+    addEventListener('theme:change', build)
     build()
     return () => {
-      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener('ravens:toggle', onFocus)
+      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener('ravens:toggle', onFocus); removeEventListener('theme:change', build)
       c.removeEventListener('pointermove', move); c.removeEventListener('pointerleave', leave); c.removeEventListener('click', click as EventListener)
     }
   }, [field, n, router])
