@@ -16,8 +16,8 @@ export default function WriteupsPage() {
   const cards = Object.fromEntries(writeups.map((w, i) => [w.slug, <WriteupCard key={w.slug} w={w} priority={i < 3} />]))
   return (
     <main data-stance="offense">
-      <PageHeader index="01" kicker="writeups" title="Compromise log." field={writeupField()}>
-        Every box, room and sherlock, from first packet to root. Filter by platform, target or difficulty, or grep for a technique.
+      <PageHeader index="01" kicker="writeups" title="Lab writeups." field={writeupField()}>
+        Hack The Box investigations and TryHackMe rooms. Filter by platform, target or difficulty, or search for a technique.
       </PageHeader>
       <Container className="py-10"><WriteupExplorer items={items} cards={cards} /></Container>
     </main>

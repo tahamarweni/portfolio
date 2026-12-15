@@ -17,16 +17,16 @@ export function ArticleHero({ cover, crumbs, title, summary, children }: {
       {cover && (
         <div aria-hidden className="absolute inset-0 -z-10">
           {/* soft colour wash from the cover itself, so each page picks up its own palette */}
-          <Image src={cover.src} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-30 blur-3xl saturate-150" />
+          <Image src={cover.src} alt="" fill loading="eager" sizes="100vw" className="scale-125 object-cover opacity-30 blur-3xl saturate-150" />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-ink/60 to-ink" />
         </div>
       )}
       <div className={`mx-auto grid max-w-6xl gap-10 px-5 md:px-6 ${cover ? 'lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center' : ''}`}>
         <div className="min-w-0">
           <nav className="flex flex-wrap items-center gap-2 font-mono text-xs text-mute">
-            <Link href="/" className="hover:text-paper">~</Link>
+            <Link href="/" className="hover:text-paper">Home</Link>
             {crumbs.map((c) => (
-              <span key={c.href} className="flex items-center gap-2">
+              <span key={c.href} className="flex min-w-0 items-center gap-2 [overflow-wrap:anywhere]">
                 <span className="text-dim">/</span><Link href={c.href} className="hover:text-paper">{c.label}</Link>
               </span>
             ))}
@@ -40,7 +40,7 @@ export function ArticleHero({ cover, crumbs, title, summary, children }: {
             <div className="relative aspect-[16/10]">
               {/* blurred fill behind, so wide banners and square HTB avatars both sit well */}
               <Image src={cover.src} alt="" fill sizes="40vw" aria-hidden className="scale-110 object-cover opacity-50 blur-xl" />
-              <Image src={cover.src} alt="" fill priority sizes="(min-width: 1024px) 40vw, 100vw"
+              <Image src={cover.src} alt="" fill loading="eager" sizes="(min-width: 1024px) 40vw, 100vw"
                 placeholder={cover.blurDataURL ? 'blur' : 'empty'} blurDataURL={cover.blurDataURL} className="object-contain" />
             </div>
           </figure>

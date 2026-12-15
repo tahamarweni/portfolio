@@ -5,5 +5,5 @@ export const size = ogSize
 export const contentType = ogType
 
 export default function Image() {
-  return ogImage({ kicker: 'whoami', title: 'The path so far.', sub: 'Experience across cloud security, DevSecOps, pentest and detection. Findings, rankings, certifications.', stance: 'defense' })
+  return ogImage({ kicker: 'profile', title: 'Education and experience.', sub: 'Experience across cloud security, DevSecOps, pentest and detection. Findings, rankings, certifications.', stance: 'defense' })
 }

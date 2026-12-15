@@ -11,7 +11,7 @@ export function PageHeader({ index, kicker, title, children, background, field, 
   aside?: ReactNode
 }) {
   return (
-    <header className="relative isolate overflow-hidden pt-32 pb-12 md:pt-36 md:pb-16">
+    <header className="relative isolate overflow-hidden pt-28 pb-8 md:pt-36 md:pb-16">
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-paper/15 to-transparent" />
       {background && <BackgroundFx kind={background} />}
       <div className={`mx-auto grid max-w-6xl gap-8 px-5 md:px-6 ${field ? 'lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14' : ''}`}>
@@ -21,7 +21,7 @@ export function PageHeader({ index, kicker, title, children, background, field, 
           {children && <p className="mt-6 max-w-xl text-pretty text-lg text-mute">{children}</p>}
           {aside}
         </div>
-        {field && <WordField field={field} />}
+        {field && <div className="hidden md:block"><WordField field={field} /></div>}
       </div>
     </header>
   )
