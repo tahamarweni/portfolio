@@ -19,7 +19,7 @@ const sides = [
 export function Arsenal() {
   const [active, setActive] = useState<'offense' | 'defense' | null>(null)
   const light = useLight()
-  const bg = light ? '#e9e3d8' : '#0e0e10'
+  const bg = light ? '#ddd6ca' : '#0e0e10'
   return (
     <div className="flex flex-col gap-3 md:h-[34rem] md:flex-row" onMouseLeave={() => setActive(null)}>
       {sides.map((s) => {

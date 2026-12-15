@@ -51,22 +51,22 @@
    follows; dark stays the default (src/lib/theme.ts).
 ------------------------------------------------------------------- */
 html.light {
-  --color-ink: #efeae1;
-  --color-ink-1: #e9e3d8;
-  --color-ink-2: #e2dacd;
-  --color-ink-3: #d8cfc0;
-  --color-line: #d4cbbb;
-  --color-line-2: #c2b7a5;
+  --color-ink: #e5dfd4;
+  --color-ink-1: #ddd6ca;
+  --color-ink-2: #d5cdbf;
+  --color-ink-3: #cac0b0;
+  --color-line: #c6bcab;
+  --color-line-2: #b3a792;
   --color-paper: #1f1c19;
   --color-mute: #574f48;
   --color-dim: #554d46;
-  --color-mint: #3e6299;
+  --color-mint: #365a8f;
   --color-mint-hi: #34558a;
   --color-armory: #003c30;
-  --color-signal: #94572a;
+  --color-signal: #85491f;
   --color-signal-hi: #7f4820;
-  --color-amber: #835400;
-  --color-violet: #6a43d0;
+  --color-amber: #774c00;
+  --color-violet: #5f3cc0;
   --shade: rgba(60, 48, 36, 0.35);
   --shade-soft: rgba(60, 48, 36, 0.2);
   color-scheme: light;

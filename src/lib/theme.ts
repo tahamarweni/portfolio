@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react'
  * applies it before the first paint, so there is no flash.
  */
 const KEY = 'theme'
-const BAR = { dark: '#09090a', light: '#efeae1' }
+const BAR = { dark: '#09090a', light: '#e5dfd4' }
 export const lightOn = () => typeof window !== 'undefined' && document.documentElement.classList.contains('light')
 export function setLight(on: boolean) {
   localStorage.setItem(KEY, on ? 'light' : 'dark')

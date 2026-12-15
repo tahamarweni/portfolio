@@ -21,10 +21,10 @@ const DARK = {
 }
 // blanc cassé: cream to light stone, like the grain of good paper
 const LIGHT = {
-  rest: ['#efeae1', '#e8e2d7', '#dcd4c6', '#c9bfae'],
-  offense: ['#efeae1', '#ede2da', '#e4d0c5', '#d6b9aa'],
-  defense: ['#efeae1', '#e6e8e0', '#d6ddd3', '#bfcbbf'],
-  neutral: ['#efeae1', '#ebe4d8', '#e0d6c6', '#cfc2ad'],
+  rest: ['#e5dfd4', '#ddd6ca', '#d0c7b8', '#bcb19f'],
+  offense: ['#e5dfd4', '#e2d6cb', '#d8c2b2', '#c8a68e'],
+  defense: ['#e5dfd4', '#dcdcd8', '#c9cfd6', '#aab6c6'],
+  neutral: ['#e5dfd4', '#e0d8ca', '#d3c8b6', '#c0b29b'],
 }
 
 const subscribe = (notify: () => void) => {
