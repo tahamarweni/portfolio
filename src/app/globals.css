@@ -76,10 +76,10 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
 .accent-greige { --accent: #d6cfc8; --accent-hi: #f7f2ee; }
 html.light .accent-greige { --accent: #8c8173; --accent-hi: #4e463e; }
 
-/* light theme glows: Cloudflare orange, golden amber and apricot instead of mint, red and violet */
-html.light .ambient-a { background: radial-gradient(circle, color-mix(in oklab, #f38020 20%, transparent), transparent 62%); }
-html.light .ambient-b { background: radial-gradient(circle, color-mix(in oklab, #faae40 18%, transparent), transparent 62%); }
-html.light .ambient-c { background: radial-gradient(circle, color-mix(in oklab, #df8f57 14%, transparent), transparent 62%); }
+/* light theme glows: soft graphite and warm umber, quiet like the dark theme's */
+html.light .ambient-a { background: radial-gradient(circle, color-mix(in oklab, #4a4540 12%, transparent), transparent 62%); }
+html.light .ambient-b { background: radial-gradient(circle, color-mix(in oklab, #6b4c3b 9%, transparent), transparent 62%); }
+html.light .ambient-c { background: radial-gradient(circle, color-mix(in oklab, #3f4a43 9%, transparent), transparent 62%); }
 
 html { background: var(--color-ink); color-scheme: dark; }
 
@@ -258,24 +258,3 @@ figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] + div {
   animation: target-flash 2.8s ease-out 0.5s both;
 }
 li[id^="path-"]:target > article, li[id^="path-"].is-target > article { outline-offset: 18px; }
-
-/* ------------------------------------------------------------------
-   Cursor (src/components/home/Cursor.tsx): a dot on the pointer and a
-   lagging ring that opens over clickable things in their accent.
-------------------------------------------------------------------- */
-html.has-cursor, html.has-cursor * { cursor: none; }
-html.has-cursor :is(input, textarea, [contenteditable="true"]) { cursor: text; }
-.cursor-layer { position: fixed; inset: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity 0.25s ease; }
-html.cursor-in .cursor-layer { opacity: 1; }
-html.cursor-text .cursor-layer { opacity: 0; }
-.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; border-radius: 9999px; will-change: transform; }
-.cursor-dot { width: 6px; height: 6px; background: var(--color-paper); transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease; }
-.cursor-ring {
-  border: 1px solid color-mix(in oklab, var(--color-paper) 45%, transparent);
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-html.cursor-hover .cursor-dot { width: 4px; height: 4px; background: var(--cursor-accent, var(--color-paper)); }
-html.cursor-hover .cursor-ring {
-  border-color: color-mix(in oklab, var(--cursor-accent, var(--color-paper)) 70%, transparent);
-  background: color-mix(in oklab, var(--cursor-accent, var(--color-paper)) 10%, transparent);
-}

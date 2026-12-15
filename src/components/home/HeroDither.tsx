@@ -17,13 +17,13 @@ const DARK = {
   defense: ['#09090a', '#0b1412', '#142a22', '#2a5a48'],
   neutral: ['#09090a', '#141312', '#24221f', '#3e3a35'],
 }
-// blanc cassé: one warm family, after Cloudflare's oranges (#F38020, #FAAE40). Orange waves at rest;
-// hovering findings deepens them to burnt orange, experience and skills turn golden amber, projects apricot.
+// blanc cassé: graphite ink on off-white, the dark theme mirrored (print on paper). Hover shifts it only
+// slightly: warm umber for findings, grey-green for experience and skills, warm grey for projects.
 const LIGHT = {
-  rest: ['#efeae1', '#f4dbc2', '#f4ad6e', '#f38020'],
-  offense: ['#efeae1', '#f1d3bd', '#e8915a', '#c9541a'],
-  defense: ['#efeae1', '#f5e2bf', '#f8c473', '#f0a032'],
-  neutral: ['#efeae1', '#f3dfcc', '#efbd94', '#df8f57'],
+  rest: ['#efeae1', '#ddd7cd', '#a9a297', '#47423d'],
+  offense: ['#efeae1', '#e2d6cf', '#b29486', '#5c3d31'],
+  defense: ['#efeae1', '#d9ddd6', '#99a69c', '#36473d'],
+  neutral: ['#efeae1', '#e0d9cf', '#ada392', '#57503f'],
 }
 
 const subscribe = (notify: () => void) => {

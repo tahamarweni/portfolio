@@ -10,7 +10,6 @@ import { SmoothScroll } from '@/components/layout/SmoothScroll'
 import { Ambient } from '@/components/layout/Ambient'
 import { focusScript } from '@/lib/focus'
 import { themeScript } from '@/lib/theme'
-import { Cursor } from '@/components/home/Cursor'
 import { TargetFlash } from '@/components/layout/TargetFlash'
 import { Observability } from '@/components/layout/Observability'
 import { Sky } from '@/components/ravens/Sky'
@@ -58,7 +57,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Ambient />
         <TargetFlash />
         <Observability />
-        <Cursor />
         <Sky />
         <SwordProgress />
         <Nav />

@@ -838,8 +838,8 @@ export function Sky() {
       })
       dfog.render({
         dt, time: still ? 0 : clock, drift: [0, scrollY / H * 0.7], banks: banksNow,
-        // dark: a cool blue-grey haze; light (blanc cassé): a warm orange one, dense enough to read on off-white
-        ...(document.documentElement.classList.contains('light') ? { color: [226, 122, 46], alpha: 0.28 } : { color: [150, 160, 192], alpha: 0.24 }),
+        // dark: a cool blue-grey haze; light (blanc cassé): a soft graphite one
+        ...(document.documentElement.classList.contains('light') ? { color: [62, 58, 54], alpha: 0.16 } : { color: [150, 160, 192], alpha: 0.24 }),
       })
     }
 
