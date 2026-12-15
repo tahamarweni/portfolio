@@ -11,7 +11,6 @@ export const site = {
     'Security engineer across cloud, DevSecOps and detection: I look at an architecture like an attacker and fix it like a platform engineer. Writeups, research and field notes by Taha Marouani.',
   roles: ['Cloud Security & DevSecOps', 'Penetration Testing', 'Detection Engineering', 'Red Team Infrastructure', 'DFIR & Threat Hunting'],
   location: 'Ben Arous, Tunisia',
-  relocation: 'open to relocating to Paris',
   socials: {
     github: 'https://github.com/tahamarweni',
     linkedin: 'https://www.linkedin.com/in/taha-marouani',

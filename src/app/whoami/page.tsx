@@ -69,7 +69,7 @@ export default function WhoamiPage() {
               Kubernetes, GitOps, Terraform, cloud IAM and threat hunting on Microsoft Sentinel, with an offensive background behind it:
               pentests, red and purple team work, CTF authoring. {oneLiner}
             </p>
-            <p className="mt-4 font-mono text-xs uppercase tracking-[0.2em] text-dim">{site.location} · {site.relocation}</p>
+            <p className="mt-4 font-mono text-xs uppercase tracking-[0.2em] text-dim">{site.location}</p>
             <nav className="mt-10 flex flex-wrap gap-x-7 gap-y-3 font-mono text-sm">
               {Object.entries(site.socials).map(([k, v]) => (
                 <a key={k} href={v} target="_blank" rel="noreferrer" className="cursor-target text-mute transition hover:text-paper">{k} ↗</a>
@@ -240,7 +240,7 @@ export default function WhoamiPage() {
             <div className="label">contact</div>
             <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Get in touch.</h2>
             <a href={site.socials.linkedin} target="_blank" rel="noreferrer" className="cursor-target mt-8 inline-block border-b border-[var(--accent)] pb-1 font-mono text-paper transition hover:text-mint-hi">message me on linkedin ↗</a>
-            <p className="mt-5 text-mute">{site.location}, {site.relocation}.</p>
+            <p className="mt-5 text-mute">{site.location}.</p>
           </Reveal>
           <Reveal delay={0.1}>
             <div className="label mb-4">{'//'} languages</div>
