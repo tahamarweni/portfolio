@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { Hero } from '@/components/home/Hero'
 import { Arsenal } from '@/components/home/Arsenal'
 import { Telemetry } from '@/components/home/Telemetry'
-import { Marquee } from '@/components/home/Marquee'
 import { Reveal } from '@/components/home/Reveal'
 import { Unsheathe } from '@/components/home/Unsheathe'
 import { Container, SectionHead } from '@/components/ui/primitives'
@@ -18,14 +17,12 @@ export default function Home() {
     <main>
       <Hero />
 
-      <Marquee />
-
       <Unsheathe />
 
       <section className="py-20 md:py-28">
         <Container>
           <Reveal>
-            <SectionHead index="01" kicker="the craft" title="Pick an edge.">
+            <SectionHead index="01" kicker="the craft" title="Offense and defense.">
               Offense teaches you what defense misses. Defense teaches you what offense leaves behind.
             </SectionHead>
           </Reveal>
@@ -51,7 +48,7 @@ export default function Home() {
       <section className="py-28 md:py-36" data-stance="offense">
         <Container>
           <Reveal>
-            <SectionHead index="02" kicker="writeups" title="Latest compromises." href="/writeups" cta="all writeups">
+            <SectionHead index="02" kicker="writeups" title="Recent investigations." href="/writeups" cta="all writeups">
               Boxes, sherlocks and rooms, from first nmap to root, with the dead ends left in.
             </SectionHead>
           </Reveal>
@@ -66,7 +63,7 @@ export default function Home() {
       <section className="py-28 md:py-36">
         <Container>
           <Reveal>
-            <SectionHead index="03" kicker="series" title="Long-form operations." href="/blog" cta="all posts">
+            <SectionHead index="03" kicker="series" title="Engineering series." href="/blog" cta="all posts">
               Multi-part builds, documented end to end.
             </SectionHead>
           </Reveal>
@@ -87,7 +84,7 @@ export default function Home() {
       <section className="py-28 md:py-36">
         <Container>
           <Reveal>
-            <SectionHead index="04" kicker="engagements" title="Where I've operated." href="/whoami" cta="full dossier" />
+            <SectionHead index="04" kicker="selected roles" title="Experience." href="/whoami" cta="full profile" />
           </Reveal>
           <div className="divide-y divide-line border-y border-line">
             {experience.map((e, i) => (

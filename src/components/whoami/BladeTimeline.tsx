@@ -91,7 +91,7 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
                 )}
                 {!!e.stack?.length && <StackTags items={e.stack} align={right ? 'start' : 'end'} className="mt-5" />}
                 {!!e.links?.length && (
-                  <div className={cn('mt-3 flex flex-wrap gap-x-4 font-mono text-[0.72rem]', !right && 'md:justify-end')}>
+                  <div className={cn('mt-3 flex flex-wrap gap-x-4 font-mono text-[0.75rem]', !right && 'md:justify-end')}>
                     {e.links.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="cursor-target text-[var(--accent-hi)] hover:underline">{l.label} ↗</a>)}
                   </div>
                 )}

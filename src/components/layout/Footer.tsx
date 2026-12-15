@@ -31,14 +31,14 @@ export function Footer() {
           <div className="grid gap-12 md:grid-cols-[1.3fr_1fr_auto] md:gap-10">
             <div>
               <p className="display text-3xl leading-tight text-paper md:text-[2.4rem]">
-                Watch first. <span className="text-paper/45">Then strike.</span>
+                Watch first. <span className="text-mute">Then build.</span>
               </p>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-mute">
                 Cloud security and DevSecOps, from both edges. Writeups, research and field notes.
               </p>
               <a href={site.socials.linkedin} target="_blank" rel="noreferrer" className="cursor-target group mt-6 inline-flex items-center gap-2 font-mono text-[0.78rem] text-paper">
                 <span className="size-1.5 rounded-full bg-mint shadow-[0_0_8px_var(--color-mint)]" />
-                <span className="border-b border-line-2 pb-0.5 transition group-hover:border-paper">open a channel ↗</span>
+                <span className="border-b border-line-2 pb-0.5 transition group-hover:border-paper">Connect on LinkedIn ↗</span>
               </a>
             </div>
 

@@ -11,19 +11,20 @@ const Dither = dynamic(() => import('@/components/reactbits/Dither'), { ssr: fal
  * greige at rest; hovering a jump row shifts the field into that row's stance (signal red or mint).
  * In the light theme the same waves run in soft greige on off-white. The pointer ripples it, a click drops a ripple. Frozen in focus mode or with reduced motion.
  */
+// Soft on purpose: each ramp spans only a narrow band of close tones, so the dither reads as a fine
+// paper texture moving slowly, not as high-contrast noise. Hover only warms or cools it a little.
 const DARK = {
-  rest: ['#09090a', '#131315', '#212022', '#38342f'],
-  offense: ['#09090a', '#160c0d', '#2e1214', '#5e1f21'],
-  defense: ['#09090a', '#0b1412', '#142a22', '#2a5a48'],
-  neutral: ['#09090a', '#141312', '#24221f', '#3e3a35'],
+  rest: ['#09090a', '#0f0f11', '#171719', '#242324'],
+  offense: ['#09090a', '#100b0c', '#1a1011', '#291516'],
+  defense: ['#09090a', '#0a0f0d', '#0f1915', '#162621'],
+  neutral: ['#09090a', '#0f0e0e', '#171614', '#22201d'],
 }
-// blanc cassé: graphite ink on off-white, the dark theme mirrored (print on paper). Hover shifts it only
-// slightly: warm umber for findings, grey-green for experience and skills, warm grey for projects.
+// blanc cassé: cream to light stone, like the grain of good paper
 const LIGHT = {
-  rest: ['#efeae1', '#ddd7cd', '#a9a297', '#47423d'],
-  offense: ['#efeae1', '#e2d6cf', '#b29486', '#5c3d31'],
-  defense: ['#efeae1', '#d9ddd6', '#99a69c', '#36473d'],
-  neutral: ['#efeae1', '#e0d9cf', '#ada392', '#57503f'],
+  rest: ['#efeae1', '#e8e2d7', '#dcd4c6', '#c9bfae'],
+  offense: ['#efeae1', '#ede2da', '#e4d0c5', '#d6b9aa'],
+  defense: ['#efeae1', '#e6e8e0', '#d6ddd3', '#bfcbbf'],
+  neutral: ['#efeae1', '#ebe4d8', '#e0d6c6', '#cfc2ad'],
 }
 
 const subscribe = (notify: () => void) => {
@@ -43,8 +44,8 @@ export function HeroDither({ on }: { on: number | null }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
       <Dither
-        palette={palette} ditherMode="bayer" pixelSize={3} scale={1.15}
-        waveSpeed={0.035} waveFrequency={3} waveAmplitude={0.32} contrast={1.15} brightness={0.02}
+        palette={palette} ditherMode="bayer" pixelSize={2} scale={1.7}
+        waveSpeed={0.022} waveFrequency={2.6} waveAmplitude={0.3} contrast={0.9} brightness={0.02}
         mouseEffect="ripple" mouseRadius={0.35} mouseStrength={1} trail={0.55} clickRipple
         intro disableAnimation={still} enableMouseInteraction={!still}
       />

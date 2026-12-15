@@ -11,13 +11,13 @@ export default function TagsPage() {
   const max = tags[0]?.[1] ?? 1
   return (
     <main>
-      <PageHeader index="//" kicker="taxonomy" title="Techniques.">Every tool, protocol and technique that shows up across writeups and posts.</PageHeader>
+      <PageHeader index="//" kicker="tag index" title="Topics and tools.">Every tool, protocol and technique that shows up across writeups and posts.</PageHeader>
       <Container className="py-16">
         <div className="flex flex-wrap gap-2">
           {tags.map(([t, n]) => (
             <Link key={t} href={`/tags/${t}`} style={{ fontSize: `${0.75 + (n / max) * 0.6}rem` }}
-              className="cursor-target rounded-sm border border-line bg-ink-1 px-2.5 py-1 font-mono text-mute transition hover:border-mint hover:text-paper">
-              #{t}<span className="ml-1.5 text-[0.7em] text-dim">{n}</span>
+              className="inline-flex min-h-11 items-center rounded-sm border border-line bg-ink-1 px-2.5 py-1 font-mono text-mute transition hover:border-mint hover:text-paper">
+              #{t}<span className="ml-1.5 text-xs text-dim">{n}</span>
             </Link>
           ))}
         </div>

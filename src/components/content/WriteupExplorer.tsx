@@ -29,21 +29,21 @@ export function WriteupExplorer({ items, cards }: { items: ExplorerItem[]; cards
 
   return (
     <div>
-      <div className="sticky top-20 z-30 -mx-2 mb-10 rounded-md border border-line bg-ink/85 p-3 backdrop-blur-xl">
+      <div className="lg:sticky lg:top-20 z-30 -mx-2 mb-10 rounded-md border border-line bg-ink/85 p-3 backdrop-blur-xl">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <label className="flex flex-1 items-center gap-2 rounded-sm border border-line bg-ink-1 px-3 font-mono text-sm focus-within:border-[var(--accent)]">
-            <span className="whitespace-nowrap text-[var(--accent)]">grep -i</span>
+            <span className="whitespace-nowrap text-[var(--accent)]">Search</span>
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="adcs, mssql, cve-2024…"
-              className="h-10 flex-1 bg-transparent text-paper outline-none placeholder:text-dim" />
+              className="h-11 min-w-0 flex-1 bg-transparent text-paper outline-none placeholder:text-dim" />
             <span className="text-xs text-dim">{shown.length}/{items.length}</span>
           </label>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {(Object.keys(facets) as Facet[]).map((k) => facets[k].length > 1 && (
-              <div key={k} className="flex items-center gap-1">
+              <div key={k} className="flex flex-wrap items-center gap-1">
                 <span className="mr-1 font-mono text-[0.75rem] uppercase tracking-widest text-dim">{k}</span>
                 {facets[k].map(([v, n]) => (
                   <button key={v} onClick={() => setF((s) => ({ ...s, [k]: s[k] === v ? undefined : v }))}
-                    className={cn('rounded-sm border px-2 py-1 font-mono text-[0.75rem] transition',
+                    className={cn('min-h-11 min-w-11 rounded-sm border px-2 py-1 font-mono text-[0.75rem] transition',
                       f[k] === v ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-paper' : 'border-line text-mute hover:border-line-2 hover:text-paper')}>
                     {v}<span className="ml-1 text-dim">{n}</span>
                   </button>
@@ -54,7 +54,7 @@ export function WriteupExplorer({ items, cards }: { items: ExplorerItem[]; cards
         </div>
       </div>
       <motion.div layout className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence initial={false} mode="popLayout">
           {shown.map((i) => (
             <motion.div key={i.slug} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.3 }}>
               {cards[i.slug]}
@@ -62,7 +62,7 @@ export function WriteupExplorer({ items, cards }: { items: ExplorerItem[]; cards
           ))}
         </AnimatePresence>
       </motion.div>
-      {shown.length === 0 && <p className="py-20 text-center font-mono text-sm text-dim">0 hosts up. Widen the scope.</p>}
+      {shown.length === 0 && <p className="py-20 text-center font-mono text-sm text-dim">No matches. Remove a filter or try a broader search.</p>}
     </div>
   )
 }

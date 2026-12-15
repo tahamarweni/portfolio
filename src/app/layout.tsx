@@ -53,6 +53,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a href="#content" className="sr-only rounded-md bg-paper px-4 py-2.5 font-mono text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">
           Skip to content
         </a>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org', '@type': 'Person', name: site.name,
+          url: site.url, sameAs: Object.values(site.socials), knowsAbout: site.roles,
+        }).replace(/</g, '\\u003c') }} />
         <SmoothScroll />
         <Ambient />
         <TargetFlash />

@@ -29,6 +29,10 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
 
   const all = useMemo<SearchItem[]>(() => [
     ...site.nav.map((n) => ({ type: 'page' as const, title: n.label, url: n.href, meta: 'page', keywords: '' })),
+    { type: 'page', title: 'Experience', url: '/whoami#experience', meta: 'profile', keywords: 'work roles whoami' },
+    { type: 'page', title: 'Skills', url: '/whoami#toolkit', meta: 'profile', keywords: 'toolkit' },
+    { type: 'page', title: 'Major findings', url: '/projects#op-1-p1', meta: 'projects', keywords: 'pentest databases' },
+    { type: 'page', title: 'Topics and tools', url: '/tags', meta: 'tags', keywords: 'techniques' },
     ...items,
   ], [items])
   const results = useMemo(() => {
@@ -60,25 +64,25 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-xl overflow-hidden rounded-md border border-line-2 bg-ink-1 shadow-[0_40px_120px_-20px_var(--shade-soft)]">
             <div className="flex items-center gap-3 border-b border-line px-4">
-              <span className="font-mono text-sm text-[var(--accent)]">$ grep</span>
-              <input ref={input} value={q} placeholder="machines, techniques, CVEs, series…"
+              <span className="font-mono text-sm text-[var(--accent)]">Search</span>
+              <input aria-label="Search site" ref={input} value={q} placeholder="machines, techniques, CVEs, series…"
                 onChange={(e) => { setQ(e.target.value); setSel(0) }}
                 onKeyDown={(e) => {
                   if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, results.length - 1)) }
                   if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)) }
                   if (e.key === 'Enter') go(results[sel])
                 }}
-                className="h-12 flex-1 bg-transparent font-mono text-sm text-paper outline-none placeholder:text-dim" />
+                className="h-12 min-w-0 flex-1 bg-transparent font-mono text-sm text-paper outline-none placeholder:text-dim" />
               <kbd className="font-mono text-[0.75rem] text-dim">esc</kbd>
             </div>
             <ul className="max-h-[50vh] overflow-y-auto p-1.5">
-              {results.length === 0 && <li className="px-3 py-6 text-center font-mono text-sm text-dim">no matches. try harder.</li>}
+              {results.length === 0 && <li className="px-3 py-6 text-center font-mono text-sm text-dim">No matches. Try a broader search.</li>}
               {results.map((r, i) => {
                 const Icon = icons[r.type]
                 return (
                   <li key={r.url}>
                     <button onMouseEnter={() => setSel(i)} onClick={() => go(r)}
-                      className={`flex w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left transition ${i === sel ? 'bg-ink-3' : ''}`}>
+                      className={`flex min-h-11 w-full items-center gap-3 rounded-sm px-3 py-2.5 text-left transition ${i === sel ? 'bg-ink-3' : ''}`}>
                       <Icon className={`size-4 shrink-0 ${i === sel ? 'text-[var(--accent)]' : 'text-dim'}`} strokeWidth={1.5} />
                       <span className="flex-1 truncate text-sm text-paper">{r.title}</span>
                       <span className="hidden truncate font-mono text-[0.75rem] uppercase tracking-wider text-dim sm:block">{r.meta}</span>

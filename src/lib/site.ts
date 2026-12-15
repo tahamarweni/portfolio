@@ -21,7 +21,7 @@ export const site = {
     { href: '/writeups', label: 'writeups', key: '01' },
     { href: '/blog', label: 'blog', key: '02' },
     { href: '/projects', label: 'projects', key: '03' },
-    { href: '/whoami', label: 'whoami', key: '04' },
+    { href: '/whoami', label: 'profile', key: '04' },
   ],
 } as const
 

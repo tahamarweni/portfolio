@@ -46,6 +46,7 @@ export function WordField({ field }: { field: Field }) {
       await document.fonts.ready
       paper = paperRgb(); rest = colors.map((col) => col.map((v, k) => Math.round(v * 0.68 + paper[k] * 0.32)))
       W = el.clientWidth; dpr = Math.min(2, devicePixelRatio || 1)
+      if (!W) return // The compact mobile header hides the canvas.
       step = W < 500 ? 3 : 3.5
       const css = getComputedStyle(document.documentElement)
       const family = css.getPropertyValue('--font-baskerville').trim() || 'serif'

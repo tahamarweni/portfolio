@@ -1,4 +1,5 @@
 'use client'
+import { useFocus } from '@/lib/focus'
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { Zulfiqar } from '@/components/brand/Zulfiqar'
@@ -9,7 +10,8 @@ import { Zulfiqar } from '@/components/brand/Zulfiqar'
  */
 export function Unsheathe() {
   const ref = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
+  const focus = useFocus()
+  const reduce = useReducedMotion() || focus
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start start', 'end end'] })
 
   const reveal = useTransform(p, [0.04, 0.5], ['inset(0 100% 0 0)', 'inset(0 0% 0 0)'])
@@ -32,12 +34,10 @@ export function Unsheathe() {
         <div aria-hidden className="absolute left-1/2 top-1/2 size-[60rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-paper)_7%,transparent),transparent_60%)]" />
 
         <motion.div style={{ opacity: s.intro, y: s.introY }} className="relative z-10 max-w-3xl text-center">
-          <div className="label">{'//'} vision &amp; approach</div>
-          <h2 className="display mt-4 text-balance text-[clamp(2.4rem,6vw,5rem)] leading-[1.05] text-paper">I break it to defend it.</h2>
+          <div className="label">{'//'} Dhu al-Fiqar</div>
+          <h2 className="display mt-4 text-balance text-[clamp(2.4rem,6vw,5rem)] leading-[1.05] text-paper">One blade, two points.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-mute md:text-lg">
-            Offense and defense aren&apos;t two careers to me. They&apos;re two edges of the same blade. I build the
-            infrastructure a red team hides behind, then the detections and hardening that should catch it.
-            Every attack I run shows me what to watch for, and every detection I ship shows me where to strike next.
+            I build the infrastructure a red team hides behind. Then I write the detections that would give it away.
           </p>
         </motion.div>
 

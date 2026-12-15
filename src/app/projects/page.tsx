@@ -15,8 +15,8 @@ const status = { active: ['active', 'text-mint-hi', 'bg-mint-hi animate-pulse'],
 export default function ProjectsPage() {
   return (
     <main>
-      <PageHeader index="03" kicker="projects" title="Projects." field={projectField()}>
-        The builds behind the posts: cloud security, infrastructure, detection pipelines and labs, offense and defense.
+      <PageHeader index="03" kicker="selected work" title="Projects." aside={<Link href="#op-2" className="mt-4 inline-flex min-h-11 items-center text-sm text-[var(--accent-hi)] underline underline-offset-4">Skip the case study</Link>} field={projectField()}>
+        An authorized SaaS pentest, followed by cloud infrastructure, detection pipelines and security labs.
       </PageHeader>
       <Container className="space-y-6 py-16">
         {projects.map((p, i) => {
@@ -42,8 +42,8 @@ export default function ProjectsPage() {
                   <h2 className="display mt-2 text-3xl leading-tight text-paper md:text-4xl">{p.name}</h2>
                   <p className="mt-4 max-w-3xl text-mute">{p.summary}</p>
                   {p.points.length > 0 && (
-                    <ul className="mt-5 space-y-2 text-sm text-paper/80">
-                      {p.points.map((x, j) => <li key={x} id={`op-${i + 1}-p${j + 1}`} className="target-flash flex gap-3"><span className="mt-[0.55em] h-px w-3 shrink-0 bg-[var(--accent)]" />{x}</li>)}
+                    <ul className="mt-5 space-y-5 leading-relaxed text-paper/90">
+                      {p.points.map((x, j) => <li key={x} id={`op-${i + 1}-p${j + 1}`} className="target-flash flex gap-3 [overflow-wrap:anywhere]"><span className="mt-[0.55em] h-px w-3 shrink-0 bg-[var(--accent)]" />{x}</li>)}
                     </ul>
                   )}
                   <div className="mt-6 flex flex-wrap gap-1.5">{p.stack.map((s) => <span key={s} className="rounded-sm border border-line px-2 py-0.5 font-mono text-[0.75rem] text-mute">{s}</span>)}</div>

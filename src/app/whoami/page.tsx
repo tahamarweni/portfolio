@@ -9,7 +9,7 @@ import { RavenMark } from '@/components/brand/RavenMark'
 import { htb } from '@/lib/content'
 import { site, experience, education, skills, certifications, rankings, findings, languages, oneLiner, experienceYears, slug } from '@/lib/site'
 
-export const metadata: Metadata = { title: 'whoami', description: `${site.name}: the path so far, from both edges of the blade.` }
+export const metadata: Metadata = { title: 'Profile', description: `${site.name}: DevSecOps experience, education, skills and security findings.` }
 
 // two blades: training first, oldest to newest; then the work, most recent first (the order of the CV)
 const schooling: PathEntry[] = [...education].reverse().map((e) => ({ period: e.period, title: e.short, subtitle: e.degree, stance: 'neutral', kind: 'education', points: e.points }))
@@ -37,18 +37,17 @@ const offClock = [
   },
 ] as const
 
-const entryId = (title: string) => `path-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
 
+// section titles only: the index is for choosing where to go, not a list of employers
 const pageMap: MapItem[] = [
-  { id: 'intro', label: 'whoami' },
-  { id: 'creed', label: 'creed' },
-  { id: 'education', label: 'education' },
-  { id: 'experience', label: 'experience' },
-  ...work.map((e) => ({ id: entryId(e.title), label: e.title, sub: true })),
-  { id: 'toolkit', label: 'toolkit' },
-  { id: 'board', label: 'on the record' },
-  { id: 'off-the-clock', label: 'off the clock' },
-  { id: 'channel', label: 'channel' },
+  { id: 'intro', label: 'Profile' },
+  { id: 'creed', label: 'Approach' },
+  { id: 'education', label: 'Education' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'toolkit', label: 'Skills' },
+  { id: 'board', label: 'Findings' },
+  { id: 'off-the-clock', label: 'Outside work' },
+  { id: 'channel', label: 'Contact' },
 ]
 
 export default function WhoamiPage() {
@@ -59,7 +58,7 @@ export default function WhoamiPage() {
       <header id="intro" className="relative isolate scroll-mt-28 overflow-hidden pt-28 md:pt-32">
         <Container className="grid items-center gap-6 lg:grid-cols-[1.1fr_1fr]">
           <div className="relative z-10">
-            <div className="label flex items-center gap-3"><RavenMark className="size-5" /> whoami</div>
+            <div className="label flex items-center gap-3"><RavenMark className="size-5" /> profile</div>
             <h1 className="display mt-6 text-6xl leading-[0.95] text-paper md:text-8xl">Taha<br />Marouani</h1>
             <p className="arabic mt-3 text-4xl text-paper/60 md:text-5xl">طه المرواني</p>
             <p className="mt-8 max-w-xl text-xl leading-relaxed text-paper/85">
@@ -100,20 +99,20 @@ export default function WhoamiPage() {
         <Container>
           <Reveal className="mb-6 text-center">
             <div className="label">the path</div>
-            <h2 className="display mt-4 text-5xl text-paper md:text-7xl">The path so far.</h2>
+            <h2 className="display mt-4 text-5xl text-paper md:text-7xl">Education and experience.</h2>
             <p className="mx-auto mt-4 max-w-lg text-mute">The years of science first, then the work on both edges.</p>
           </Reveal>
           <div id="education" className="scroll-mt-24 pt-10">
             <Reveal className="text-center">
               <div className="label">01 · education</div>
-              <h3 className="display mt-3 text-4xl text-paper md:text-5xl">Forged.</h3>
+              <h3 className="display mt-3 text-4xl text-paper md:text-5xl">Engineering studies.</h3>
             </Reveal>
             <BladeTimeline entries={schooling} />
           </div>
           <div id="experience" className="scroll-mt-24 pt-10">
             <Reveal className="text-center">
               <div className="label">02 · professional experience</div>
-              <h3 className="display mt-3 text-4xl text-paper md:text-5xl">Then split.</h3>
+              <h3 className="display mt-3 text-4xl text-paper md:text-5xl">Security roles.</h3>
               <div className="mt-6 inline-flex items-baseline gap-3 rounded-full border border-line-2 bg-ink-1/70 px-5 py-2 backdrop-blur">
                 <span className="font-mono text-3xl text-paper">{experienceYears}</span>
                 <span className="font-mono text-[0.75rem] uppercase tracking-[0.22em] text-mute">years of hands-on security work</span>
@@ -130,7 +129,7 @@ export default function WhoamiPage() {
         <Container>
           <Reveal className="mb-12">
             <div className="label">toolkit</div>
-            <h2 className="display mt-4 text-5xl text-paper md:text-6xl">What I use, and where.</h2>
+            <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Skills in practice.</h2>
             <p className="mt-5 max-w-lg text-mute">Every row points at the work it was used in, on this page or under projects.</p>
           </Reveal>
           <div className="divide-y divide-line border-y border-line">
@@ -157,7 +156,7 @@ export default function WhoamiPage() {
           <div className="grid items-center gap-12 md:grid-cols-[1fr_auto]">
             <Reveal>
               <div className="label">on the record</div>
-              <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Ranked, not resting.</h2>
+              <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Findings and credentials.</h2>
               <p className="mt-5 max-w-lg text-mute">
                 1st in Tunisia and 38th of 11,342 worldwide at the Hack The Box Sherlock Holmes 2025 DFIR event. 34th in MENA at the Kaspersky Corporate CTF — and Kaspersky-certified in reverse engineering. CTF player and author.
               </p>
@@ -215,7 +214,7 @@ export default function WhoamiPage() {
         <Container>
           <Reveal className="mb-12">
             <div className="label">off the clock</div>
-            <h2 className="display mt-4 text-5xl text-paper md:text-6xl">What I&apos;m made of.</h2>
+            <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Outside work.</h2>
           </Reveal>
           <div className="grid gap-4 md:grid-cols-2">
             {offClock.map((c, i) => (
@@ -238,8 +237,8 @@ export default function WhoamiPage() {
       <section id="channel" className="scroll-mt-24 py-16">
         <Container className="grid gap-12 md:grid-cols-[1.4fr_1fr]">
           <Reveal>
-            <div className="label">open a channel</div>
-            <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Write to me.</h2>
+            <div className="label">contact</div>
+            <h2 className="display mt-4 text-5xl text-paper md:text-6xl">Get in touch.</h2>
             <a href={site.socials.linkedin} target="_blank" rel="noreferrer" className="cursor-target mt-8 inline-block border-b border-[var(--accent)] pb-1 font-mono text-paper transition hover:text-mint-hi">message me on linkedin ↗</a>
             <p className="mt-5 text-mute">{site.location}, {site.relocation}.</p>
           </Reveal>

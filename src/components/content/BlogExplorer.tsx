@@ -20,7 +20,7 @@ function Side({ h, hash, onPick, color, label, count, sub }: { h: string; hash: 
   const on = hash === h || (!h && !hash)
   return (
     <button onClick={() => { select(h); onPick() }}
-      className={cn('group flex shrink-0 items-center lg:w-full gap-2.5 rounded-sm px-2.5 py-1.5 text-left text-sm transition lg:shrink',
+      className={cn('group flex min-h-11 shrink-0 items-center lg:w-full gap-2.5 rounded-sm px-2.5 py-1.5 text-left text-sm transition lg:shrink',
         on ? 'bg-ink-3 text-paper' : 'text-mute hover:bg-ink-2 hover:text-paper', sub && 'lg:pl-6')}>
       <span className={cn('shrink-0 rounded-full', sub ? 'size-1.5' : 'size-2')} style={{ background: color ?? 'var(--color-paper)', boxShadow: on ? `0 0 10px ${color ?? '#fff'}` : undefined }} />
       <span className="flex-1 whitespace-nowrap lg:truncate">{label}</span>
@@ -54,7 +54,7 @@ export function BlogExplorer({ topics, series, items, cards }: {
       <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         <label className="mb-5 flex items-center gap-2 rounded-sm border border-line bg-ink-1 px-3 font-mono text-sm focus-within:border-[var(--accent)]">
           <span className="text-[var(--accent)]">/</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="search posts" className="h-9 min-w-0 flex-1 bg-transparent text-paper outline-none placeholder:text-dim" />
+          <input aria-label="Search posts" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search posts" className="h-11 min-w-0 flex-1 bg-transparent text-paper outline-none placeholder:text-dim" />
         </label>
         <div className="label mb-2 hidden lg:block">{'//'} topics</div>
         <nav className="-mx-5 flex gap-1 overflow-x-auto px-5 pb-2 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
@@ -75,7 +75,7 @@ export function BlogExplorer({ topics, series, items, cards }: {
 
       <div className="min-w-0">
         {/* current view heading */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div key={hash + (q ? '?' : '')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {(activeTopic || activeSeries) && (
               <div className="mb-10 border-b border-line pb-8">
@@ -93,7 +93,7 @@ export function BlogExplorer({ topics, series, items, cards }: {
               <div className="space-y-1">
                 {(activeSeries ? activeSeries.parts.filter((slug) => matches.some((m) => m.slug === slug)) : matches.map((m) => m.slug))
                   .map((slug) => <div key={slug}>{cards[slug]}</div>)}
-                {matches.length === 0 && <p className="py-16 text-center font-mono text-sm text-dim">no posts match. yet.</p>}
+                {matches.length === 0 && <p className="py-16 text-center font-mono text-sm text-dim">No posts found. Try a broader search.</p>}
               </div>
             ) : (
               <div className="space-y-16">
