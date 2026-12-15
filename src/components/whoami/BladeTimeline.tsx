@@ -60,7 +60,7 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
       <ForkedTip className="absolute bottom-0 left-[18px] h-[110px] w-[120px] -translate-x-1/2 md:hidden" view="90 0 120 110" />
       <ForkedTip className="absolute bottom-0 left-1/2 hidden h-[120px] w-[300px] -translate-x-1/2 md:block" view="0 0 300 120" />
 
-      <ol className="relative space-y-14 pt-32 md:space-y-20">
+      <ol className="relative space-y-14 overflow-x-clip pt-32 md:space-y-20">
         {entries.map((e, i) => {
           const right = i % 2 === 1
           return (

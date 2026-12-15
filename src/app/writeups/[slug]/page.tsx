@@ -45,7 +45,7 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
       <ArticleHero cover={w.cover} title={w.title} summary={w.summary}
         crumbs={[{ label: 'writeups', href: '/writeups' }, { label: w.slug, href: w.url }]}>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <span className="rounded-sm border border-[var(--accent)]/60 bg-[var(--accent)]/10 px-2.5 py-1 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-[var(--accent-hi)]">
+          <span className="rounded-sm border border-[var(--accent)]/60 bg-[var(--accent)]/10 px-2.5 py-1 font-mono text-[0.75rem] uppercase tracking-[0.2em] text-[var(--accent-hi)]">
             {label.platform[w.platform]} · {label.kind[w.kind]}
           </span>
           <Difficulty level={w.difficulty} />
@@ -93,7 +93,7 @@ export default async function WriteupPage({ params }: PageProps<'/writeups/[slug
               <dl className="space-y-3 text-sm">
                 {dossier.filter(([, v]) => v).map(([k, v]) => (
                   <div key={k} className="flex items-baseline justify-between gap-4">
-                    <dt className="font-mono text-[0.68rem] uppercase tracking-widest text-dim">{k}</dt>
+                    <dt className="font-mono text-[0.75rem] uppercase tracking-widest text-dim">{k}</dt>
                     <dd className="text-right text-paper">{v}</dd>
                   </div>
                 ))}

@@ -50,7 +50,7 @@ export function Arsenal() {
                 <p className="mt-4 max-w-sm text-sm text-mute">{a.blurb}</p>
                 <ul className={cn('mt-6 flex max-w-md flex-wrap gap-1.5 transition-opacity duration-500', active && active !== s.key ? 'md:opacity-0' : 'opacity-100')}>
                   {a.items.map((i) => (
-                    <li key={i} className="rounded-sm border border-line-2 bg-ink/60 px-2 py-1 font-mono text-[0.68rem] text-paper/80 backdrop-blur">{i}</li>
+                    <li key={i} className="rounded-sm border border-line-2 bg-ink/60 px-2 py-1 font-mono text-[0.75rem] text-paper/80 backdrop-blur">{i}</li>
                   ))}
                 </ul>
                 <Link href={s.href} className="mt-7 inline-flex font-mono text-xs text-mute transition hover:text-[var(--accent-hi)]">

@@ -32,11 +32,11 @@ export default async function SeriesPage({ params }: PageProps<'/series/[slug]'>
           {parts.map((p, i) => (
             <Reveal key={p.slug} delay={i * 0.04}>
               <li className="relative pb-10 pl-10">
-                <span className="absolute -left-[13px] top-0 grid size-[25px] place-items-center rounded-sm border border-line-2 bg-ink font-mono text-[0.65rem] text-[var(--accent)]">
+                <span className="absolute -left-[13px] top-0 grid size-[25px] place-items-center rounded-sm border border-line-2 bg-ink font-mono text-[0.75rem] text-[var(--accent)]">
                   {String(i).padStart(2, '0')}
                 </span>
                 <Link href={p.url} className="cursor-target group block rounded-md border border-transparent p-4 -m-4 transition hover:border-line hover:bg-ink-1">
-                  <div className="font-mono text-[0.68rem] text-dim">{formatDate(p.date)} · {p.metadata.readingTime} min</div>
+                  <div className="font-mono text-[0.75rem] text-dim">{formatDate(p.date)} · {p.metadata.readingTime} min</div>
                   <h2 className="mt-1.5 text-2xl font-medium text-paper transition group-hover:text-[var(--accent-hi)]">{p.title}</h2>
                   {p.summary && <p className="mt-2 text-mute">{p.summary}</p>}
                 </Link>

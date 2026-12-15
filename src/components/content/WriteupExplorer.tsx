@@ -40,10 +40,10 @@ export function WriteupExplorer({ items, cards }: { items: ExplorerItem[]; cards
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             {(Object.keys(facets) as Facet[]).map((k) => facets[k].length > 1 && (
               <div key={k} className="flex items-center gap-1">
-                <span className="mr-1 font-mono text-[0.6rem] uppercase tracking-widest text-dim">{k}</span>
+                <span className="mr-1 font-mono text-[0.75rem] uppercase tracking-widest text-dim">{k}</span>
                 {facets[k].map(([v, n]) => (
                   <button key={v} onClick={() => setF((s) => ({ ...s, [k]: s[k] === v ? undefined : v }))}
-                    className={cn('rounded-sm border px-2 py-1 font-mono text-[0.68rem] transition',
+                    className={cn('rounded-sm border px-2 py-1 font-mono text-[0.75rem] transition',
                       f[k] === v ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-paper' : 'border-line text-mute hover:border-line-2 hover:text-paper')}>
                     {v}<span className="ml-1 text-dim">{n}</span>
                   </button>

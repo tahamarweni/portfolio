@@ -63,7 +63,7 @@ export function SwordProgress() {
         </g>
         <path d={HILT} fill="none" stroke="var(--color-paper)" strokeWidth="0.9" strokeLinecap="round" opacity="0.85" />
       </svg>
-      <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded border border-line bg-ink/80 px-2 py-1 font-mono text-[0.65rem] text-mute opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+      <span className="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded border border-line bg-ink/80 px-2 py-1 font-mono text-[0.75rem] text-mute opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
         {pct}% · top ↑
       </span>
     </motion.button>

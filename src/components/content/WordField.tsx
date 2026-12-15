@@ -212,17 +212,17 @@ export function WordField({ field }: { field: Field }) {
         {shown ? (
           <div key={hover} className="min-w-0 animate-[wf-in_0.35s_ease-out]">
             <div className="truncate text-sm text-paper">{shown.title}</div>
-            <div className="mt-0.5 font-mono text-[0.62rem] uppercase tracking-[0.18em]" style={{ color: shown.color }}>
+            <div className="mt-0.5 font-mono text-[0.75rem] uppercase tracking-[0.18em]" style={{ color: shown.color }}>
               {shown.meta}{related > 0 && <span className="text-dim"> · {related} more, {field.relation}</span>}
             </div>
           </div>
         ) : (
-          <div className="font-mono text-[0.62rem] uppercase leading-relaxed tracking-[0.18em] text-dim">
+          <div className="font-mono text-[0.75rem] uppercase leading-relaxed tracking-[0.18em] text-dim">
             <span className="text-paper/70">{n}</span> {field.noun} · one slice each · oldest → newest
           </div>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.58rem] uppercase tracking-[0.16em] text-dim">
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.75rem] uppercase tracking-[0.16em] text-dim">
         {field.legend.map((l) => <span key={l.label} className="flex items-center gap-1.5"><span className="size-1.5" style={{ background: l.color }} />{l.label}</span>)}
       </div>
       {/* the same items for keyboards and screen readers */}

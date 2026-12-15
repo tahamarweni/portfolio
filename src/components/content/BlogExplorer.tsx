@@ -24,7 +24,7 @@ function Side({ h, hash, onPick, color, label, count, sub }: { h: string; hash: 
         on ? 'bg-ink-3 text-paper' : 'text-mute hover:bg-ink-2 hover:text-paper', sub && 'lg:pl-6')}>
       <span className={cn('shrink-0 rounded-full', sub ? 'size-1.5' : 'size-2')} style={{ background: color ?? 'var(--color-paper)', boxShadow: on ? `0 0 10px ${color ?? '#fff'}` : undefined }} />
       <span className="flex-1 whitespace-nowrap lg:truncate">{label}</span>
-      <span className="font-mono text-[0.65rem] text-dim">{count}</span>
+      <span className="font-mono text-[0.75rem] text-dim">{count}</span>
     </button>
   )
 }
@@ -68,7 +68,7 @@ export function BlogExplorer({ topics, series, items, cards }: {
             </div>
           ))}
         </nav>
-        <div className="mt-8 hidden border-t border-line pt-5 font-mono text-[0.68rem] leading-relaxed text-dim lg:block">
+        <div className="mt-8 hidden border-t border-line pt-5 font-mono text-[0.75rem] leading-relaxed text-dim lg:block">
           Topics come from <span className="text-mute">topic:</span> in a post&apos;s front matter, or from its series.
         </div>
       </aside>
@@ -79,7 +79,7 @@ export function BlogExplorer({ topics, series, items, cards }: {
           <motion.div key={hash + (q ? '?' : '')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
             {(activeTopic || activeSeries) && (
               <div className="mb-10 border-b border-line pb-8">
-                <div className="flex items-center gap-3 font-mono text-[0.68rem] uppercase tracking-[0.2em]" style={{ color: activeTopic?.color }}>
+                <div className="flex items-center gap-3 font-mono text-[0.75rem] uppercase tracking-[0.2em]" style={{ color: activeTopic?.color }}>
                   <span className="h-px w-8" style={{ background: activeTopic?.color }} />
                   {activeSeries ? <>series <span className="text-dim">in</span> {activeTopic?.title}</> : 'topic'}
                 </div>

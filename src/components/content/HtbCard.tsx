@@ -20,7 +20,7 @@ export function HtbCard({ htb, href }: { htb: Htb; href: string }) {
       <motion.div style={{ background: glare }} className="pointer-events-none absolute inset-0" />
       <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,transparent_0,transparent_8px,rgba(159,239,0,.03)_9px)]" />
       <div className="relative">
-        <div className="flex items-center justify-between font-mono text-[0.62rem] uppercase tracking-[0.25em] text-[#9fef00]">
+        <div className="flex items-center justify-between font-mono text-[0.75rem] uppercase tracking-[0.25em] text-[#9fef00]">
           <span>hackthebox</span><span>{htb.country}</span>
         </div>
         <div className="mt-6 flex items-center gap-4">
@@ -35,12 +35,12 @@ export function HtbCard({ htb, href }: { htb: Htb; href: string }) {
           {[['system', htb.systemOwns], ['user', htb.userOwns], ['global', `#${htb.ranking}`]].map(([k, v]) => (
             <div key={k} className="bg-[#111927] p-3 text-center">
               <div className="text-xl text-white">{v}</div>
-              <div className="text-[0.58rem] uppercase tracking-widest text-white/50">{k}</div>
+              <div className="text-[0.75rem] uppercase tracking-widest text-white/50">{k}</div>
             </div>
           ))}
         </div>
         <div className="mt-5">
-          <div className="flex justify-between font-mono text-[0.6rem] uppercase tracking-widest text-white/50">
+          <div className="flex justify-between font-mono text-[0.75rem] uppercase tracking-widest text-white/50">
             <span>→ {htb.nextRank}</span><span>{Math.round(htb.rankProgress * 100)}%</span>
           </div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/10">

@@ -9,7 +9,7 @@ export function Telemetry({ items }: { items: { value: number; prefix?: string; 
           <div className="font-mono text-4xl tracking-tight text-paper md:text-5xl">
             {s.prefix}<CountUp to={s.value} duration={1.6} trigger="view" />{s.suffix}
           </div>
-          <div className="mt-3 font-mono text-[0.65rem] uppercase tracking-[0.18em] text-[var(--accent-hi)]">{s.label}</div>
+          <div className="mt-3 font-mono text-[0.75rem] uppercase tracking-[0.18em] text-[var(--accent-hi)]">{s.label}</div>
           <div className="mt-1 text-xs text-dim">{s.note}</div>
           <span className="absolute right-3 top-3 size-1.5 rounded-full bg-line-2 transition group-hover:bg-[var(--accent)]" />
         </div>
