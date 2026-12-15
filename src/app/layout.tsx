@@ -46,7 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* focus mode, applied before the first paint so the ravens never flash in */}
         <script dangerouslySetInnerHTML={{ __html: focusScript }} />
       </head>
-      <body className="min-h-dvh overflow-x-hidden">
+      <body className="min-h-dvh">
         {/* first stop for keyboard users: hidden until focused, then it jumps past the nav */}
         <a href="#content" className="sr-only rounded-md bg-paper px-4 py-2.5 font-mono text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">
           Skip to content

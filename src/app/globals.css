@@ -43,10 +43,11 @@
 [data-stance="offense"] { --accent: var(--color-signal); --accent-hi: var(--color-signal-hi); }
 [data-stance="defense"] { --accent: var(--color-mint); --accent-hi: var(--color-mint-hi); }
 
-html { background: var(--color-ink); color-scheme: dark; overflow-x: clip; } /* decorative layers (blurred fog, glows) may bleed past the edge; never let them scroll the page */
+html { background: var(--color-ink); color-scheme: dark; }
 
 /* html carries the page colour so the fixed ambient layer (z -10) can sit above it */
 body {
+  overflow-x: clip; /* clip, not hidden, and on body not html: keeps position: sticky working (the sword) */
   color: var(--color-paper);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
