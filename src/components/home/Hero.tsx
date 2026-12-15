@@ -1,74 +1,39 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
-import DecryptedText from '@/components/reactbits/DecryptedText'
-import { site, oneLiner } from '@/lib/site'
-import { RoleIcon, roleStance } from './RoleIcon'
+import { useState } from 'react'
+import { experienceYears, site } from '@/lib/site'
 import { HeroJumps } from './HeroJumps'
 import { HeroDither } from './HeroDither'
 
-const ease = [0.16, 1, 0.3, 1] as const
-
 export function Hero() {
-  const [role, setRole] = useState(0)
   const [on, setOn] = useState<number | null>(null)
-  useEffect(() => {
-    const id = setInterval(() => {
-      if (document.hidden || document.documentElement.classList.contains('focus') || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      setRole((r) => (r + 1) % site.roles.length)
-    }, 5400)
-    return () => clearInterval(id)
-  }, [])
-
   return (
-    <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
-      {/* a calm ink page: the site-wide fog only returns below the fold */}
+    <section className="relative isolate flex min-h-[100svh] flex-col justify-center overflow-hidden">
       <div className="absolute inset-0 -z-20 bg-ink/[0.94] [mask-image:linear-gradient(to_bottom,black_78%,transparent)]" />
       <HeroDither on={on} />
-
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pt-28 pb-16 md:px-6">
-        <h1 className="text-paper">
-          <motion.span initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.1 }}
-            className="display block text-[clamp(3.2rem,11vw,9.5rem)] leading-[0.92]">
-            Taha
-          </motion.span>
-          <motion.span initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.22 }}
-            className="block pl-[8vw] font-sans text-[clamp(2.4rem,8vw,7rem)] font-extralight uppercase leading-[0.95] tracking-[-0.04em] text-paper/90">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-24 pb-10 md:px-6 md:pb-16">
+        <div className="label flex items-center gap-2 !tracking-[0.07em]">
+          <span className="h-px w-5 bg-[var(--accent)]" />
+          {site.location} · {experienceYears} years in security
+        </div>
+        <h1 className="mt-6 text-paper md:mt-9">
+          <span className="display block text-[clamp(4rem,10vw,9rem)] leading-[0.92]">Taha</span>
+          <span className="block pl-[7vw] text-[clamp(2.5rem,8vw,7rem)] font-extralight uppercase leading-none tracking-[-0.045em]">
             Marouani<span className="text-[var(--accent)]">.</span>
-          </motion.span>
+          </span>
         </h1>
-
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.8 }}
-          className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="min-w-0 max-w-xl">
-            <div data-stance={roleStance(site.roles[role])} className="flex h-10 items-center font-mono text-base text-paper md:text-lg">
-              <span className="relative mr-3 grid size-9 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent-hi)] shadow-[0_0_24px_-6px_var(--accent)]">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  <motion.span key={role} initial={{ opacity: 0, y: 14, scale: 0.7 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -14, scale: 0.7 }}
-                    transition={{ duration: 0.45, ease }} className="grid place-items-center">
-                    <RoleIcon role={site.roles[role]} className="size-5" />
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <DecryptedText key={role} text={site.roles[role]} animateOn="view" sequential speed={35} revealDirection="start"
-                className="text-paper" encryptedClassName="text-[var(--accent)]" />
-              <span className="ml-1 inline-block h-5 w-2 animate-blink bg-paper/80" />
-            </div>
-            <p className="mt-5 text-pretty text-mute md:text-lg">
-              Cloud security and DevSecOps. {oneLiner}
+        <div className="mt-7 grid gap-6 md:mt-10 md:grid-cols-[1fr_auto] md:items-center md:gap-12">
+          <div className="max-w-lg">
+            <p className="text-balance text-xl font-medium tracking-tight md:text-[1.65rem]">DevSecOps &amp; platform security engineer</p>
+            <p className="mt-3 text-pretty text-mute md:text-lg">
+              I look at cloud infrastructure like an attacker and fix it in code without breaking production.
+            </p>
+            <p data-stance="offense" className="mt-5 border-l-2 border-[var(--accent)] pl-4 text-pretty text-paper md:mt-7 md:text-lg">
+              In an authorized pentest, I found that one API exposed <strong className="font-semibold">19 production databases</strong> without a login.
             </p>
           </div>
           <HeroJumps on={on} onActive={setOn} />
-        </motion.div>
+        </div>
       </div>
-
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}
-        className="mx-auto mb-8 flex flex-col items-center gap-2 font-mono text-[0.75rem] uppercase tracking-[0.3em] text-dim">
-        scroll
-        <span className="relative h-10 w-px overflow-hidden bg-line">
-          <span className="absolute inset-x-0 h-1/2 animate-scan bg-mint-hi" />
-        </span>
-      </motion.div>
     </section>
   )
 }

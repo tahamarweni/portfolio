@@ -50,8 +50,8 @@ export function HeroDither({ on }: { on: number | null }) {
       />
       {/* keep the name and tagline legible: the field shows fully only on the list side */}
       <div className={light
-        ? 'absolute inset-0 bg-ink/45 md:bg-transparent md:bg-gradient-to-r md:from-ink/70 md:via-ink/20 md:to-transparent'
-        : 'absolute inset-0 bg-ink/55 md:bg-transparent md:bg-gradient-to-r md:from-ink/80 md:via-ink/35 md:to-transparent'} />
+        ? 'absolute inset-0 bg-ink/75 md:bg-transparent md:bg-gradient-to-r md:from-ink/70 md:via-ink/55 md:to-transparent'
+        : 'absolute inset-0 bg-ink/75 md:bg-transparent md:bg-gradient-to-r md:from-ink/80 md:via-ink/55 md:to-transparent'} />
     </div>
   )
 }

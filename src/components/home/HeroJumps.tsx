@@ -5,8 +5,8 @@ import { experience, projects, skills } from '@/lib/site'
 
 const work = experience.filter((e) => e.org !== 'Securinets ENIT')
 export const JUMPS = [
-  { label: 'Professional experience', sub: `${work.length} roles · ${work[0].org} now`, href: '/whoami#experience', stance: 'defense' },
-  { label: 'Major findings', sub: '19 databases exposed · critical', href: '/projects#op-1', stance: 'offense' },
+  { label: 'Experience', sub: `${work.length} roles · ${work[0].org} now`, href: '/whoami#experience', stance: 'defense' },
+  { label: 'Major findings', sub: 'Tenant isolation · hotel SaaS', href: '/projects#op-1-p1', stance: 'offense' },
   { label: 'Skills', sub: `${skills.length} areas · cloud to malware`, href: '/whoami#toolkit', stance: 'defense' },
   { label: 'Projects', sub: `${projects.length} builds · offense & defense`, href: '/projects', stance: 'neutral' },
 ] as const
@@ -24,7 +24,7 @@ export function HeroJumps({ on, onActive }: { on: number | null; onActive: (i: n
           <li key={j.href} data-stance={j.stance} className={`border-b border-line last:border-b-0 ${j.stance === 'neutral' ? 'accent-greige' : ''}`}>
             <Link href={j.href} data-track="hero-jump" data-track-label={j.label}
               onMouseEnter={() => onActive(i)} onFocus={() => onActive(i)} onBlur={() => onActive(null)}
-              className="group relative flex min-h-[4.75rem] items-center gap-4 px-5 py-3.5 outline-none focus-visible:bg-paper/[0.04]">
+              className="group relative flex min-h-16 md:min-h-[4.75rem] items-center gap-4 px-5 py-2 md:py-3.5 focus-visible:bg-paper/[0.04]">
               <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] origin-center scale-y-0 bg-[var(--accent)] transition-transform duration-300 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100" />
               <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--accent)]/[0.12] to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100" />
               <span className="min-w-0 flex-1">
