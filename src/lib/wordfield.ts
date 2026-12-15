@@ -35,12 +35,15 @@ export function blogField(): Field {
   return { word: 'notes', noun: 'posts', relation: 'same series', legend: [...seen].map(([l, c]) => ({ label: l, color: c })), items }
 }
 
+// the projects word: warm copper for offense, soft steel blue for defense (calmer than signal red / mint)
+const SIDE = { offense: '#d4925e', defense: '#7f9fce' } as const
+
 export function projectField(): Field {
   return {
     word: 'projects', noun: 'projects', relation: 'same side',
-    legend: [{ label: 'offense', color: '#ff4040' }, { label: 'defense', color: '#55a185' }],
+    legend: [{ label: 'offense', color: SIDE.offense }, { label: 'defense', color: SIDE.defense }],
     items: projects.map((p, i) => ({
-      title: p.name, href: `#op-${i + 1}`, color: p.stance === 'offense' ? '#ff4040' : '#55a185', group: p.stance ?? 'neutral',
+      title: p.name, href: `#op-${i + 1}`, color: p.stance === 'offense' ? SIDE.offense : SIDE.defense, group: p.stance ?? 'neutral',
       meta: [p.status, p.stance, p.period, p.distinction?.toLowerCase().includes('top grade') ? 'top grade' : p.status === 'classified' ? 'confidential' : ''].filter(Boolean).join(' · '),
     })),
   }
