@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#09090a',
+  themeColor: '#e5dfd4',
 }
 
 const searchIndex: SearchItem[] = [
@@ -42,7 +42,7 @@ const searchIndex: SearchItem[] = [
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`light ${geist.variable} ${mono.variable} ${baskerville.variable} ${ruqaa.variable}`}>
       <head>
         {/* focus mode, applied before the first paint so the ravens never flash in */}
         <script dangerouslySetInnerHTML={{ __html: focusScript }} />
