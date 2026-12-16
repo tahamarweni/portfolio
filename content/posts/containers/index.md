@@ -2,9 +2,10 @@
 title: "To Share a Kernel, Yet Remain Alone"
 date: "2026-01-28T16:44:03.000Z"
 summary: "No, this is not a reference to a failed love story. Come and learn what containers are."
-cover: "./container-background-3.png"
+cover: "./featured.png"
 tags: ["linux", "containers", "oci", "processes", "cgroups", "namespaces"]
 series: "docker-containers"
+seriesOrder: 2
 ---
 ## Overview  
 
