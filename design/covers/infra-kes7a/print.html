@@ -1,0 +1,163 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Infra Kes7a · architectural impressions</title>
+<style>body{margin:0}canvas{display:block;width:1600px;height:900px}</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+const ctx = document.querySelector('canvas').getContext('2d')
+ctx.scale(2,2)
+const paper='#f1e4ce', ink='#282426', rust='#a54829', copper='#d4925e', sun='#e06d36'
+function shape(d,fill,stroke,width=2) {
+  const p = typeof d === 'string' ? new Path2D(d) : d
+  if (fill) {ctx.fillStyle=fill;ctx.fill(p,'evenodd')}
+  if (stroke) {ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p)}
+}
+function line(d,color=ink,width=2){shape(d,null,color,width)}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function circle(x,y,r){
+  const p=new Path2D()
+  p.arc(x,y,r,0,Math.PI*2)
+  return p
+}
+function disc(x,y,r,c){shape(circle(x,y,r),c)}
+function clipped(path,draw) {
+  ctx.save()
+  ctx.clip(typeof path==='string'?new Path2D(path):path,'evenodd')
+  draw()
+  ctx.restore()
+}
+// Parallel graver cuts. Each surface has its own direction and spacing.
+function cut(path,base,mark,angle=0,interval=9,weight=2) {
+  shape(path,base)
+  clipped(path,()=>{
+    ctx.translate(800,450);ctx.rotate(angle*Math.PI/180)
+    for(let y=-960;y<=960;y+=interval)rect(-980,y,1960,weight,mark)
+  })
+}
+function light(x,y,r) {
+  disc(x,y,r,sun)
+  clipped(circle(x,y,r),()=>{
+    for(let i=0;i<2*r;i+=8)rect(x-r,y-r+i,2*r,0.45+4*(i/(2*r))**3,rust)
+  })
+}
+function ground(){
+  line('M240 688H1360',ink,3)
+  for(let i=1;i<9;i++)rect(262+i*34,688+i*8,1076-68*i,3-i*.27,ink)
+}
+function arch(x,top,r,foot=687){
+  return 'M'+(x-r)+' '+foot+'V'+(top+r)+'a'+r+' '+r+' 0 0 1 '+(2*r)+' 0V'+foot+'Z'
+}
+function frame(n) {
+  rect(0,0,1600,900,paper)
+  // A blind impression, crop marks and one dark leaf in a six-leaf register.
+  shape(circle(800,448,310),null,copper,1.5)
+  for(const x of [188,1412])for(const y of [162,738]){
+    line('M'+x+' '+y+'h'+(x<800?42:-42)+'M'+x+' '+y+'v'+(y<450?42:-42),rust,3)
+  }
+  for(let i=0;i<6;i++){
+    const y=349+36*i
+    shape('M157 '+y+'l38 -13v17l-38 13Z',i===n?ink:copper)
+  }
+  for(let i=0;i<3;i++)line('M1397 '+(424+i*19)+'l24 -12l24 12',rust,5)
+  ground()
+}
+function viaduct() {
+  light(866,365,218)
+  // Two overlapping bridges carry the eye across a missing span.
+  const back='M350 418H1250V688H350Z'+[505,800,1095].map(x=>arch(x,466,110,688)).join('')
+  cut(back,copper,rust,60,8,2.5)
+  rect(337,400,926,18,rust)
+  const front='M438 503H1162V688H438Z'+[615,985].map(x=>arch(x,542,137,688)).join('')
+  cut(front,ink,copper,-55,10,1.6)
+  rect(424,486,752,18,ink)
+  for(const x of [615,985])line(arch(x,529,150),paper,3)
+  rect(776,484,48,204,ink)
+  shape('M787 485h26v203h-26Z',sun)
+  disc(800,455,15,ink)
+}
+function choice() {
+  light(800,260,113)
+  // Four folded studies meet at one point on the horizon.
+  const lanes=[
+    ['M750 384L296 688H484L772 384Z',copper,rust,42],
+    ['M778 384L542 688H736L797 384Z',ink,copper,-28],
+    ['M804 384L803 688H1010L822 384Z',sun,rust,0],
+    ['M830 384L1070 688H1304L850 384Z',ink,copper,38]
+  ]
+  for(const [d,b,m,a] of lanes)cut(d,b,m,a,9,2)
+  for(const [x,w,h] of [[330,120,110],[580,123,173],[839,132,251],[1108,145,140]]){
+    const y=688-h
+    shape('M'+x+' 688V'+y+'h'+w+'V688h-21V'+(y+21)+'h-'+(w-42)+'V688Z',ink)
+    rect(x,y,w,8,paper)
+  }
+  disc(904,559,32,paper)
+}
+function memory() {
+  light(974,344,194)
+  // Eccentric growth rings around the original imprint.
+  const log=circle(743,444,253)
+  disc(743,444,253,ink)
+  clipped(log,()=>{
+    for(let j=1;j<=33;j++){
+      const p=new Path2D()
+      for(let i=0;i<=360;i++){
+        const t=i*Math.PI/180
+        const r=(j*8.4)*(1+.036*Math.sin(5*t+j*.06)+.014*Math.cos(9*t-j*.15)+.008*Math.sin(15*t))
+        p.lineTo(706+j*1.2+r*Math.cos(t),466-j*.65+r*Math.sin(t))
+      }
+      p.closePath()
+      line(p,j%5?copper:paper,j%5?2.6:5)
+    }
+    shape('M708 466L905 246L954 301Z',paper)
+  })
+  disc(708,466,24,sun)
+  line('M708 466L1068 186',ink,3)
+  disc(1068,186,11,ink)
+  rect(452,688,574,12,ink)
+}
+function threshold() {
+  light(909,372,213)
+  // Offset cuts in the same pair of standing plates.
+  cut('M515 230L810 314V688H515Z M602 364H735V586H602Z',ink,copper,90,10,2)
+  cut('M810 314L1133 206V688H810Z M876 349H1050V586H876Z',copper,rust,-54,9,3)
+  shape('M515 230L459 264V688H515Z',rust)
+  shape('M1133 206L1178 243V688H1133Z',ink)
+  shape('M876 349H1050L1007 386H876Z',ink)
+  shape('M1050 349L1007 386V586H1050Z',rust)
+  line('M343 523H1257',paper,15)
+  line('M343 523H1257',ink,3)
+  disc(343,523,17,ink)
+  disc(1257,523,17,sun)
+}
+function vault() {
+  light(800,440,148)
+  // The change in engraving marks the second, inner enclosure.
+  cut(arch(800,156,355)+arch(800,227,284),ink,paper,43,9,1.8)
+  cut(arch(800,249,262)+arch(800,320,191),rust,copper,-43,9,3)
+  line(arch(800,206,305),ink,8)
+  shape('M631 688L800 481L969 688Z',ink)
+  for(let y=504;y<688;y+=13)rect(800-(y-481)*.79,y,(y-481)*1.58,3,copper)
+  disc(800,478,21,paper)
+  for(const x of [445,538,991,1084])rect(x-11,665,93,23,ink)
+}
+function balance() {
+  light(800,342,194)
+  cut('M800 402L1020 688H580Z',ink,copper,0,10,2.5)
+  shape('M800 402L800 688H580Z',rust)
+  shape('M800 402L734 688H580Z',copper)
+  rect(359,383,882,20,ink)
+  for(const x of [478,1122]){
+    line('M'+x+' 394l-118 171h236Z',ink,4)
+    cut('M'+(x-118)+' 565a118 100 0 0 0 236 0Z',ink,copper,55,8,2)
+    disc(x,394,18,ink)
+    disc(x,394,7,paper)
+  }
+  disc(800,394,44,paper)
+  disc(800,394,28,ink)
+}
+window.printPart = i => {
+  frame(i)
+  ;[viaduct,choice,memory,threshold,vault,balance][i]()
+  return ctx.canvas.toDataURL('image/png').split(',')[1]
+}
+</script>
