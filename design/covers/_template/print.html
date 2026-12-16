@@ -24,6 +24,7 @@ function example() {
   disc(800, 455, 15, ink)
 }
 
+// window.COVER (palette + light) must be set in a <script> BEFORE kit.js loads: see STYLE.md §2.
 // slug = the post's folder name in content/posts/ (or the planned slug, for a post not written yet)
 window.PARTS = [
   { slug: 'example-post', draw: example },

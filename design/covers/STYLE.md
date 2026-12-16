@@ -1,8 +1,16 @@
 # House style for blog covers: "architectural impressions"
 
-This is **the** look for every blog cover on this site, from now on, whatever the topic: offense, defense, DevOps, networking, a single post or a series. It is the language of the Infra Kes7a covers, which the owner chose as the house style:
+This is **the method** for every blog cover on this site, from now on, whatever the topic: offense, defense, DevOps, networking, a single post or a series. It comes from the Infra Kes7a covers, which the owner chose for their *abstraction*:
 
-> Copper on cream. A low sun behind an architectural silhouette, standing on one horizon. The idea of the article is drawn as a building, a structure or an object, never as a computer.
+> A light source behind an architectural silhouette, standing on one horizon, engraved in a few inks. The idea of the article is drawn as a building, a structure or an object, never as a computer.
+
+**Same method, different identity.** The owner does **not** want every series to look like Infra Kes7a. Every series keeps the method (§1) and the print structure (§2), but gets **its own identity**:
+
+- its own five-ink palette;
+- its own light source;
+- its own family of structures.
+
+Two series must never be mistaken for each other at a glance. See the registry in §2.
 
 (`What The Sigma` keeps its steel-blue legacy covers. Do **not** copy that style for new work.)
 
@@ -36,17 +44,37 @@ How the reference covers think:
 ## 2. The print, exactly
 
 - **Canvas:** 1600×900 units, drawn on a 3200×1800 canvas at 2×, exported to 1600×900 PNG (palette, 128 colours, under 400 KB).
-- **Palette:** five inks only, defined in `design/covers/house/kit.js`:
+- **Palette:** five inks per series, no more. The kit names them by **role**:
 
-  | Name | Hex | Role |
-  |---|---|---|
-  | `paper` | `#f1e4ce` | the warm cream ground |
-  | `ink` | `#282426` | silhouettes, rules, the active register leaf, dark planes |
-  | `rust` | `#a54829` | engraving on lit planes, crop marks, the shadow side |
-  | `copper` | `#d4925e` | lit planes, engraving on dark planes, the plate circle |
-  | `sun` | `#e06d36` | the low sun and at most one small hot accent (a slit, a dot) |
+  | Role | Use |
+  |---|---|
+  | `paper` | the ground (always light: the darkest ink must read on it) |
+  | `ink` | the darkest ink: silhouettes, rules, the active register leaf, dark planes |
+  | `rust` | the deep middle: engraving on lit planes, crop marks, the shadow side |
+  | `copper` | the light middle: lit planes, engraving on dark planes, the plate circle |
+  | `sun` | the light source, plus at most one small accent (a slit, a dot, a lamp) |
 
-  No gradients, no shadows or blur, no transparency, no other colours.
+  A series sets its identity at the top of its `print.html`, before loading the kit:
+  ```html
+  <script>window.COVER = { palette: { paper, ink, rust, copper, sun }, light: 'sun' | 'moon' }</script>
+  ```
+  No gradients, no shadows or blur, no transparency, no colours outside the five.
+
+- **Identity registry.** These are taken. A new series picks a palette whose hue family, ground and light all differ from every row, then adds itself here.
+
+  | Series | Identity | paper | ink | rust | copper | sun | light |
+  |---|---|---|---|---|---|---|---|
+  | Infra Kes7a | copper desert noon | `#f1e4ce` | `#282426` | `#a54829` | `#d4925e` | `#e06d36` | `sun` |
+  | Docker Containers | harbour dusk, a city by the water at night | `#e2e5e7` | `#1d2733` | `#46617a` | `#9db6c9` | `#e7b54d` | `moon` |
+  | What The Sigma | *(legacy steel-blue SVGs on navy, not house style; do not copy)* | | | | | | |
+
+  Unused directions to choose from next, for example:
+  - **olive and ochre** grove at harvest;
+  - **plum and rose** stone at twilight;
+  - **charcoal and vermilion** ink print;
+  - **sandstone and indigo** dye.
+
+  Avoid red-and-green pairings and the usual "cyber" neon. When the kit grows a new light form (for example an eclipse, a lantern or a star), add it to `light()` in `kit.js` and to this table.
 - **The frame:** always `frame(part, total)`, never redrawn by hand. It draws:
   - the paper ground;
   - a thin copper plate circle (r=310, centred at 800,448);
@@ -54,7 +82,7 @@ How the reference covers think:
   - **the register** on the left: one leaf per part of the series, the current one in ink. A standalone post uses `frame(0, 1)`;
   - **the series mark** on the right: three rust chevrons;
   - **the horizon** at y=688, with eight engraved shadow lines receding below it.
-- **The sun:** exactly one `light(x, y, r)` per print.
+- **The light:** exactly one `light(x, y, r)` per print, in the series' form (`sun`: a banded hot disc; `moon`: a hatched pale disc with a halo).
   - r is usually 110–220.
   - It sits *behind* the subject, often partly hidden by it, usually just off-centre.
 - **The subject:**
@@ -72,9 +100,10 @@ How the reference covers think:
   - Calm and symmetrical-leaning, with generous empty paper around the subject.
   - One focal detail: a small `sun`-coloured slit, a paper disc, or a pivot.
 
-## 3. Consistency inside a series
+## 3. Consistency inside a series, contrast between series
 
-- The same horizon, frame and register count across all parts.
+- **Inside a series:** one identity, plus the same horizon, frame and register count across all parts.
+- **Between series:** a different palette, light and structure family. If a new series' contact sheet could be mistaken for an existing one's, change it.
 - The same sun size range.
 - Each part a different structure, but in the same family; for example, all parts of a series could be buildings of one imaginary city.
 - Order follows `seriesOrder` in the posts' front matter.
@@ -96,6 +125,7 @@ design/covers/
 
 1. `cp -r design/covers/_template design/covers/<series-slug>`
 2. In its `print.html`:
+   - set `window.COVER` to the new identity, and add that identity to the §2 registry;
    - write one `function name() { light(...); ... }` per part;
    - set `window.PARTS = [{ slug: '<post-folder>', draw: name }, ...]` in reading order. For a standalone post, use one part, which gives one register leaf.
 3. Run `node design/covers/house/render.mjs <series-slug>`:
@@ -108,7 +138,7 @@ Infra Kes7a's own sources stay in `design/covers/infra-kes7a/` (Astra's original
 ## 5. Checklist before you finish
 
 - [ ] One metaphor per cover, drawn as a structure. No computers, logos or text.
-- [ ] Five inks only.
+- [ ] Five inks only, from this series' own palette (registered in §2 and different from every other series).
 - [ ] `frame(part, total)` with the right count; exactly one `light()`.
 - [ ] Subject on the horizon, inside the safe area (y 107–793, x ≈ 300–1300).
 - [ ] Every plane engraved, and adjacent planes at different angles.

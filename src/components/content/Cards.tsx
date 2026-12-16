@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Post, Writeup, Series } from '@/lib/content'
-import { formatDate, label, postStance, writeupStance, seriesParts } from '@/lib/content'
+import { formatDate, label, postStance, writeupStance, seriesParts, partNo } from '@/lib/content'
 import { Difficulty, OsBadge } from '@/components/ui/primitives'
 import SpotlightCard from '@/components/reactbits/SpotlightCard'
 import { cn } from '@/lib/cn'
@@ -77,7 +77,7 @@ export function SeriesCard({ s, className }: { s: Series; className?: string }) 
         {s.summary && <p className="mt-2 line-clamp-2 text-sm text-mute">{s.summary}</p>}
         <ol className="mt-5 space-y-1.5 font-mono text-xs text-mute">
           {parts.slice(0, 3).map((p, i) => (
-            <li key={p.slug} className="truncate"><span className="text-[var(--accent)]">{String(i).padStart(2, '0')}</span> {p.title}</li>
+            <li key={p.slug} className="truncate"><span className="text-[var(--accent)]">{partNo(p, i)}</span> {p.title}</li>
           ))}
           {parts.length > 3 && <li className="text-dim">… +{parts.length - 3} more</li>}
         </ol>

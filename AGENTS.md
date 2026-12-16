@@ -18,4 +18,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Blog cover art
 
-Every blog and series cover uses one house style ("architectural impressions": copper on cream, a low sun, an architectural metaphor), whatever the topic. Before making or changing any cover, read `design/covers/STYLE.md` and follow it exactly: draw with `design/covers/house/kit.js` and render with `node design/covers/house/render.mjs <folder>`.
+Every blog and series cover uses one house method ("architectural impressions": a light source behind an engraved architectural metaphor on one horizon), whatever the topic; each series gets its own palette and light so no two series look alike. Before making or changing any cover, read `design/covers/STYLE.md` and follow it exactly: draw with `design/covers/house/kit.js` and render with `node design/covers/house/render.mjs <folder>`.

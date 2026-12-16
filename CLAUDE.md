@@ -13,5 +13,5 @@ Successor to the Hugo/Blowfish site in `../mywebsite` (still live until DNS move
   Accent comes from `data-stance` on a parent; use `var(--accent)` rather than hard-coding copper or steel.
 - `content/data/htb-stats.json` must only hold public fields (see the workflow's `jq` filter).
 - Verify visual changes with screenshots (desktop 1440 and mobile 390), not just a passing build.
-- Blog covers: one house style for every post, see `design/covers/STYLE.md` (skill: `blog-cover`).
+- Blog covers: one house method for every post, a distinct palette per series, see `design/covers/STYLE.md` (skill: `blog-cover`).
 - Never `git push`. Commit only when asked.

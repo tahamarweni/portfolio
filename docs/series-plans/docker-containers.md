@@ -64,7 +64,7 @@ The two existing posts need:
 
 ## Covers: one imaginary city
 
-All 12 covers use the house style (`design/covers/STYLE.md`). As a family, each part is a structure from **one walled city**:
+All 12 covers use the house method (`design/covers/STYLE.md`) in the series' own identity, **harbour dusk**: fog blue, harbour navy and a lamp-gold moon. As a family, each part is a structure from **one walled city**:
 
 - isolation is architecture;
 - a VM is a separate house on its own foundation;

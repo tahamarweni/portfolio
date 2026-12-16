@@ -5,7 +5,7 @@ import { MDXContent } from '@/components/mdx'
 import { ArticleHero } from '@/components/content/ArticleHero'
 import { Toc } from '@/components/content/Toc'
 import { Tag } from '@/components/ui/primitives'
-import { posts, getPost, getSeries, seriesParts, adjacent, formatDate, postStance, postTopic, topicInfo } from '@/lib/content'
+import { posts, getPost, getSeries, seriesParts, adjacent, formatDate, postStance, postTopic, topicInfo, partNo } from '@/lib/content'
 import { cn } from '@/lib/cn'
 
 export function generateStaticParams() {
@@ -39,7 +39,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs text-dim">
           {s && (
             <Link href={s.url} className="rounded-sm border border-[var(--accent)]/60 bg-[var(--accent)]/10 px-2.5 py-1 uppercase tracking-[0.2em] text-[var(--accent-hi)]">
-              {s.title} · part {String(idx).padStart(2, '0')}/{String(parts.length - 1).padStart(2, '0')}
+              {s.title} · part {partNo(p, idx)}
             </Link>
           )}
           <Link href={`/blog#${topic.slug}`} className="flex items-center gap-2 uppercase tracking-[0.2em] text-mute hover:text-paper">
@@ -84,7 +84,7 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
                   {parts.map((x, i) => (
                     <li key={x.slug}>
                       <Link href={x.url} className={cn('flex gap-2.5 leading-snug transition', x.slug === p.slug ? 'text-paper' : 'text-dim hover:text-mute')}>
-                        <span className={cn('font-mono text-xs', x.slug === p.slug ? 'text-[var(--accent)]' : '')}>{String(i).padStart(2, '0')}</span>
+                        <span className={cn('shrink-0 font-mono text-xs', x.slug === p.slug ? 'text-[var(--accent)]' : '')}>{partNo(x, i)}</span>
                         <span>{x.title}</span>
                       </Link>
                     </li>

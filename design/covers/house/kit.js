@@ -8,12 +8,21 @@
 const ctx = document.querySelector('canvas').getContext('2d')
 ctx.scale(2, 2)
 
-// ---------- the palette: five inks, never more, never others ----------
-const paper = '#f1e4ce'  // warm cream ground
-const ink = '#282426'    // near-black umber: silhouettes, rules, the active register leaf
-const rust = '#a54829'   // deep rust: engraving on copper, crop marks, shadows
-const copper = '#d4925e' // brand copper: lit surfaces, engraving on ink
-const sun = '#e06d36'    // the low sun: the one hot note per print
+// ---------- the palette: five inks per series, never more ----------
+// The names are ROLES, not colours. Each series sets its own identity before loading this file:
+//   <script>window.COVER = { palette: { paper, ink, rust, copper, sun }, light: 'sun' | 'moon' }</script>
+// The defaults below are Infra Kes7a's (copper on cream, a low sun). See STYLE.md §2 for the registry
+// of identities already taken: a new series must pick a new one.
+const COVER = window.COVER || {}
+const P = Object.assign({
+  paper: '#f1e4ce',  // ground
+  ink: '#282426',    // darkest: silhouettes, rules, the active register leaf, dark planes
+  rust: '#a54829',   // deep mid: engraving on lit planes, crop marks, shadow sides
+  copper: '#d4925e', // light mid: lit planes, engraving on dark planes, the plate circle
+  sun: '#e06d36',    // the light source and at most one small accent
+}, COVER.palette)
+const { paper, ink, rust, copper, sun } = P
+const LIGHT = COVER.light || 'sun'
 
 // ---------- drawing primitives ----------
 function shape(d, fill, stroke, width = 2) {
@@ -43,8 +52,19 @@ function cut(path, base, mark, angle = 0, interval = 9, weight = 2) {
   })
 }
 
-// The low sun: a hot disc with rust bands thickening toward its base. One per print, behind the subject.
+// The light source, one per print, behind the subject. Its form is part of a series' identity:
+//  'sun'  a hot disc with bands thickening toward its base (Infra Kes7a)
+//  'moon' a pale disc with fine, even hatching and a thin halo ring
 function light(x, y, r) {
+  if (LIGHT === 'moon') {
+    shape(circle(x, y, r + 16), null, copper, 1.5)
+    disc(x, y, r, sun)
+    clipped(circle(x, y, r), () => {
+      for (let i = 4; i < 2 * r; i += 7) rect(x - r, y - r + i, 2 * r, 0.9, rust)
+      disc(x - r * 0.28, y - r * 0.18, r * 0.2, paper) // the mare: one quiet highlight
+    })
+    return
+  }
   disc(x, y, r, sun)
   clipped(circle(x, y, r), () => {
     for (let i = 0; i < 2 * r; i += 8) rect(x - r, y - r + i, 2 * r, 0.45 + 4 * (i / (2 * r)) ** 3, rust)

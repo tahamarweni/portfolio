@@ -14,7 +14,7 @@ export default function BlogPage() {
     .map((s) => ({ s, parts: seriesParts(s.slug) }))
     .filter(({ parts }) => parts.length > 0)
     .map(({ s, parts }) => ({ slug: s.slug, title: s.title, url: s.url, topic: seriesTopic(s), color: topicInfo(seriesTopic(s)).color, parts: parts.map((p) => p.slug) }))
-  const partNo = new Map(seriesList.flatMap((s) => s.parts.map((slug, i) => [slug, i] as const)))
+  const partNo = new Map(seriesList.flatMap((s) => s.parts.map((slug, i) => [slug, posts.find((p) => p.slug === slug)?.seriesOrder ?? i] as const)))
   const items = posts.map((p) => ({
     slug: p.slug, topic: postTopic(p), series: p.series,
     text: [p.title, p.summary, ...p.tags, p.series].join(' ').toLowerCase(),

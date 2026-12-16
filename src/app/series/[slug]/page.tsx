@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArticleHero } from '@/components/content/ArticleHero'
 import { Reveal } from '@/components/home/Reveal'
-import { series, getSeries, seriesParts, formatDate } from '@/lib/content'
+import { series, getSeries, seriesParts, formatDate, partNo } from '@/lib/content'
 
 export function generateStaticParams() {
   return series.map((s) => ({ slug: s.slug }))
@@ -33,7 +33,7 @@ export default async function SeriesPage({ params }: PageProps<'/series/[slug]'>
             <Reveal key={p.slug} delay={i * 0.04}>
               <li className="relative pb-10 pl-10">
                 <span className="absolute -left-[13px] top-0 grid size-[25px] place-items-center rounded-sm border border-line-2 bg-ink font-mono text-[0.75rem] text-[var(--accent)]">
-                  {String(i).padStart(2, '0')}
+                  {partNo(p, i)}
                 </span>
                 <Link href={p.url} className="cursor-target group block rounded-md border border-transparent p-4 -m-4 transition hover:border-line hover:bg-ink-1">
                   <div className="font-mono text-[0.75rem] text-dim">{formatDate(p.date)} · {p.metadata.readingTime} min</div>

@@ -23,6 +23,10 @@ export function seriesParts(slug: string) {
     .sort((a, b) => (a.seriesOrder ?? 0) - (b.seriesOrder ?? 0) || +new Date(a.date) - +new Date(b.date))
 }
 
+/** a part's number in its series: its own seriesOrder (a series can be planned ahead and published out of
+ *  order), else its position among the published parts. Two digits, as shown everywhere. */
+export const partNo = (p: Post, i: number) => String(p.seriesOrder ?? i).padStart(2, '0')
+
 // ---------- topics ----------
 const stanceColor = { offense: '#d4925e', defense: '#7f9fce', neutral: '#d6cfc8' } as const
 const humanize = (slug: string) => slug.split('-').map((w) => w[0]?.toUpperCase() + w.slice(1)).join(' ')
