@@ -14,6 +14,7 @@ import { TargetFlash } from '@/components/layout/TargetFlash'
 import { Observability } from '@/components/layout/Observability'
 import { Sky } from '@/components/ravens/Sky'
 import { SwordProgress } from '@/components/brand/SwordProgress'
+import { Analytics } from '@vercel/analytics/next'
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div id="content" tabIndex={-1} className="outline-none">{children}</div>
         <Footer />
         <CommandPalette items={searchIndex} />
+        <Analytics />
       </body>
     </html>
   )

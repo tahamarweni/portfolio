@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Series name · architectural impressions</title>
+<style>body{margin:0}canvas{display:block;width:1600px;height:900px}</style>
+<canvas width="3200" height="1800"></canvas>
+<script src="../house/kit.js"></script>
+<script>
+// Copy this folder to design/covers/<series-slug>/, then write one draw function per part.
+// Rules (design/covers/STYLE.md): one light() per print, subject standing on the horizon (y=688),
+// everything important between y=107 and y=793, inside x≈300–1300, five inks only.
+
+// Example part: two overlapping viaducts (the Infra Kes7a overview), kept as a reference for scale.
+function example() {
+  light(866, 365, 218)
+  const back = 'M350 418H1250V688H350Z' + [505, 800, 1095].map((x) => arch(x, 466, 110, 688)).join('')
+  cut(back, copper, rust, 60, 8, 2.5)
+  rect(337, 400, 926, 18, rust)
+  const front = 'M438 503H1162V688H438Z' + [615, 985].map((x) => arch(x, 542, 137, 688)).join('')
+  cut(front, ink, copper, -55, 10, 1.6)
+  rect(424, 486, 752, 18, ink)
+  for (const x of [615, 985]) line(arch(x, 529, 150), paper, 3)
+  rect(776, 484, 48, 204, ink)
+  shape('M787 485h26v203h-26Z', sun)
+  disc(800, 455, 15, ink)
+}
+
+// slug = the post's folder name in content/posts/ (or the planned slug, for a post not written yet)
+window.PARTS = [
+  { slug: 'example-post', draw: example },
+]
+</script>
