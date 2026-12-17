@@ -1,6 +1,6 @@
 ---
 name: blog-cover
-description: Make or replace the cover image of a blog post or series on this portfolio. Use whenever a new post or series is added, or someone asks for blog/series cover art, a featured image or a thumbnail. Every cover is a "technical sheet" (an isometric engineering drawing of the article's real mechanism, with callouts and a title block) in a palette unique to its series.
+description: Make or replace the cover image of a blog post or series on this portfolio. Use whenever a new post or series is added, or someone asks for blog/series cover art, a featured image or a thumbnail. Every cover is a "technical sheet" (an engineering drawing of the article's real mechanism (section, elevation, plan, radial, instrument, schematic or isometric: a different view per sheet), with callouts and a title block) in a palette unique to its series.
 ---
 
 # Blog cover art

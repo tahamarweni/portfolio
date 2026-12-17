@@ -37,234 +37,318 @@ function namespaces() {
 
 
 // ---------- helpers for this series ----------
-const S = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
-const PLATE = { top: C.pale, topHatch: C.fog, left: C.fog, right: C.steel }
-// a dashed boundary with its own weight (the kit's cage is always 1.4)
-function cageW(x, y, z, w, d, h, c, wid = 2.2) {
-  const t = [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)]
-  stroke(poly(t), c, wid, [8, 6])
-  for (const [a, b] of [[x + w, y], [x + w, y + d], [x, y + d]]) seg(P(a, b, z), P(a, b, z + h), c, wid, [8, 6])
-  seg(P(x + w, y, z), P(x + w, y + d, z), c, wid, [8, 6]); seg(P(x, y + d, z), P(x + w, y + d, z), c, wid, [8, 6])
-}
-// a vertical alignment line between exploded layers
-const plumb = (x, y, z1, z2) => seg(P(x, y, z1), P(x, y, z2), C.sub, 1.1, [3, 5])
-// a cable between two isometric points, a dot at each end (a veth pair, a wire)
-function cable(a, b, c = C.line, w = 2) { const A = P(...a), B = P(...b); seg(A, B, c, w); dot(A[0], A[1], 3.5, c); dot(B[0], B[1], 3.5, c) }
+// ---------- shared styles for the flat views ----------
+const HB = (a = 45, g = 7) => [C.sub, a, g, 1]           // engraving on light fills
+const HD = (a = 45, g = 6) => [C.steel, a, g, 1]         // engraving on dark fills
+const A = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy + r * Math.sin(deg * Math.PI / 180)]
 
-// ---------- 00 · the map: metal → hypervisor → kernel → containers → pods ----------
+// ---------- 00 · the map: a section through the whole stack ----------
 function overview() {
-  O = [690, 528]; K = 0.74
-  slab(-150, -150, 0, 300, 300, 22)                                              // bare metal
-  for (const [x, y] of [[150, -150], [150, 150], [-150, 150]]) plumb(x, y, 22, 84)
-  box(-150, -150, 84, 300, 300, 12, { top: C.fog, topHatch: C.steel, left: C.steel, right: C.ink }) // hypervisor
-  for (const [x, y] of [[150, -150], [150, 150], [-150, 150]]) plumb(x, y, 96, 158)
-  slab(-150, -150, 158, 300, 300, 22)                                            // kernel
-  for (const [x, y] of [[140, -140], [140, 140], [-140, 140]]) plumb(x, y, 180, 248)
-  for (const [x, y] of [[-140, -140], [10, -140], [-140, 10], [10, 10]]) box(x, y, 248, 130, 130, 44, S)
-  cageW(-150, -150, 248, 300, 150, 78, C.hazard)                                // a pod: two containers, one network
-  callout(P(150, -150, 11), [1110, 560], 'BARE METAL  cpu · memory · disk')
-  callout(P(150, -150, 90), [1110, 480], 'HYPERVISOR  virtual machines')
-  callout(P(150, -150, 169), [1110, 400], 'KERNEL  shared by containers')
-  callout(P(140, 10, 270), [1110, 320], 'CONTAINERS  isolated processes')
-  callout(P(150, -150, 326), [1110, 240], 'POD  containers sharing a network')
+  const x0 = 360, x1 = 1040
+  // pods: two dashed outlines, each around two containers
+  const cw = 150, gap = 20, cx = (i) => x0 + 10 + i * (cw + gap)
+  // bands from the bottom up
+  rect(x0, 590, x1 - x0, 60, { fill: C.ink, hatch: HD(45, 6) })                       // bare metal
+  rect(x0, 530, x1 - x0, 60, { fill: C.steel, hatch: [C.ink, -45, 8, 1] })             // hypervisor
+  rect(x0, 470, x1 - x0, 60, { fill: C.fog, hatch: HB(45, 9) })                        // kernel
+  for (let i = 0; i < 4; i++) rect(cx(i), 380, cw, 90, { fill: i === 1 ? C.hazard : C.pale, hatch: i === 1 ? [C.hazard3, 45, 9, 1] : HB(-45, 12) })
+  for (const i of [0, 2]) rect(cx(i) - 8, 300, 2 * cw + gap + 16, 170, { line: C.line, w: 1.3, dash: [7, 6] })
+  for (const i of [0, 2]) { const y = 335; seg([cx(i) + cw / 2, y], [cx(i + 1) + cw / 2, y], C.sub, 1.2); dot(cx(i) + cw / 2, y, 3, C.sub); dot(cx(i + 1) + cw / 2, y, 3, C.sub) }
+  // the syscall lines: every container reaches the same kernel
+  for (let i = 0; i < 4; i++) seg([cx(i) + cw / 2, 470], [cx(i) + cw / 2, 500], C.line, 1.2, [3, 3])
+  centerline([x0 - 40, 470], [x1 + 40, 470])
+  sectionMark([x0 - 60, 260], [x1 + 60, 260], 'A')
+  // the levels, measured on the left
+  dim([x0, 650], [x0, 470], 'ONE HOST', -40)
+  dim([x0, 470], [x0, 300], 'MANY VIEWS', -40)
+  callout([x1, 335], [1180, 300], 'POD  containers sharing a network')
+  callout([cx(1) + cw, 425], [1180, 380], 'CONTAINERS  isolated processes')
+  callout([x1, 500], [1180, 460], 'KERNEL  shared by containers')
+  callout([x1, 560], [1180, 540], 'HYPERVISOR  virtual machines')
+  callout([x1, 620], [1180, 620], 'BARE METAL  cpu · memory · disk')
 }
 
-// ---------- 01 · virtual machines: a kernel of one's own ----------
+// ---------- 01 · virtual machines: a rack, seen from the front ----------
 function vms() {
-  O = [690, 455]; K = 0.8
-  slab(-270, -140, 0, 540, 280, 24)                                              // hardware
-  live(-250, -120, 24, 500, 240, 14)                                             // hypervisor
-  for (const x0 of [-230, 30]) {
-    slab(x0, -100, 38, 200, 200, 16)                                             // guest kernel
-    box(x0, -100, 54, 200, 200, 66, S)                                           // guest OS
-    box(x0 + 65, -35, 120, 70, 70, 40, { top: C.pale, left: C.fog, right: C.steel }) // application
-    cage(x0 - 10, -110, 38, 220, 220, 146)
+  const L = 500, R = 1060
+  rect(L, 170, R - L, 500, { fill: C.paper, w: 2.2 })                                   // the cabinet
+  rect(L + 14, 184, R - L - 28, 472, { line: C.sub, w: 0.8 })
+  for (const x of [L + 22, R - 22]) for (let y = 200; y < 650; y += 24) circle(x, y, 2.5, { fill: C.sub, line: false }) // rail holes
+  rect(L + 40, 590, R - L - 80, 50, { fill: C.ink, hatch: HD(45, 6) })                  // hardware
+  for (let x = L + 60; x < R - 60; x += 18) seg([x, 604], [x, 626], C.fog, 1)           // vents
+  rect(L + 40, 548, R - L - 80, 34, { fill: C.hazard, hatch: [C.hazard3, -45, 8, 1] })  // hypervisor
+  for (const gx of [L + 52, L + 292]) {
+    const w = 216
+    rect(gx, 210, w, 330, { line: C.line, w: 1.3, dash: [7, 6] })                       // the guest
+    rect(gx + 12, 486, w - 24, 42, { fill: C.steel, hatch: [C.ink, 45, 6, 1] })          // guest kernel
+    rect(gx + 12, 380, w - 24, 98, { fill: C.fog, hatch: HB(90, 8) })                   // guest os
+    rect(gx + 40, 250, w - 80, 116, { fill: C.pale })                                  // application
+    for (let y = 272; y < 350; y += 16) seg([gx + 56, y], [gx + w - 56, y], C.sub, 1)
+    circle(gx + w - 24, 226, 4, { fill: C.line, line: false })
   }
-  callout(P(240, -110, 184), [1110, 230], 'VIRTUAL MACHINE  full stack')
-  callout(P(165, -35, 150), [1110, 300], 'APPLICATION')
-  callout(P(230, -100, 46), [1110, 440], 'GUEST KERNEL  one per vm')
-  callout(P(250, -120, 31), [1110, 520], 'HYPERVISOR  kvm · qemu')
-  callout(P(270, 0, 12), [1110, 600], 'HARDWARE  vt-x · amd-v')
+  dim([L - 30, 528], [L - 30, 210], 'ONE VIRTUAL MACHINE', 0)
+  callout([R - 224, 300], [1180, 250], 'APPLICATION')
+  callout([R - 220, 430], [1180, 330], 'GUEST OS  full system')
+  callout([R - 220, 507], [1180, 420], 'GUEST KERNEL  one per vm')
+  callout([R - 40, 565], [1180, 520], 'HYPERVISOR  kvm · qemu')
+  callout([R - 40, 615], [1180, 610], 'HARDWARE  vt-x · amd-v')
 }
 
-// ---------- 03 · cgroups: fences have meters ----------
+// ---------- 03 · cgroups: an instrument panel ----------
+function gauge(cx, cy, r, value, limit, accent) {
+  ring(cx, cy, r, r + 14, { fill: C.steel, hatch: [C.ink, 45, 5, 1] })
+  circle(cx, cy, r, { fill: C.pale })
+  const ang = (t) => 135 + t * 270
+  sector(cx, cy, r - 34, r - 14, ang(limit), ang(1), { fill: C.fog, hatch: HB(45, 5) })  // over the limit
+  for (let i = 0; i <= 20; i++) { const a = ang(i / 20), big = i % 5 === 0; seg(A(cx, cy, r - (big ? 16 : 10), a), A(cx, cy, r - 4, a), C.line, big ? 1.8 : 1) }
+  seg(A(cx, cy, r - 40, ang(limit)), A(cx, cy, r - 2, ang(limit)), C.line, 3)            // the limit mark
+  const n = A(cx, cy, r - 30, ang(value)), c = accent ? C.hazard3 : C.line
+  if (accent) sector(cx, cy, 0, r - 44, ang(value) - 3, ang(value) + 3, { fill: C.hazard, line: false })
+  seg([cx, cy], n, c, accent ? 4 : 2.5); circle(cx, cy, 10, { fill: accent ? C.hazard : C.line, line: false })
+  return { tip: n, limit: A(cx, cy, r - 2, ang(limit)) }
+}
 function cgroups() {
-  O = [720, 470]; K = 0.8
-  slab(-330, -110, 0, 660, 220, 24)                                              // the kernel
-  const cells = [[-300, 110, 'cpu'], [-90, 170, 'mem'], [120, 64, 'pids']]
-  for (const [x, h, k] of cells) {
-    footprint(x, -80, 24, 180, 160, C.sub, 1.2, [3, 5])
-    if (k === 'mem') live(x + 10, -70, 24, 160, 140, h)                          // memory at its limit
-    else box(x + 10, -70, 24, 160, 140, h, S)
-    cageW(x, -80, 24, 180, 160, 170, C.line, 1.4)                                // the limit
-  }
-  callout(P(-290, 60, 80), [430, 470], 'CPU  throttled at cpu.max', 'left')
-  callout(P(90, -80, 194), [1120, 220], 'MEMORY  at memory.max → oom kill')
-  callout(P(300, -80, 194), [1120, 300], 'LIMIT  pids.max · memory.max · cpu.max')
-  callout(P(290, -10, 88), [1120, 430], 'PIDS  below the fence')
-  callout(P(330, 0, 12), [1120, 530], 'CGROUP V2  enforced by the kernel')
+  rect(220, 200, 1160, 440, { fill: C.paper, w: 2 })                                     // the panel
+  for (const [x, y] of [[236, 216], [1364, 216], [236, 624], [1364, 624]]) { circle(x, y, 5, { fill: C.pale }); seg([x - 3, y], [x + 3, y], C.line, 1) }
+  const cpu = gauge(440, 400, 130, 0.52, 0.8, false)
+  const mem = gauge(800, 400, 130, 0.8, 0.8, true)
+  const pid = gauge(1160, 400, 130, 0.33, 0.8, false)
+  for (const [x, a, b] of [[440, 'CPU', 'cpu.max'], [800, 'MEMORY', 'memory.max'], [1160, 'PIDS', 'pids.max']]) { text(a, x, 450, 14, C.line, 'center', 3); tag(b, x, 590) }
+  callout(cpu.tip, [600, 165], 'CPU  throttled at the limit', 'left')
+  callout(mem.tip, [1110, 165], 'MEMORY  at memory.max → oom kill')
+  callout(pid.limit, [1300, 685], 'PIDS  below the fence', 'left')
+  callout([220, 600], [440, 685], 'CGROUP V2  enforced by the kernel', 'left')
 }
 
-// ---------- 04 · image layers: built in strata, merged on read ----------
+// ---------- 04 · image layers: a lens view through the strata ----------
+function plate(x, y, w, h, t, s) {   // a translucent layer seen obliquely: a parallelogram with an edge
+  const k = 70
+  const top = poly([[x, y], [x + w, y], [x + w + k, y - h], [x + k, y - h]])
+  fill(top, s.fill); if (s.hatch) hatch(top, ...s.hatch); stroke(top, C.line, 1.5)
+  if (t) { const e = poly([[x, y], [x + w, y], [x + w, y + t], [x, y + t]]); fill(e, s.edge ?? C.steel); stroke(e, C.line, 1.3) }
+  return top
+}
 function layers() {
-  O = [820, 520]; K = 0.78
-  const x0 = -400, y0 = -110, w = 230, d = 230
-  for (const z of [0, 52, 104]) {
-    box(x0, y0, z, w, d, 14, PLATE)
-    for (const [x, y] of [[x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]]) plumb(x, y, z + 14, z + 52)
-  }
-  live(x0, y0, 156, w, d, 8)                                                     // the writable layer
-  box(80, -90, 0, 220, 220, 150, S)                                              // the merged view
-  route([[x0 + w, y0 + 40, 90], [80, -40, 110]], C.line, 1.6, [6, 6])
-  callout(P(x0, y0 + d, 7), [430, 600], 'LAYER  base image', 'left')
-  callout(P(x0, y0 + d, 59), [430, 540], 'LAYER  read-only', 'left')
-  callout(P(x0, y0 + d, 111), [430, 480], 'LAYER  read-only', 'left')
-  callout(P(x0, y0 + d, 160), [430, 420], 'WRITABLE LAYER  per container', 'left')
-  callout(P(x0 + w, y0, 164), [1130, 200], 'DIGEST  sha256 per layer')
-  callout(P(300, -90, 120), [1130, 300], 'MERGED VIEW  overlayfs')
-  callout(P(300, 40, 40), [1130, 520], 'LOWERDIR · UPPERDIR  one root')
+  const x = 470, w = 280, h = 70
+  const L = [[590, 16, { fill: C.steel, hatch: [C.ink, 45, 6, 1], edge: C.ink }, 'base image'],
+             [480, 12, { fill: C.fog, hatch: HB(-45, 9) }, 'read-only'],
+             [370, 12, { fill: C.fog, hatch: HB(-45, 9) }, 'read-only'],
+             [270, 5, { fill: C.hazard, hatch: [C.hazard3, 45, 8, 1], edge: C.hazard3 }, 'writable']]
+  const lens = [1060, 410]
+  // sight lines from every layer to the lens, then out into one view
+  for (const [y] of L) { seg([x + w + 70, y - h], lens, C.sub, 0.9, [4, 4]); seg([x + w, y], lens, C.sub, 0.9, [4, 4]) }
+  for (const [y, t, s] of L) plate(x, y, w, h, t, s)
+  for (const [y, , , ] of L.slice(0, 3)) tag('sha256:…', x + w / 2 + 35, y - h / 2, C.line, C.pale, 10)
+  circle(lens[0], lens[1], 26, { fill: C.pale }, 70); centerline([lens[0], 310], [lens[0], 510])
+  seg(lens, [1220, 320], C.sub, 0.9, [4, 4]); seg(lens, [1220, 500], C.sub, 0.9, [4, 4])
+  rect(1220, 320, 180, 180, { fill: C.pale, hatch: HB(90, 10) })                       // the merged root
+  for (const [i, s] of ['/', '├ bin', '├ etc', '└ app'].entries()) text(s, 1240, 350 + i * 28, 13, C.line, 'left', 1)
+  callout([x + 20, 268 - h / 2], [440, 205], 'WRITABLE LAYER  per container', 'left')
+  callout([x, 375], [440, 400], 'LAYER  read-only', 'left')
+  callout([x, 593], [440, 640], 'BASE IMAGE  shared', 'left')
+  callout([x + w / 2 + 75, 345], [1000, 170], 'DIGEST  sha256 per layer', 'left')
+  callout([lens[0], lens[1] + 26], [1110, 620], 'OVERLAYFS  lowerdir + upperdir')
+  callout([1400, 320], [1320, 230], 'MERGED VIEW  one root', 'left')
 }
 
-// ---------- 05 · the Dockerfile: a build line, then a small image ----------
+// ---------- 05 · dockerfile: the floor plan of a two-stage build ----------
+function wall(x, y, w, h) { rect(x, y, w, h, { fill: C.steel, hatch: [C.ink, 45, 5, 1], w: 1.2 }) }
 function dockerfile() {
-  O = [820, 590]; K = 0.8
-  cage(-400, -120, 0, 290, 240, 210, C.steel)                                    // stage 1: build
-  for (const z of [0, 46, 92]) box(-380, -100, z, 250, 200, 14, PLATE)
-  box(-330, -50, 106, 150, 100, 46, S)                                           // toolchain
-  live(-275, -20, 152, 40, 40, 30)                                               // the artifact
-  cage(60, -100, 0, 240, 200, 150, C.line)                                       // stage 2: runtime
-  box(80, -80, 0, 200, 160, 14, PLATE)
-  box(80, -80, 46, 200, 160, 14, PLATE)
-  footprint(160, -20, 60, 40, 40, C.hazard, 2.5)
-  route([[-255, 0, 182], [-70, -10, 200], [180, 0, 60]], C.hazard, 2.5, [10, 7])
-  callout(P(-130, -100, 7), [450, 650], 'FROM · RUN · COPY  one layer each', 'left')
-  callout(P(-380, 100, 99), [450, 560], 'BUILD TOOLS  left behind', 'left')
-  callout(P(-110, -120, 210), [1130, 220], 'STAGE 1  build')
-  callout(P(-70, -10, 200), [1130, 300], 'COPY --from  the artifact only')
-  callout(P(300, -100, 150), [1130, 380], 'STAGE 2  runtime image')
-  callout(P(280, -80, 53), [1130, 540], 'USER  non-root')
+  const T = 14
+  // stage 1: the workshop
+  wall(220, 220, 600, T); wall(220, 600, 600, T); wall(220, 220, T, 394)
+  wall(806, 220, T, 170); wall(806, 470, T, 144)                                         // door gap 390–470
+  // stage 2: the small runtime room
+  wall(960, 300, 300, T); wall(960, 520, 300, T); wall(1246, 300, T, 234)
+  wall(960, 300, T, 90); wall(960, 470, T, 64)
+  // corridor floor
+  rect(820, 390, 140, 80, { fill: C.pale, hatch: HB(0, 10), line: false })
+  seg([820, 390], [960, 390], C.line, 1.2); seg([820, 470], [960, 470], C.line, 1.2)
+  // door swings
+  arc(820, 390, 80, 0, 90, C.line, 1); seg([820, 390], [900, 390], C.line, 1.6)
+  arc(974, 470, 80, 270, 360, C.line, 1)
+  // furniture: the toolchain stays behind
+  for (const [x, y, w, h, s] of [[270, 280, 200, 70, 'compiler'], [520, 280, 220, 70, 'sdk'], [270, 470, 160, 80, 'source'], [470, 470, 140, 80, 'cache']]) {
+    rect(x, y, w, h, { fill: C.fog, hatch: HB(-45, 8) }); tag(s, x + w / 2, y + h / 2, C.line, C.pale, 10)
+  }
+  rect(1060, 380, 110, 70, { line: C.sub, w: 1, dash: [5, 4] }); text('user', 1115, 415, 11, C.sub, 'center', 2)
+  // the artifact and its path through the door
+  rect(680, 410, 34, 34, { fill: C.hazard, hatch: [C.hazard3, 45, 6, 1] })
+  arrow([[714, 427], [890, 427], [1040, 427]], C.hazard, 2.5, [10, 7])
+  rect(1040, 410, 34, 34, { fill: C.hazard, line: C.line })
+  dim([220, 190], [820, 190], 'STAGE 1 · BUILD', 0)
+  dim([960, 270], [1260, 270], 'STAGE 2 · RUN', 0)
+  // a north arrow, as on any plan
+  circle(1330, 200, 22, { line: C.sub, w: 1 }); arrow([[1330, 214], [1330, 184]], C.line, 1.5); text('N', 1330, 166, 11, C.sub, 'center', 0)
+  callout([800, 427], [1180, 600], 'COPY --from  the artifact only')
+  callout([1160, 450], [1380, 660], 'STAGE 2  runtime image', 'left')
+  callout([540, 550], [470, 660], 'BUILD TOOLS  left behind', 'left')
+  callout([760, 614], [820, 690], 'FROM · RUN · COPY  one layer each', 'left')
 }
 
-// ---------- 06 · networking: a cable per container, one bridge, one gate ----------
+// ---------- 06 · networking: a wiring schematic ----------
 function networking() {
-  O = [740, 470]; K = 0.66
-  slab(-330, -230, 0, 660, 460, 22)                                              // the host
-  const cs = [[-300, -200], [-300, -45], [-300, 110]]
-  for (const [x, y] of cs) box(x, y, 22, 100, 90, 70, S)                          // containers
-  box(-60, -60, 22, 120, 120, 34, { top: C.fog, topHatch: C.steel, left: C.steel, right: C.ink }) // docker0
-  for (const [x, y] of cs) cable([x + 100, y + 45, 40], [-60, Math.max(-50, Math.min(50, y + 45)), 34], C.pale)
-  box(140, -70, 22, 80, 140, 56, S)                                              // NAT (iptables)
-  box(300, -30, 22, 30, 60, 40, { top: C.pale, left: C.fog, right: C.steel })    // host interface
-  route([[470, 0, 50], [330, 0, 42], [220, 0, 50], [60, 0, 40], [-200, 0, 56]])
-  callout(P(-300, 200, 50), [430, 600], 'CONTAINER  eth0', 'left')
-  callout(P(-200, 155, 62), [430, 520], 'VETH PAIR  one end each side', 'left')
-  callout(P(60, -60, 34), [1130, 220], 'BRIDGE  docker0')
-  callout(P(220, -70, 60), [1130, 300], 'NAT  iptables masquerade')
-  callout(P(330, 30, 30), [1130, 480], 'HOST PORT  published with -p')
+  const ys = [280, 430, 580], bus = 640
+  for (const [i, y] of ys.entries()) {
+    rect(230, y - 45, 150, 90, { fill: C.pale, hatch: HB(-45, 12) })
+    text('CTR ' + (i + 1), 305, y, 12, C.line, 'center', 3)
+    circle(380, y, 6, { fill: C.paper, w: 1.6 })                                        // eth0
+    seg([386, y - 5], [bus, y - 5], C.line, 1.4); seg([386, y + 5], [bus, y + 5], C.line, 1.4) // veth pair
+    for (const x of [470, 560]) { seg([x, y - 12], [x, y + 12], C.sub, 1) }
+  }
+  rect(bus, 230, 18, 400, { fill: C.ink, hatch: HD(45, 5) })                            // docker0 bus bar
+  // bus → NAT gate → host interface → host port
+  seg([bus + 18, 430], [840, 430], C.line, 1.6)
+  const g = new Path2D(); g.moveTo(840, 380); g.lineTo(890, 380); g.arc(890, 430, 50, -Math.PI / 2, Math.PI / 2); g.lineTo(840, 480); g.closePath()
+  fill(g, C.fog); hatch(g, ...HB(45, 8)); stroke(g, C.line, 1.6)
+  text('NAT', 878, 452, 12, C.line, 'center', 3)
+  seg([940, 430], [1080, 430], C.line, 1.6)
+  rect(1080, 390, 60, 80, { fill: C.steel, hatch: [C.ink, 45, 6, 1] })                  // host interface
+  for (const y of [405, 425, 445]) seg([1140, y], [1170, y], C.line, 2)
+  rect(1170, 395, 34, 70, { fill: C.pale })                                              // the connector: host port
+  // ground symbol on the bus
+  seg([bus + 9, 630], [bus + 9, 650], C.line, 1.4); for (const [i, w] of [24, 16, 8].entries()) seg([bus + 9 - w / 2, 650 + i * 6], [bus + 9 + w / 2, 650 + i * 6], C.line, 1.4)
+  // the inbound packet: host port → NAT → bus → veth → container 2
+  arrow([[1330, 412], [1204, 412], [1100, 412], [940, 412], [bus + 30, 412], [bus + 30, 440], [390, 440]], C.hazard, 2.5, [10, 7])
+  callout([bus + 9, 260], [800, 180], 'BRIDGE  docker0', 'left')
+  callout([505, 275], [470, 190], 'VETH PAIR  one end each side', 'left')
+  callout([380, 580], [330, 680], 'CONTAINER  eth0', 'left')
+  callout([890, 385], [1100, 240], 'NAT  iptables masquerade')
+  callout([1187, 465], [1180, 600], 'HOST PORT  published with -p')
 }
 
-// ---------- 07 · runtimes: who actually runs it ----------
+// ---------- 07 · runtimes: who calls whom, in order ----------
 function runtimes() {
-  O = [830, 600]; K = 0.8
-  const m = [
-    [-50, -360, 150, 50, 50, 50, 'live'],   // the process
-    [-70, -250, 110, 90, 90, 40],           // runc
-    [-70, -130, 70, 90, 90, 40],            // shim
-    [-90, -10, 30, 130, 120, 50],           // containerd
-    [-90, 140, 0, 140, 130, 60],            // dockerd
-  ]
-  const c = ([x, y, z, w, d, h]) => [x + w / 2, y + d / 2, z + h / 2]
-  for (let i = 0; i < m.length - 1; i++) seg(P(...c(m[i])), P(...c(m[i + 1])), C.line, 2.4)
-  for (const [x, y, z, w, d, h, k] of m) {
-    if (z) { plumb(x + w, y, 0, z); plumb(x + w, y + d, 0, z); plumb(x, y + d, 0, z); footprint(x, y, 0, w, d, C.sub, 1.1, [3, 5]) }
-    if (k) live(x, y, z, w, d, h); else box(x, y, z, w, d, h, S)
-  }
-  callout(P(0, -360, 200), [1130, 200], 'PROCESS  the container')
-  callout(P(20, -250, 150), [1130, 280], 'RUNC  oci runtime · exits')
-  callout(P(20, -130, 110), [1130, 360], 'SHIM  one per container')
-  callout(P(-90, 50, 50), [420, 480], 'CONTAINERD  images · lifecycle', 'left')
-  callout(P(-90, 230, 30), [420, 600], 'DOCKERD  the api you talk to', 'left')
-}
-
-// ---------- 08 · kubernetes: when one host is not enough ----------
-function cluster() {
-  O = [760, 470]; K = 0.72
-  slab(-400, -260, 0, 240, 360, 22)                                              // control plane
-  box(-380, -40, 22, 90, 90, 50, S)                                              // scheduler
-  box(-270, -40, 22, 90, 90, 40, S)                                              // controllers
-  box(-380, -230, 22, 90, 90, 64, S)                                             // etcd
-  live(-270, -230, 22, 90, 90, 80)                                               // api server
-  const nodes = [[20, -320], [20, -110], [20, 100]]
-  for (const [x, y] of nodes) {
-    slab(x, y, 0, 260, 170, 18)
-    box(x + 20, y + 20, 18, 60, 60, 40, S)                                       // kubelet
-    box(x + 20, y + 100, 18, 60, 50, 26, S)                                      // kube-proxy
-    for (const k of [0, 1]) box(x + 110 + k * 70, y + 30, 18, 55, 110, 60, { top: C.pale, left: C.fog, right: C.steel })
-  }
-  for (const [x, y] of nodes) path([P(-180, -185, 102), P(x + 50, y + 50, 58)], C.hazard, 2, [9, 6])
-  callout(P(-225, -230, 102), [600, 180], 'API SERVER  everything talks here', 'left')
-  callout(P(-380, -150, 60), [360, 330], 'ETCD  cluster state', 'left')
-  callout(P(-380, 30, 45), [360, 560], 'SCHEDULER · CONTROLLERS', 'left')
-  callout(P(80, -300, 58), [1130, 220], 'KUBELET  one per node')
-  callout(P(280, -110, 9), [1130, 420], 'NODE  container runtime')
-  callout(P(250, 130, 78), [1130, 600], 'PODS')
-}
-
-// ---------- 09 · workloads: desired state, one pod being replaced ----------
-function workloads() {
-  O = [720, 440]; K = 0.8
-  cage(-290, -120, 0, 580, 190, 190, C.sub)                                      // the Deployment
-  const xs = [-270, -130, 10, 150]
+  const xs = [280, 500, 720, 940, 1160], names = ['dockerd', 'containerd', 'shim', 'runc', 'process']
   for (const [i, x] of xs.entries()) {
-    footprint(x, -100, 0, 110, 150, C.sub, 1.2, [3, 5])
-    if (i === 2) cageW(x, -100, 0, 110, 150, 90, C.steel, 1.6)                   // terminating
-    else box(x, -100, 0, 110, 150, 90, S)
+    const acc = i === 4
+    rect(x - 75, 175, 150, 44, { fill: acc ? C.hazard : C.pale, hatch: acc ? [C.hazard3, 45, 7, 1] : null })
+    text(names[i], x, 198, 13, C.line, 'center', 2)
+    const end = i === 3 ? 500 : 640
+    seg([x, 252], [x, end], C.sub, 1, [6, 5])
   }
-  live(30, -80, 150, 70, 110, 60)                                                // its replacement
-  route([[65, -25, 150], [65, -25, 96]], C.hazard, 2.5, [6, 5])
-  box(-200, 150, 0, 400, 70, 26, { top: C.fog, topHatch: C.steel, left: C.steel, right: C.ink }) // Service
-  for (const x of xs) seg(P(x + 55, 150, 26), P(x + 55, 50, 0), C.line, 1.2, [4, 4])
-  callout(P(290, -120, 190), [1120, 220], 'DEPLOYMENT  desired state')
-  callout(P(100, -80, 210), [1120, 300], 'POD  replacement')
-  callout(P(120, -100, 60), [1120, 380], 'POD  terminating')
-  callout(P(260, -100, 45), [1120, 460], 'REPLICASET  desired count')
-  callout(P(200, 185, 13), [1120, 580], 'SERVICE  stable endpoint')
+  // activation bars
+  rect(272, 250, 16, 60, { fill: C.fog }); rect(492, 270, 16, 100, { fill: C.fog })
+  rect(712, 330, 16, 310, { fill: C.fog, hatch: HB(45, 6) }); rect(932, 390, 16, 110, { fill: C.fog })
+  rect(1152, 450, 16, 190, { fill: C.hazard, hatch: [C.hazard3, 45, 6, 1] })
+  const msg = (a, b, y, s, c = C.line, dash = []) => { arrow([[a, y], [b, y]], c, 1.6, dash); text(s, (a + b) / 2, y - 14, 11, C.sub, 'center', 2) }
+  msg(288, 492, 270, 'create')
+  msg(508, 712, 330, 'start shim')
+  msg(728, 932, 390, 'create · start')
+  msg(948, 1152, 450, 'exec', C.hazard3)
+  msg(932, 728, 500, 'exit', C.sub, [5, 4])
+  // runc leaves: a cross ends its lifeline
+  seg([928, 508], [952, 532], C.line, 2); seg([952, 508], [928, 532], C.line, 2)
+  dim([1168, 450], [1168, 640], 'RUNNING', -36)
+  const desc = ['the api you talk to', 'images · lifecycle', 'one per container', 'oci runtime · exits', 'the container']
+  for (const [i, x] of xs.entries()) text(desc[i], x, 240, 10, C.sub, 'center', 1)
 }
 
-// ---------- 10 · hardening: walls have doors ----------
+// ---------- 08 · control plane: a hub and its orbits ----------
+function cluster() {
+  const c = [800, 420], r1 = 130, r2 = 240
+  circle(c[0], c[1], r1, { line: C.sub, w: 1, dash: [6, 5] })
+  circle(c[0], c[1], r2, { line: C.sub, w: 1, dash: [6, 5] })
+  const nodes = [210, 330, 90].map((a) => A(c[0], c[1], r2, a))
+  for (const n of nodes) arrow([n, A(c[0], c[1], 72, Math.atan2(n[1] - c[1], n[0] - c[0]) * 180 / Math.PI)], C.line, 1.4)
+  const parts = [[270, 'etcd'], [150, 'scheduler'], [30, 'controllers']].map(([a, s]) => [A(c[0], c[1], r1, a), s])
+  for (const [p] of parts) seg(p, c, C.line, 1.2)
+  circle(c[0], c[1], 62, { fill: C.hazard, hatch: [C.hazard3, 45, 7, 1], w: 2 })
+  text('API', c[0], c[1], 14, C.line, 'center', 3)
+  for (const [p, s] of parts) { circle(p[0], p[1], 30, { fill: C.pale }); if (s === 'etcd') { cylMark(p[0], p[1]) } else text(s === 'scheduler' ? 'SCH' : 'CTL', p[0], p[1], 11, C.line, 'center', 2) }
+  for (const n of nodes) {
+    rect(n[0] - 70, n[1] - 38, 140, 76, { fill: C.paper, w: 1.6 })
+    rect(n[0] - 60, n[1] - 30, 120, 18, { fill: C.steel, hatch: [C.ink, 45, 5, 1] })
+    rect(n[0] - 60, n[1] - 8, 120, 14, { fill: C.fog })
+    for (let i = 0; i < 4; i++) circle(n[0] - 45 + i * 30, n[1] + 22, 8, { fill: C.pale, w: 1.2 })
+  }
+  callout([c[0] + 44, c[1] - 44], [1180, 210], 'API SERVER  everything talks here')
+  callout([parts[0][0][0], parts[0][0][1] - 30], [640, 170], 'ETCD  cluster state', 'left')
+  callout([parts[2][0][0] + 30, parts[2][0][1]], [1180, 500], 'CONTROLLERS  desired → actual')
+  callout([parts[1][0][0] - 30, parts[1][0][1]], [420, 500], 'SCHEDULER  places pods', 'left')
+  callout([nodes[0][0] - 60, nodes[0][1] - 21], [420, 260], 'KUBELET  one per node', 'left')
+  callout([nodes[1][0] + 60, nodes[1][1] - 1], [1180, 360], 'KUBE-PROXY  service routing')
+  callout([nodes[2][0] + 55, nodes[2][1] + 22], [1180, 640], 'PODS  on worker nodes')
+}
+function cylMark(x, y) { circle(x, y - 8, 12, { fill: C.fog }, 4); seg([x - 12, y - 8], [x - 12, y + 8], C.line, 1.2); seg([x + 12, y - 8], [x + 12, y + 8], C.line, 1.2); arc(x, y + 8, 12, 0, 180, C.line, 1.2); arc(x, y + 8, 12, 0, 180, C.line, 1.2) }
+
+// ---------- 09 · workloads: a strip chart of desired state ----------
+function workloads() {
+  const X0 = 240, X1 = 1060, Y0 = 200, Y1 = 440
+  rect(X0, Y0, X1 - X0, Y1 - Y0, { fill: C.paper, w: 1.4 })
+  for (let x = X0 + 41; x < X1; x += 41) seg([x, Y0], [x, Y1], C.grid, 1)
+  for (let y = Y0 + 40; y < Y1; y += 40) seg([X0, y], [X1, y], C.grid, 1)
+  seg([X0, 260], [X1, 260], C.sub, 1, [8, 6])                                            // desired count
+  path([[X0, 260], [610, 260], [610, 320], [700, 320]], C.line, 2.4)
+  path([[700, 320], [700, 260], [790, 260]], C.hazard3, 3)
+  path([[790, 260], [X1, 260]], C.line, 2.4)
+  arrow([[X0, Y1 + 30], [X1 + 30, Y1 + 30]], C.line, 1.4); text('time', X1 + 40, Y1 + 30, 11, C.sub, 'left', 2)
+  arrow([[X0 - 24, Y1], [X0 - 24, Y0 - 20]], C.line, 1.4); text('replicas', X0 - 24, Y0 - 36, 11, C.sub, 'center', 2)
+  dim([610, 450], [700, 450], 'RECONCILE', -40)
+  // the pods behind their Service
+  const py = 560, xs = [360, 500, 640, 780, 920]
+  for (const [i, x] of xs.entries()) {
+    if (i === 2) { circle(x, py, 30, { line: C.sub, w: 1.2, dash: [5, 4] }); seg([x - 12, py - 12], [x + 12, py + 12], C.sub, 1.4); seg([x + 12, py - 12], [x - 12, py + 12], C.sub, 1.4); continue }
+    const acc = i === 3
+    circle(x, py, 30, { fill: acc ? C.hazard : C.pale, hatch: acc ? [C.hazard3, 45, 6, 1] : HB(-45, 9) })
+    seg([x, py + 30], [x, 620], C.line, 1.2)
+  }
+  rect(300, 620, 680, 36, { fill: C.steel, hatch: [C.ink, 45, 6, 1] })
+  callout([X1, 260], [1180, 260], 'DEPLOYMENT  desired state')
+  callout([700, 290], [1180, 340], 'REPLICASET  restores the count')
+  callout([640 - 21, py - 21], [260, 500], 'POD  terminating', 'left')
+  callout([800, py - 21], [1180, 520], 'POD  replacement')
+  callout([980, 638], [1180, 638], 'SERVICE  stable endpoint')
+}
+
+// ---------- 10 · hardening: rings around the process, a door in each ----------
 function hardening() {
-  O = [720, 470]; K = 0.78
-  box(-290, -290, 0, 580, 580, 20, PLATE)
-  const rings = [[520, 40, C.sub, 1.4], [400, 80, C.steel, 1.8], [290, 120, C.line, 2], [190, 160, C.line, 2.2]]
-  for (const [sz, h, c, w] of rings) { const q = -sz / 2; footprint(q, q, 20, sz, sz, c, w); cageW(q, q, 20, sz, sz, h, c, w) }
-  box(-60, -60, 20, 120, 120, 90, S)                                             // the container
-  live(-20, -20, 110, 40, 40, 26)                                                // the process
-  callout(P(260, -260, 60), [1130, 520], 'ADMISSION  policy as code')
-  callout(P(200, -200, 100), [1130, 430], 'RBAC  who may ask')
-  callout(P(145, -145, 140), [1130, 340], 'CAPABILITIES  dropped')
-  callout(P(95, -95, 180), [1130, 250], 'SECCOMP  syscall filter')
-  callout(P(20, -20, 130), [1130, 170], 'PROCESS  rootless')
+  const c = [740, 420], R = [[270, 'admission', 300], [210, 'rbac', 200], [150, 'capabilities', 60], [90, 'seccomp', 140]]
+  sectionMark([c[0] - 330, c[1]], [c[0] + 330, c[1]], 'A')
+  for (const [i, [r, , door]] of R.entries()) {
+    sector(c[0], c[1], r - 22, r, door + 9, door + 351, { fill: i % 2 ? C.fog : C.pale, hatch: i % 2 ? HB(45, 6) : HB(-45, 8) })
+  }
+  circle(c[0], c[1], 26, { fill: C.hazard, hatch: [C.hazard3, 45, 6, 1], w: 2 })
+  const lab = (r, a, y, s) => callout(A(c[0], c[1], r - 11, a), [1180, y], s)
+  lab(270, -38, 210, 'ADMISSION  policy as code')
+  lab(210, -20, 300, 'RBAC  who may ask')
+  lab(150, 8, 390, 'CAPABILITIES  dropped')
+  lab(90, 30, 470, 'SECCOMP  syscall filter')
+  callout([c[0] + 18, c[1] + 18], [1180, 560], 'PROCESS  rootless')
+  callout(A(c[0], c[1], 259, 300), [1180, 140], 'DOOR  one per wall')
 }
 
-// ---------- 11 · gitops: the repository is the truth ----------
+// ---------- 11 · gitops: the reconcile loop ----------
 function gitops() {
-  O = [760, 450]; K = 0.92
-  for (let i = 0; i < 4; i++) box(-400 + i * 5, -60 - i * 5, i * 14, 120, 120, 6, { top: C.line, left: C.sub, right: C.fog }) // commits
-  box(-130, -60, 0, 110, 110, 90, S)                                             // the reconciler
-  slab(100, -140, 0, 280, 260, 20)                                               // the cluster
-  for (const [x, y] of [[130, -110], [250, -110], [130, 10], [250, 10]]) box(x, y, 20, 100, 90, 60, { top: C.pale, left: C.fog, right: C.steel })
-  route([[-300, 0, 60], [-130, -5, 60]], C.line, 1.6, [6, 6])
-  route([[-20, -40, 80], [130, -60, 70]])                                        // apply
-  route([[130, 70, 50], [-20, 40, 40]], C.line, 1.6, [6, 6])                     // observe
-  callout(P(-395, 55, 20), [360, 560], 'GIT  source of truth', 'left')
-  callout(P(-130, 50, 40), [360, 640], 'RECONCILER  pull · diff · apply', 'left')
-  callout(P(55, -50, 75), [1130, 220], 'APPLY  desired state')
-  callout(P(380, -140, 10), [1130, 330], 'CLUSTER  actual state')
-  callout(P(50, 55, 45), [1130, 640], 'DRIFT  observed · corrected')
+  const c = [790, 450], r = 190
+  // git: a line of commits feeding the loop from the top
+  seg([620, 180], [960, 180], C.line, 1.6)
+  for (const [i, x] of [620, 705, 790, 875, 960].entries()) circle(x, 180, i === 4 ? 10 : 7, { fill: i === 4 ? C.line : C.pale, w: 1.5 })
+  text('main', 600, 180, 11, C.sub, 'right', 2)
+  arrow([[960, 190], [960, 230], [c[0] + 60, c[1] - r + 8]], C.line, 1.4)
+  // the three arcs of the loop
+  arc(c[0], c[1], r, 165, 255, C.line, 2, [], true)
+  arc(c[0], c[1], r, 285, 375, C.line, 2, [], true)
+  arc(c[0], c[1], r, 45, 135, C.hazard3, 4, [], true)
+  for (const a of [150, 270, 30]) circle(...A(c[0], c[1], r, a), 8, { fill: C.paper, w: 1.6 })
+  text('observe', ...A(c[0], c[1], r + 40, 210), 12, C.line, 'center', 2)
+  text('diff', ...A(c[0], c[1], r + 34, 330), 12, C.line, 'center', 2)
+  text('apply', ...A(c[0], c[1], r + 30, 90), 12, C.line, 'center', 2)
+  // the cluster at the centre
+  const hex = poly([0, 60, 120, 180, 240, 300].map((a) => A(c[0], c[1], 92, a + 30)))
+  fill(hex, C.steel); hatch(hex, C.ink, 45, 6, 1); stroke(hex, C.line, 1.8)
+  for (const [dx, dy] of [[-30, -22], [30, -22], [0, 0], [-30, 22], [30, 22]]) circle(c[0] + dx, c[1] + dy, 13, { fill: C.pale, w: 1.2 })
+  // drift: the cluster wanders off, the loop notices
+  arrow([[c[0] - 92, c[1] + 10], [c[0] - 150, c[1] + 40], ...[A(c[0], c[1], r - 6, 158)]], C.sub, 1.4, [5, 4])
+  callout([790, 180], [560, 240], 'GIT  source of truth', 'left')
+  callout(A(c[0], c[1], r, 270), [1180, 250], 'RECONCILER  pull · diff · apply')
+  callout(A(c[0], c[1], r, 60), [1180, 560], 'APPLY  desired state')
+  callout([c[0] + 70, c[1]], [1180, 420], 'CLUSTER  actual state')
+  callout([c[0] - 150, c[1] + 40], [420, 600], 'DRIFT  observed · corrected', 'left')
 }
 
 window.PARTS = [
-  { slug: 'alone-together-overview', part: 0, title: 'THE MAP', note: 'FROM METAL TO PODS', draw: overview },
+  { slug: 'alone-together-overview', part: 0, title: 'THE MAP', note: 'A SECTION FROM METAL TO PODS', draw: overview },
   { slug: 'virtual-machines-hypervisors', part: 1, title: 'VIRTUAL MACHINES', note: 'EVERY GUEST BOOTS ITS OWN KERNEL', draw: vms },
   { slug: 'containers', part: 2, title: 'NAMESPACES', note: 'ONE KERNEL · MANY VIEWS', draw: namespaces },
   { slug: 'cgroups-resource-limits', part: 3, title: 'CGROUPS', note: 'FENCES HAVE METERS', draw: cgroups },

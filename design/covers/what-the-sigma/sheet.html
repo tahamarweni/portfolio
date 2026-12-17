@@ -20,195 +20,255 @@ window.SHEET = {
 </script>
 <script src="../technical/kit.js"></script>
 <script>
-// a stack of thin sheets: a rule file, a manifest
-function sheets(x, y, z, w, d, n, gap = 9) {
-  for (let i = 0; i < n; i++) box(x + i * 4, y - i * 4, z + i * gap, w, d, 5, { top: C.line, left: C.sub, right: C.fog })
-}
-// a matrix plate: cells on a top face, some lit (an ATT&CK layer)
-function matrix(x, y, z, w, d, cols, rows, lit) {
-  box(x, y, z, w, d, 10, { top: C.steel, left: C.fog, right: C.ink })
-  const cw = w / cols, cd = d / rows
-  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-    const c = poly([P(x + i * cw + 3, y + j * cd + 3, z + 10), P(x + (i + 1) * cw - 3, y + j * cd + 3, z + 10), P(x + (i + 1) * cw - 3, y + (j + 1) * cd - 3, z + 10), P(x + i * cw + 3, y + (j + 1) * cd - 3, z + 10)])
-    if (lit.includes(i * rows + j)) fill(c, C.hazard); else stroke(c, C.sub, 1)
-  }
+// ---------- shared flat helpers for this series ----------
+// a double-walled pipe along screen points
+function pipe(pts, c = C.line, w = 12) { path(pts, c, w + 3); path(pts, C.paper, w) }
+// a flow arrow sitting inside a pipe
+function flow(x, y, dir = 0, c = C.sub) { ctx.save(); ctx.translate(x, y); ctx.rotate(dir * Math.PI / 180); fill(poly([[6, 0], [-4, -4], [-4, 4]]), c); ctx.restore() }
+// a gate valve (bowtie) on a horizontal pipe
+function valve(x, y, r = 16, s = { fill: C.steel }) { rect; const a = poly([[x - r, y - r * 0.8], [x, y], [x - r, y + r * 0.8]]), b = poly([[x + r, y - r * 0.8], [x, y], [x + r, y + r * 0.8]]); for (const t of [a, b]) { fill(t, s.fill); stroke(t, s.line ?? C.line, 1.5) } }
+// an equipment tag under a symbol: name + detail
+function equip(x, y, name, detail) { text(name, x, y, 13, C.line, 'center', 2); if (detail) text(detail, x, y + 20, 11, C.sub, 'center', 2) }
+// a dial gauge
+function gauge(cx, cy, r, frac, c = C.line) {
+  circle(cx, cy, r, { fill: C.ink }); circle(cx, cy, r - 6, { line: C.sub, w: 0.8 })
+  for (let i = 0; i <= 10; i++) { const a = (150 + i * 24) * Math.PI / 180; seg([cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)], [cx + Math.cos(a) * (r - (i % 5 ? 12 : 16)), cy + Math.sin(a) * (r - (i % 5 ? 12 : 16))], C.sub, 1) }
+  const a = (150 + frac * 240) * Math.PI / 180; seg([cx, cy], [cx + Math.cos(a) * (r - 14), cy + Math.sin(a) * (r - 14)], c, 2); dot(cx, cy, 4, c)
 }
 
-// ---------- 00 · the pipeline: rule → AQL → QRadar → attack → did it fire? → coverage ----------
+// ---------- 00 · the pipeline as a process schematic: rule in, proof loop back ----------
 function pipeline() {
-  O = [810, 475]; K = 0.8
-  const S = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
-  // the bed every stage stands on: files on disk, nothing passed in memory
-  slab(-470, -80, 0, 960, 150, 16)
-  const z = 16
-  sheets(-440, -40, z, 70, 80, 3)                                  // Sigma rule (YAML)
-  box(-290, -50, z, 90, 100, 70, S)                                // convert: IBM pySigma backend
-  sheets(-160, -30, z, 60, 70, 1)                                  // AQL query
-  box(-50, -60, z, 110, 120, 130, S)                               // QRadar (REST API)
-  box(120, -40, z, 80, 80, 54, S)                                  // simulated attack (Atomic Red Team)
-  box(240, -50, z, 90, 100, 84, { top: C.hazard, left: C.hazard2, right: C.hazard3 }) // did it fire? (Ariel search)
-  matrix(370, -60, z, 110, 120, 4, 4, [0, 5, 6, 9, 15])            // ATT&CK coverage (Navigator layer)
-  // the flow, and the proof loop: the rule's own query re-run over the attack window
-  route([[-400, -60, 50], [-245, -60, 86], [-130, -40, 22], [5, -60, 146], [160, -40, 70], [285, -50, 100], [425, -60, 26]], C.line, 1.6, [6, 6])
-  route([[285, -50, 100], [285, -140, 160], [5, -140, 160], [5, -60, 146]], C.hazard, 2.5, [10, 7])
-  // labels
-  callout(P(-405, -80, 50), [430, 270], 'SIGMA RULE  yaml', 'left')
-  callout(P(-245, -50, 86), [580, 215], 'CONVERT  ibm pysigma backend', 'left')
-  callout(P(5, -60, 146), [740, 175], 'QRADAR  rest api', 'left')
-  callout(P(285, -140, 160), [1150, 210], 'DID IT FIRE?  ariel re-run')
-  callout(P(150, 40, 30), [720, 660], 'ATOMIC RED TEAM  simulated attack', 'left')
-  callout(P(480, -10, 20), [1150, 560], 'ATT&CK LAYER  navigator')
-  callout(P(-470, 70, 8), [380, 560], 'FILES ON DISK  manifest · state', 'left')
+  const Y = 380
+  // main line
+  pipe([[230, 330], [230, Y], [1250, Y]])
+  for (const x of [320, 480, 640, 900, 1040, 1200]) flow(x, Y)
+  // hopper: the Sigma rules go in as YAML
+  const hop = poly([[160, 230], [300, 230], [250, 312], [210, 312]]); fill(hop, C.steel); hatch(hop, C.fog, 0, 9, 1); stroke(hop, C.line, 1.6)
+  rect(210, 312, 40, 18, { fill: C.steel })
+  for (let i = 0; i < 3; i++) rect(184 + i * 8, 196 - i * 8, 74, 26, { fill: C.paper, line: C.line, w: 1.2 })
+  text('SIGMA RULE', 320, 206, 13, C.line, 'left', 2); text('yaml', 320, 226, 11, C.sub, 'left', 2)
+  // convert valve with its actuator: IBM pySigma backend
+  valve(400, Y, 18); seg([400, Y - 14], [400, Y - 54], C.line, 1.5); rect(352, Y - 92, 96, 38, { fill: C.steel }); text('pySigma', 400, Y - 72, 11, C.line, 'center', 1)
+  equip(400, Y + 54, 'CONVERT', 'ibm pysigma backend')
+  // the AQL query: an inline element
+  rect(530, Y - 30, 60, 60, { fill: C.fog, hatch: [C.steel, 45, 7, 1] }); text('AQL', 560, Y, 12, C.line, 'center', 1)
+  equip(560, Y + 54, 'AQL', 'the query')
+  // QRadar: the tank, filled to its level
+  const tank = new Path2D(); tank.roundRect(690, 240, 140, 250, 60)
+  fill(tank, C.steel); ctx.save(); ctx.clip(tank); rect(690, 390, 140, 100, { fill: C.fog, hatch: [C.pale, 0, 8, 1], line: false }); ctx.restore(); stroke(tank, C.line, 1.8)
+  centerline([760, 222], [760, 508])
+  equip(760, 524, 'QRADAR', 'rest api')
+  // Atomic Red Team: a pump that injects the simulated attack
+  circle(920, Y, 34, { fill: C.steel }); fill(poly([[904, Y - 22], [904, Y + 22], [946, Y]]), C.fog); stroke(poly([[904, Y - 22], [904, Y + 22], [946, Y]]), C.line, 1.3)
+  equip(920, Y + 54, 'ATOMIC RED TEAM', 'simulated attack')
+  // did it fire? the gauge on its stem
+  seg([1100, Y - 8], [1100, Y - 58], C.line, 2); gauge(1100, Y - 112, 52, 0.82)
+  equip(1100, Y + 54, 'DID IT FIRE?', 'ariel re-run')
+  // the outlet: an ATT&CK layer
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) rect(1262 + i * 28, Y - 40 + j * 28, 24, 24, { fill: [1, 6, 8].includes(i * 3 + j) ? C.pale : C.ink, line: C.sub, w: 1 })
+  equip(1318, Y + 70, 'ATT&CK LAYER', 'navigator')
+  // the proof loop: the rule's own query re-run over the attack window (accent)
+  pipe([[1100, Y - 166], [1100, 196], [760, 196], [760, 240]], C.hazard, 9)
+  path([[1100, Y - 166], [1100, 196], [760, 196], [760, 236]], C.hazard, 2, [10, 8])
+  arrowhead([760, 240], Math.PI / 2, C.hazard, 14)
+  text('PROOF LOOP', 930, 176, 12, C.hazard, 'center', 3)
+  // the manifold underneath: every phase leaves a file on disk
+  pipe([[230, 620], [1250, 620]], C.sub, 8)
+  for (const x of [400, 760, 1100]) seg([x, x === 760 ? 490 : Y + 96], [x, 612], C.sub, 1, [3, 5])
+  tag('manifest.json', 400, 652, C.sub); tag('deployments.json', 760, 652, C.sub); tag('validation.json', 1100, 652, C.sub)
+  text('FILES ON DISK', 230, 596, 12, C.line, 'left', 3)
 }
 
-const STD = () => ({ top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink })
-const LIVE = { top: C.hazard, left: C.hazard2, right: C.hazard3 }
-// a thin plate on a plane (an endpoint, a file slot, a cell)
-const plate = (x, y, z, w, d, s = {}) => box(x, y, z, w, d, 8, { top: C.steel, left: C.fog, right: C.ink, ...s })
-
-// ---------- 01 · phase zero: a prober asks the live API, through one door ----------
+// ---------- 01 · phase 0 as a radar plan: interrogate the live API before trusting any doc ----------
 function probe() {
-  O = [760, 480]; K = 0.82
-  // QRadar: the live instance being interrogated
-  box(150, -220, 0, 170, 320, 150, STD())
-  // its endpoints, one plate per question
-  const eps = [-200, -125, -50, 25]
-  for (const [k, y] of eps.entries()) plate(30, y, 0, 80, 55, k === 0 ? LIVE : {})
-  // the prober and the single client every call goes through
-  box(-430, -60, 0, 100, 110, 70, STD())
-  box(-250, -75, 0, 34, 140, 112, { top: C.pale, left: C.fog, right: C.steel })
-  sheets(-430, 120, 0, 80, 70, 3)
-  // reads: GET sweeps to every endpoint
-  for (const y of eps.slice(1)) route([[-216, -5, 60], [30, y + 27, 8]], C.line, 1.4, [5, 6])
-  // the one write: create a saved search, then delete it
-  route([[-216, -40, 90], [30, -172, 8]], C.line, 2, [10, 7])
-  route([[70, -200, 8], [70, -260, 60], [-120, -260, 60], [-120, -110, 60]], C.sub, 1.4, [3, 6])
-  // the prober's evidence
-  route([[-380, 50, 20], [-390, 120, 20]], C.line, 1.4, [5, 6])
-  callout(P(-400, 50, 35), [370, 300], 'PROBER  src/probe_api.py', 'left')
-  callout(P(-233, -75, 112), [700, 170], 'ONE DOOR  src/qradar_client.py', 'left')
-  callout(P(-350, 190, 10), [420, 640], 'EVIDENCE  phase0-api-probe.json', 'left')
-  callout(P(110, -200, 8), [1150, 220], 'WRITE  saved search · create → delete')
-  callout(P(110, 25, 4), [1150, 560], 'READS  GET · items=0-4')
-  callout(P(320, -100, 110), [1150, 330], 'QRADAR  rest api · sec token')
+  const cx = 660, cy = 440
+  for (const r of [80, 160, 240]) circle(cx, cy, r, { line: C.sub, w: r === 240 ? 1.6 : 0.9 })
+  centerline([cx - 270, cy], [cx + 270, cy]); centerline([cx, cy - 270], [cx, cy + 270])
+  for (let a = 0; a < 360; a += 10) { const t = a * Math.PI / 180, l = a % 30 ? 6 : 12; seg([cx + Math.cos(t) * 240, cy + Math.sin(t) * 240], [cx + Math.cos(t) * (240 + l), cy + Math.sin(t) * (240 + l)], C.sub, 1) }
+  // the sweep, reaching the one write
+  sector(cx, cy, 0, 240, -70, -28, { fill: C.steel, hatch: [C.fog, -48, 6, 1], line: C.sub, w: 0.8 })
+  seg([cx, cy], [cx + Math.cos(-28 * Math.PI / 180) * 240, cy + Math.sin(-28 * Math.PI / 180) * 240], C.line, 1.4)
+  // the prober, through one door
+  ring(cx, cy, 22, 30, { fill: C.fog }); circle(cx, cy, 9, { fill: C.line })
+  const B = (a, r) => [cx + Math.cos(a * Math.PI / 180) * r, cy + Math.sin(a * Math.PI / 180) * r]
+  const blip = (a, r, c = C.line) => { const [x, y] = B(a, r); circle(x, y, 13, { line: c, w: 1 }); dot(x, y, 5, c); return [x, y] }
+  const rules = blip(-128, 190), sets = blip(168, 150), reads = blip(58, 175)
+  // the one write: a saved search created, then deleted (accent)
+  const [wx, wy] = B(-46, 212); circle(wx, wy, 22, { line: C.hazard, w: 2 }); circle(wx, wy, 13, { line: C.hazard, w: 1 }); dot(wx, wy, 6, C.hazard)
+  // range labels
+  text('GET', cx + 8, cy - 88, 10, C.sub, 'left', 2); text('POST', cx + 8, cy - 168, 10, C.sub, 'left', 2); text('DELETE', cx + 8, cy - 248, 10, C.sub, 'left', 2)
+  callout([wx + 16, wy - 16], [1080, 190], 'WRITE  /ariel/saved_searches  create → delete')
+  callout([reads[0] + 10, reads[1] + 6], [1080, 600], 'READS  GET · items=0-4')
+  callout(rules, [470, 200], '/analytics/rules', 'left')
+  callout(sets, [400, 330], '/reference_data/sets', 'left')
+  callout([cx - 26, cy + 14], [480, 590], 'ONE DOOR  src/qradar_client.py', 'left')
+  callout([cx + 26, cy + 10], [1080, 470], 'PROBER  src/probe_api.py')
+  tag('docs/phase0-api-probe.json', 1206, 660, C.sub)
+  text('EVIDENCE', 1206, 630, 11, C.sub, 'center', 3)
 }
 
-// ---------- 02 · two pipelines: strict first, fall back on purpose; one fails open ----------
+// ---------- 02 · two pipelines as a railway switch: strict first, fall back on purpose ----------
+function track(pts, c = C.line, sleepers = true) {
+  // pts: dense screen polyline; rails offset ±6, sleepers every 18px
+  const off = (d) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], t = Math.atan2(b[1] - a[1], b[0] - a[0]); return [p[0] - Math.sin(t) * d, p[1] + Math.cos(t) * d] })
+  if (sleepers) { let acc = 0; for (let i = 1; i < pts.length; i++) { acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (acc >= 18) { acc = 0; const a = pts[i - 1], b = pts[i], t = Math.atan2(b[1] - a[1], b[0] - a[0]); seg([b[0] + Math.sin(t) * 11, b[1] - Math.cos(t) * 11], [b[0] - Math.sin(t) * 11, b[1] + Math.cos(t) * 11], C.sub, 1.2) } } }
+  path(off(6), c, 1.6); path(off(-6), c, 1.6)
+}
+const bez = (a, b, c, d, n = 60) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]] })
+const line = (a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n])
 function pipelines() {
-  O = [790, 470]; K = 0.8
-  sheets(-470, -40, 0, 70, 80, 3)                                     // the Sigma rule
-  box(-330, -60, 0, 80, 120, 90, STD())                               // auto
-  box(-180, -200, 0, 330, 70, 46, STD())                              // fields (strict, fast)
-  box(-180, 90, 0, 330, 70, 46, { top: C.pale, left: C.fog, right: C.steel })  // payload (fallback)
-  cage(60, -200, 46, 70, 70, 60, C.hazard)                            // the log-source condition, dropped
-  sheets(250, -80, 0, 100, 140, 2)                                    // converted/manifest.json
-  route([[-400, 0, 25], [-330, 0, 45]], C.line, 1.4, [5, 6])
-  route([[-250, -30, 50], [-180, -165, 23]], C.line, 1.6, [6, 6])
-  route([[-250, 40, 50], [-180, 125, 23]], C.sub, 1.4, [3, 6])
-  route([[150, -165, 23], [250, -40, 12]], C.line, 1.6, [6, 6])
-  route([[150, 125, 23], [250, 20, 12]], C.line, 1.6, [6, 6])
-  callout(P(-470, 0, 10), [400, 330], 'SIGMA RULE', 'left')
-  callout(P(-290, 0, 90), [450, 200], 'AUTO  fields, then payload', 'left')
-  callout(P(-100, -165, 46), [860, 200], 'FIELDS  strict · fast path')
-  callout(P(-180, 160, 23), [430, 600], 'PAYLOAD  fallback · performance_risk', 'left')
-  callout(P(95, -165, 106), [1150, 330], 'LOGSOURCE  removed · fails open')
-  callout(P(350, -10, 10), [1150, 560], 'MANIFEST  converted/manifest.json')
+  const Y = 450
+  track(line([200, Y], [560, Y]))
+  track([...bez([560, Y], [660, Y], [660, 300], [780, 300]), ...line([780, 300], [1000, 300]).slice(1), ...bez([1000, 300], [1110, 300], [1110, Y], [1200, Y]).slice(1)])
+  track([...bez([560, Y], [660, Y], [660, 600], [780, 600]), ...line([780, 600], [1000, 600]).slice(1), ...bez([1000, 600], [1110, 600], [1110, Y], [1200, Y]).slice(1)])
+  track(line([1200, Y], [1290, Y]))
+  // the switch: auto picks the branch
+  circle(560, Y, 10, { fill: C.line }); seg([560, Y + 10], [560, Y + 40], C.line, 1.5); tag('auto', 560, Y + 54)
+  // signal posts on each branch
+  for (const [x, y, lit] of [[880, 262, 'fields'], [880, 638, 'payload']]) { seg([x, y + (y < Y ? 22 : -22)], [x, y], C.line, 1.2) }
+  tag('qradar-aql-fields', 890, 248); tag('qradar-aql-payload', 890, 652)
+  text('raises SigmaTransformationError', 890, 210, 11, C.sub, 'center', 2)
+  text('LOWER(UTF8(payload)) LIKE …', 890, 690, 11, C.sub, 'center', 1)
+  // the buffer stop: converted/manifest.json
+  rect(1290, Y - 34, 18, 68, { fill: C.steel }); seg([1290, Y - 18], [1272, Y - 18], C.line, 3); seg([1290, Y + 18], [1272, Y + 18], C.line, 3)
+  // the level crossing on the way in: the log-source condition, gate left open (accent)
+  rect(366, Y - 18, 14, 36, { fill: C.steel }); circle(373, Y - 26, 6, { fill: C.line })
+  const arm = poly([[371, Y - 28], [377, Y - 24], [330, Y - 150], [323, Y - 152]]); fill(arm, C.hazard); stroke(arm, C.hazard, 1)
+  for (let i = 1; i < 6; i++) { const t = i / 6; dot(373 + (326 - 373) * t, Y - 26 + (Y - 151 - Y + 26) * t, 2.2, C.paper) }
+  seg([373, Y + 18], [373, Y + 30], C.line, 1.5); arc(373, Y - 26, 70, 180, 250, C.hazard, 1, [4, 5], true)
+  // labels
+  text('SIGMA RULE', 200, Y + 36, 12, C.line, 'left', 3)
+  callout([326, Y - 150], [470, 170], 'LOGSOURCE  removed · fails open', 'left')
+  callout([780, 300], [600, 250], 'FIELDS  strict · fast path', 'left')
+  callout([780, 600], [600, 660], 'PAYLOAD  fallback · full-text scan', 'left')
+  callout([1000, 600], [1180, 600], 'PERFORMANCE_RISK  flagged')
+  callout([1299, Y - 34], [1180, 330], 'MANIFEST  every warning kept')
+  tag('converted/manifest.json', 1290, Y + 66, C.sub)
 }
 
-// ---------- 03 · the v18 renumbering: one tactic split in two, IDs moved ----------
+// ---------- 03 · two matrices: renumbered, not relabelled ----------
 function renumber() {
-  O = [780, 500]; K = 0.82
-  slab(-470, -120, 0, 150, 240, 14)
-  const old = [-100, -40, 20, 80]
-  for (const [k, y] of old.entries()) plate(-450, y - 10, 14, 110, 50, k === 1 ? { top: C.pale } : {})
-  box(-210, -60, 0, 90, 120, 96, STD())
-  slab(20, -260, 0, 150, 220, 14)
-  slab(20, 40, 0, 150, 220, 14)
-  for (const y of [-240, -180, -120]) plate(40, y, 14, 110, 50)
-  for (const [k, y] of [60, 120, 180].entries()) plate(40, y, 14, 110, 50, k === 0 ? LIVE : {})
-  route([[-340, -25, 20], [-210, -25, 60]], C.line, 2, [8, 6])
-  route([[-120, 0, 60], [40, 85, 22]], C.line, 2, [8, 6])
-  for (const y of [-110, 10, 70]) route([[-340, y + 15, 20], [-210, y * 0.3, 40]], C.sub, 1.2, [3, 6])
-  route([[-120, -30, 60], [40, -185, 22]], C.sub, 1.2, [3, 6])
-  callout(P(-470, -60, 14), [380, 330], 'DEFENSE-EVASION  old ids', 'left')
-  callout(P(-450, -50, 22), [380, 420], 'T1562.001', 'left')
-  callout(P(-165, -60, 96), [660, 180], 'RESOLVER  src/attack.py', 'left')
-  callout(P(170, -200, 14), [1150, 230], 'STEALTH')
-  callout(P(40, 110, 22), [460, 530], 'T1685  disable or modify tools', 'left')
-  callout(P(170, 200, 14), [1150, 560], 'DEFENSE-IMPAIRMENT')
+  const cw = 104, ch = 46, top = 250
+  const grid = (x0, cols, rows, fills) => { for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) rect(x0 + i * cw, top + j * ch, cw - 6, ch - 6, { fill: fills(i, j), line: C.sub, w: 1 }) }
+  // before: one defense-evasion column
+  grid(170, 3, 8, (i, j) => (i === 1 ? C.steel : C.ink))
+  rect(170 + cw, top - 8, cw - 6, 8 * ch + 2, { line: C.line, w: 1.6 })
+  // after: the column split in two
+  grid(1010, 3, 8, (i, j) => (i > 0 ? C.steel : C.ink))
+  rect(1010 + cw, top - 8, 2 * cw - 6, 8 * ch + 2, { line: C.line, w: 1.6 })
+  const cell = (x0, i, j) => [x0 + i * cw + (cw - 6) / 2, top + j * ch + (ch - 6) / 2]
+  // the resolver between them
+  ring(760, 430, 44, 58, { fill: C.steel, hatch: [C.fog, 45, 6, 1] }); circle(760, 430, 44, { fill: C.paper, line: C.line })
+  text('src/', 760, 422, 11, C.line, 'center', 1); text('attack.py', 760, 440, 11, C.line, 'center', 1)
+  // ordinary mappings
+  const map = (a, b, c = C.sub, w = 1, dash = []) => { const p = new Path2D(); p.moveTo(...a); p.bezierCurveTo(a[0] + 160, a[1], 640, 430, 700, 430); stroke(p, c, w, dash); const q = new Path2D(); q.moveTo(820, 430); q.bezierCurveTo(880, 430, b[0] - 160, b[1], b[0], b[1]); stroke(q, c, w, dash) }
+  for (const [ja, ib, jb] of [[1, 1, 0], [4, 1, 3], [6, 2, 5], [7, 1, 7]]) map([...cell(170, 1, ja)].map((v, k) => k ? v : v + 49), [...cell(1010, ib, jb)].map((v, k) => k ? v : v - 49))
+  // the trap: T1562.001 → T1685.001 (accent)
+  const a = cell(170, 1, 3), b = cell(1010, 2, 2)
+  rect(a[0] - 49, a[1] - 20, cw - 6, ch - 6, { fill: C.pale, line: C.line, w: 1.4 }); text('T1562.001', a[0], a[1] + 1, 11, C.line, 'center', 1)
+  rect(b[0] - 49, b[1] - 20, cw - 6, ch - 6, { fill: C.hazard3, line: C.hazard, w: 2 }); text('T1685.001', b[0], b[1] + 1, 11, C.line, 'center', 1)
+  map([a[0] + 49, a[1]], [b[0] - 49, b[1]], C.hazard, 2.4)
+  // headers
+  text('defense-evasion', 170 + cw * 1.5 - 3, top - 34, 12, C.line, 'center', 2)
+  text('stealth', 1010 + cw * 1.5 - 3, top - 34, 12, C.line, 'center', 2)
+  text('defense-impairment', 1010 + cw * 2.5 - 3, top - 58, 12, C.line, 'center', 2)
+  seg([1010 + cw * 2.5 - 3, top - 46], [1010 + cw * 2.5 - 3, top - 10], C.sub, 1)
+  text('BEFORE', 170, top + 8 * ch + 26, 12, C.sub, 'left', 3); text('"attack": "18"', 1010, top + 8 * ch + 26, 12, C.sub, 'left', 2)
+  text('T1685', b[0] + 70, b[1] + 1, 12, C.hazard, 'left', 2)
+  callout([760, 488], [580, 650], 'RESOLVER  old id → new id', 'left')
 }
 
-// ---------- 04 · idempotent deploys: identity is the Sigma UUID ----------
+// ---------- 04 · idempotent deploy as a drawer bank keyed by the Sigma UUID ----------
 function deploy() {
-  O = [770, 470]; K = 0.82
-  const pin = { top: C.line, left: C.sub, right: C.fog }
-  sheets(-470, -50, 0, 80, 90, 2)
-  box(-440, -20, 14, 22, 22, 14, pin)                                // id: uuid
-  box(-300, -70, 0, 100, 130, 100, STD())                            // deployer
-  sheets(-300, 120, 0, 90, 90, 3)                                    // state/deployments.json
-  box(0, -260, 0, 110, 110, 70, STD())                               // created
-  box(45, -215, 70, 20, 20, 12, pin)
-  box(0, -60, 0, 110, 110, 70, STD())                                // updated: same uuid, new aql
-  live(45, -15, 70, 20, 20, 12)
-  cage(0, 140, 0, 110, 110, 70, C.sub)                               // unchanged: no api call
-  route([[-390, 0, 20], [-300, 0, 50]], C.line, 1.4, [5, 6])
-  route([[-200, -40, 60], [0, -205, 50]], C.line, 1.6, [6, 6])
-  route([[-200, 0, 60], [0, -5, 50]], C.line, 1.6, [6, 6])
-  path([P(-200, 40, 40), P(0, 195, 35)], C.sub, 1.3, [2, 6])
-  route([[-260, 60, 30], [-255, 120, 18]], C.line, 1.4, [5, 6])
-  callout(P(-430, -50, 14), [440, 250], 'SIGMA RULE  id: uuid', 'left')
-  callout(P(-250, -70, 100), [640, 180], 'DEPLOYER  [DaC] namespace', 'left')
-  callout(P(-300, 165, 10), [420, 560], 'STATE  state/deployments.json', 'left')
-  callout(P(110, -205, 40), [1150, 220], 'CREATED')
-  callout(P(110, -5, 40), [1150, 420], 'UPDATED  same uuid, new aql')
-  callout(P(110, 195, 35), [1150, 600], 'UNCHANGED  no api call')
+  const X = 620, W = 340
+  rect(X - 10, 190, W + 20, 470, { fill: C.steel, hatch: [C.ink, 90, 10, 1] })
+  rect(X, 200, W, 46, { fill: C.ink }); tag('[DaC]', X + W / 2, 223, C.line, C.steel, 13)
+  const drawers = [['created'], ['updated'], ['unchanged'], ['unchanged']]
+  drawers.forEach(([kind], i) => {
+    const y = 258 + i * 98, acc = kind === 'updated'
+    rect(X, y, W, 88, { fill: acc ? C.hazard3 : C.fog, hatch: acc ? null : [C.steel, 0, 9, 1], line: acc ? C.hazard : C.line, w: acc ? 2 : 1.5 })
+    rect(X + W / 2 - 54, y + 14, 108, 24, { fill: C.paper, line: C.line, w: 1 })
+    text(acc ? 'f1086bf7' : kind === 'created' ? 'new uuid' : 'same uuid', X + W / 2, y + 27, 10, acc ? C.hazard : C.sub, 'center', 1)
+    const h = new Path2D(); h.roundRect(X + W / 2 - 40, y + 52, 80, 14, 7); fill(h, C.ink); stroke(h, C.line, 1.3)
+  })
+  // the created drawer stands proud of the face
+  path([[X + W, 258], [X + W + 14, 250], [X + W + 14, 338], [X + W, 346]], C.line, 1.2)
+  rect(X - 26, 660, W + 52, 16, { fill: C.ink })
+  dim([X - 10, 690], [X + W + 10, 690], 'ONE RULE · ONE DRAWER', 16)
+  // the rule card, its id as the key
+  rect(210, 300, 200, 130, { fill: C.paper, line: C.line })
+  text('title:', 226, 330, 11, C.sub, 'left', 1); text('id: uuid', 226, 360, 12, C.line, 'left', 2); text('detection:', 226, 390, 11, C.sub, 'left', 1)
+  rect(220, 348, 120, 24, { line: C.hazard, w: 1.2 })
+  arrow([[410, 360], [520, 360], [520, 404], [X - 14, 404]], C.line, 1.4)
+  text('SIGMA RULE', 210, 280, 12, C.line, 'left', 3)
+  // the ledger: state/deployments.json
+  rect(210, 520, 200, 110, { fill: C.steel })
+  for (let i = 0; i < 4; i++) seg([226, 548 + i * 22], [394, 548 + i * 22], C.sub, 1)
+  seg([280, 528], [280, 622], C.sub, 1)
+  arrow([[X - 14, 500], [480, 500], [480, 575], [416, 575]], C.sub, 1.2, [5, 5])
+  text('STATE  state/deployments.json', 210, 652, 11, C.sub, 'left', 2)
+  // dry run: the ghost of a deploy that is only printed
+  rect(1080, 560, 210, 60, { line: C.sub, dash: [6, 5], w: 1.2 }); text('--dry-run', 1185, 590, 12, C.sub, 'center', 2)
+  callout([X + W + 14, 298], [1080, 240], 'CREATED  new rule')
+  callout([X + W, 400], [1080, 360], 'UPDATED  same uuid · new aql')
+  callout([X + W, 502], [1080, 470], 'UNCHANGED  no api call')
+  callout([1185, 560], [1080, 530], 'DRY RUN  plan only')
 }
 
-// ---------- 05 · proving it fires: re-run the rule's own query over the attack window ----------
+// ---------- 05 · does it fire, as a strip chart over the attack window ----------
 function fires() {
-  O = [700, 470]; K = 0.82
-  box(-400, 140, 0, 620, 50, 8, { top: C.steel, left: C.fog, right: C.ink })   // the timeline
-  footprint(-250, 140, 8, 300, 50, C.line, 1.6, [6, 5])                         // the attack window
-  box(-430, -100, 0, 100, 100, 80, STD())                            // windows endpoint
-  box(-170, -180, 0, 150, 190, 130, STD())                           // qradar
-  sheets(80, -140, 0, 70, 80, 1)                                     // the rule's own aql
-  box(240, -250, 0, 80, 80, 55, STD())                               // matched events
-  cage(240, -90, 0, 80, 80, 55, C.line)                              // not_triggered
-  route([[-330, -50, 40], [-170, -80, 60]], C.line, 1.6, [6, 6])
-  route([[-20, -100, 70], [80, -100, 10]], C.line, 1.4, [5, 6])
-  route([[115, -60, 5], [115, 165, 8], [-80, 165, 8]], C.hazard, 2.5, [10, 7])
-  route([[150, -120, 10], [240, -210, 25]], C.line, 1.4, [5, 6])
-  route([[150, -80, 10], [240, -50, 25]], C.line, 1.4, [5, 6])
-  callout(P(-380, 0, 40), [360, 310], 'ATOMIC RED TEAM  windows endpoint', 'left')
-  callout(P(-95, -180, 130), [690, 165], 'QRADAR  ariel search', 'left')
-  callout(P(-100, 190, 0), [400, 620], 'ATTACK WINDOW  start → stop', 'left')
-  callout(P(115, -140, 10), [1170, 240], "RULE'S OWN AQL  re-run")
-  callout(P(280, -210, 55), [1170, 360], 'MATCHED EVENTS')
-  callout(P(320, -50, 27), [1170, 620], 'NOT_TRIGGERED  honest result')
+  const L = 180, R = 1420, T = 210, B = 610
+  rect(L, T, R - L, B - T, { fill: C.ink, line: C.sub, w: 1 })
+  for (let x = L + 12; x < R; x += 30) { circle(x, T - 14, 4, { line: C.sub, w: 0.8 }); circle(x, B + 14, 4, { line: C.sub, w: 0.8 }) }
+  for (let x = L + 40; x < R; x += 40) seg([x, T], [x, B], C.steel, 1)
+  for (let y = T + 40; y < B; y += 40) seg([L, y], [R, y], C.steel, 1)
+  const W0 = 600, W1 = 880
+  // the scan window: the rule's own AQL re-run over exactly the attack window (accent)
+  const win = rect(W0, T, W1 - W0, B - T, { fill: C.steel, line: C.hazard, w: 2 }); hatch(win, C.fog, -45, 10, 1)
+  rect(W0, T, W1 - W0, 4, { fill: C.hazard, line: false })
+  // the default interval AQL would otherwise scan
+  rect(1000, T + 16, 390, 30, { line: C.sub, dash: [5, 5], w: 1 }); text('default recent interval', 1195, T + 31, 11, C.sub, 'center', 2)
+  // trace 1: the atomic runs
+  const y1 = 310; path([[L, y1], [640, y1], [640, y1 - 40], [820, y1 - 40], [820, y1], [R, y1]], C.line, 1.8)
+  text('ATOMIC RED TEAM', L + 16, y1 - 22, 11, C.sub, 'left', 3)
+  // trace 2: events, with the spikes the attack leaves
+  const y2 = 470, ev = new Path2D(); ev.moveTo(L, y2)
+  for (let x = L; x <= R; x += 4) { const inWin = x > 650 && x < 830, spike = inWin && (x % 36 === 8 || x % 52 === 0) ? -90 : 0; ev.lineTo(x, y2 + Math.sin(x * 0.11) * 5 + Math.sin(x * 0.037) * 4 + spike) }
+  stroke(ev, C.line, 1.4); text('EVENTS', L + 16, y2 - 38, 11, C.sub, 'left', 3)
+  // time axis
+  seg([L, B - 30], [R, B - 30], C.sub, 1); text('t', R - 14, B - 44, 12, C.sub, 'center', 0)
+  dim([W0, B - 30], [W1, B - 30], 'START → STOP', -18, C.hazard)
+  // outcomes
+  callout([W1, T + 60], [1100, 380], 'MATCHED_EVENTS  rows returned')
+  callout([1260, y2 + 4], [1100, 540], 'NOT_TRIGGERED  the honest answer')
+  dot(1260, y2 + 4, 5, C.line); circle(1260, y2 + 4, 12, { line: C.line, w: 1 })
+  callout([W0, B - 80], [560, 680], "RULE'S OWN AQL  re-run over the window", 'left')
 }
 
-// ---------- 06 · the honest map: three phase files fold into one Navigator layer ----------
+// ---------- 06 · the coverage map as a polar chart: best status wins, dry runs don't count ----------
 function coverage() {
-  O = [720, 500]; K = 0.72
-  const phases = [['manifest', 270], ['deploy', 180], ['validate', 90]]
-  const lit = { manifest: [0, 1, 4, 5, 6, 9, 10, 15], deploy: [0, 5, 6, 9], validate: [0, 6, 9] }
-  for (const [name, z] of phases) {
-    box(-150, -150, z, 300, 300, 10, { top: C.steel, left: C.fog, right: C.ink })
-    const cw = 75
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      const c = poly([P(-150 + i * cw + 6, -150 + j * cw + 6, z + 10), P(-150 + (i + 1) * cw - 6, -150 + j * cw + 6, z + 10), P(-150 + (i + 1) * cw - 6, -150 + (j + 1) * cw - 6, z + 10), P(-150 + i * cw + 6, -150 + (j + 1) * cw - 6, z + 10)])
-      if (lit[name].includes(i * 4 + j)) fill(c, C.pale); else stroke(c, C.sub, 1)
-    }
+  const cx = 640, cy = 450, n = 12, rings = [[70, 128], [134, 192], [198, 256]]
+  // converted: every sector filled grey
+  for (let i = 0; i < n; i++) {
+    const a0 = -90 + i * 30 + 2, a1 = a0 + 26
+    sector(cx, cy, ...rings[0], a0, a1, { fill: C.fog, hatch: [C.pale, 30, 7, 1], line: C.line, w: 1 })
+    sector(cx, cy, ...rings[1], a0, a1, { line: C.sub, w: 1 })
+    sector(cx, cy, ...rings[2], a0, a1, { line: C.hazard, w: 1.6, dash: [5, 4] })
   }
-  matrix(-150, -150, 0, 300, 300, 4, 4, [0, 6, 9])
-  for (const [x, y] of [[-150, -150], [150, -150], [150, 150], [-150, 150]]) seg(P(x, y, 270), P(x, y, 10), C.sub, 1, [2, 5])
-  box(290, -80, 0, 120, 160, 100, STD())                             // the carbon console
-  route([[290, 0, 60], [150, 0, 40]], C.line, 1.4, [5, 6])
-  callout(P(-150, 150, 280), [440, 240], 'MANIFEST.JSON  convert', 'left')
-  callout(P(-150, 150, 190), [440, 330], 'DEPLOYMENTS.JSON  deploy', 'left')
-  callout(P(-150, 150, 100), [440, 420], 'VALIDATION.JSON  validate', 'left')
-  callout(P(0, 150, 10), [440, 600], 'NAVIGATOR LAYER  best status wins', 'left')
-  callout(P(350, -80, 100), [1060, 260], 'CONSOLE  same files')
+  circle(cx, cy, 64, { fill: C.ink }); text('NAVIGATOR', cx, cy - 8, 11, C.line, 'center', 2); text('LAYER', cx, cy + 10, 11, C.line, 'center', 2)
+  for (let i = 0; i < n; i++) { const a = (-90 + i * 30) * Math.PI / 180; seg([cx + Math.cos(a) * 262, cy + Math.sin(a) * 262], [cx + Math.cos(a) * 274, cy + Math.sin(a) * 274], C.sub, 1) }
+  // three files feed three rings
+  tag('manifest.json', 260, 300, C.sub); tag('deployments.json', 260, 450, C.sub); tag('validation.json', 260, 600, C.sub)
+  const into = (y, r) => arrow([[340, y], [cx - r - 10, y + (cy - y) * 0.2]], C.sub, 1, [4, 4])
+  into(300, 220); into(450, 165); into(600, 238)
+  // the status ladder: best status wins
+  const sx = 1080, steps = ['validated', 'deployed', 'converted', 'not_triggered', 'failed']
+  seg([sx, 230], [sx, 590], C.line, 1.4); arrowhead([sx, 222], -Math.PI / 2, C.line, 12)
+  steps.forEach((s, i) => { const y = 250 + i * 80; seg([sx - 8, y], [sx + 8, y], C.line, 1.4); text(s, sx + 22, y, 12, i === 0 ? C.hazard : i === 2 ? C.line : C.sub, 'left', 2) })
+  text('BEST STATUS WINS', sx - 20, 196, 12, C.line, 'left', 3)
+  tag('lib/status.ts', sx + 70, 650, C.sub); text('CONSOLE · same precedence', sx + 70, 682, 11, C.sub, 'center', 2)
+  callout([cx + 150, cy - 216], [960, 170], 'VALIDATED  fired', 'left')
+  callout([cx - 175, cy + 50], [440, 690], 'CONVERTED  aql exists', 'left')
 }
 
 window.PARTS = [

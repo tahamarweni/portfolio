@@ -7,8 +7,9 @@ body{margin:0}canvas{display:block;width:1600px;height:900px}
 </style>
 <canvas width="3200" height="1800"></canvas>
 <script>
-// Identity: technical axonometric in Infra Kes7a's own inks: umber lines on cream drafting paper, rust and
-// copper faces, the callback route in hot sun orange.
+// Identity: Infra Kes7a's own inks — umber lines on warm cream drafting paper, rust and copper fills,
+// the live path in hot sun orange. Every sheet is a DIFFERENT kind of engineering drawing (STYLE.md §1),
+// engraved and dimensioned to the richness of the Docker Containers set — never a thin UI wireframe.
 window.SHEET = {
   series: 'INFRA KES7A', total: 6,
   palette: {
@@ -20,171 +21,262 @@ window.SHEET = {
 </script>
 <script src="../technical/kit.js"></script>
 <script>
-// ---------- 00 · the layers: implant → fronting CDNs → redirector → C2 ----------
+const PI = Math.PI
+// a top bracket spanning x0..x1, label above it (defaults to centred; pass lx to place the label)
+function bracket(x0, x1, y, label, c = C.sub, lx = (x0 + x1) / 2) {
+  seg([x0, y], [x1, y], c, 1); seg([x0, y], [x0, y + 8], c, 1); seg([x1, y], [x1, y + 8], c, 1)
+  text(label, lx, y - 12, 12, c, 'center', 2)
+}
+// an under-brace spanning x0..x1, label below the line (no strike-through)
+function brace(x0, x1, y, label, c = C.sub) {
+  seg([x0, y], [x1, y], c, 1.2); seg([x0, y], [x0, y + 7], c, 1.2); seg([x1, y], [x1, y + 7], c, 1.2)
+  text(label, (x0 + x1) / 2, y + 20, 12, c, 'center', 1)
+}
+// a dimension measure with end ticks + arrowheads, label clear below the line
+function measure(x0, x1, y, label, c = C.sub) {
+  seg([x0, y], [x1, y], c, 1); arrowhead([x1, y], 0, c, 7); arrowhead([x0, y], PI, c, 7)
+  seg([x0, y - 6], [x0, y + 6], c, 1); seg([x1, y - 6], [x1, y + 6], c, 1)
+  if (label) text(label, (x0 + x1) / 2, y + 17, 12, c, 'center', 1)
+}
+// a plate drawn in elevation with thickness (front + top + right edge), optionally hatched
+function plate3d(x, y, w, h, fillc, hatchc, d = 12) {
+  const rgt = poly([[x + w, y], [x + w + d, y - d], [x + w + d, y + h - d], [x + w, y + h]])
+  fill(rgt, C.steel); stroke(rgt, C.line, 1.4)
+  const top = poly([[x, y], [x + w, y], [x + w + d, y - d], [x + d, y - d]])
+  fill(top, C.pale); stroke(top, C.line, 1.4)
+  const front = rect(x, y, w, h, { fill: fillc, line: C.line, w: 1.9 })
+  if (hatchc) hatch(front, hatchc, 0, 6, 1)
+  return front
+}
+// a cgroups-style gauge: hatched rim, tick ring, a value arc, a needle
+function gauge(cx, cy, r, frac, label, arcC = C.fog) {
+  circle(cx, cy, r + 12, { fill: C.steel, line: C.line, w: 2 })
+  circle(cx, cy, r + 12, { hatch: [C.ink, 30, 5, 0.8], line: false })
+  circle(cx, cy, r, { fill: C.pale, line: C.line, w: 1.5 })
+  const a0 = 135, span = 270
+  for (let i = 0; i <= 10; i++) {
+    const a = (a0 + i * span / 10) * PI / 180, ri = i % 5 ? r - 9 : r - 15
+    seg([cx + ri * Math.cos(a), cy + ri * Math.sin(a)], [cx + r * Math.cos(a), cy + r * Math.sin(a)], C.sub, i % 5 ? 1 : 1.7)
+  }
+  sector(cx, cy, r - 17, r - 5, a0, a0 + frac * span, { fill: arcC, line: false })
+  const na = (a0 + frac * span) * PI / 180
+  seg([cx, cy], [cx + (r - 20) * Math.cos(na), cy + (r - 20) * Math.sin(na)], C.line, 2.6)
+  circle(cx, cy, 6, { fill: C.line, line: false })
+  text(label, cx, cy + r + 32, 12, C.line, 'center', 1)
+}
+// a thick hatched-wall enclosure (an isolation boundary with mass), interior left clear
+function vault(x, y, w, h, t = 16, c = C.steel) {
+  const o = rect(x, y, w, h, { line: false })
+  fill(o, C.fog); hatch(o, c, 45, 7, 1)
+  rect(x + t, y + t, w - 2 * t, h - 2 * t, { fill: C.paper, line: C.line, w: 1.2 })
+  stroke(o, C.line, 2)
+}
+
+// ---------- 00 · THE LAYERS — a cross-section read left→right: target | fronting | redirector | isolated ----------
 function layers() {
-  O = [760, 500]; K = 0.9
-  const S = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
-  // three fronting services (high-reputation CDN edges), one in use, two standing by for failover
-  const fronts = [[-170, -300], [-170, -130], [-170, 40]]
-  for (const [x, y] of fronts) slab(x, y, 0, 120, 120, 18)
-  // the hidden tier: an isolated network holding the redirector and the C2
-  cage(30, -230, 0, 290, 200, 190, C.steel)
-  box(50, -200, 0, 100, 120, 92, S)                 // redirector
-  box(195, -205, 0, 105, 130, 132, S)               // C2
-  live(232, -158, 132, 34, 34, 22)                  // the C2's live session
-  // the decoy: where invalid requests are silently sent
-  box(120, 120, 0, 70, 70, 46, { top: C.pale, left: C.fog, right: C.steel })
-  // the implant on the target
-  box(-330, 120, 0, 80, 80, 60, S)
-  live(-306, 144, 60, 30, 30, 20)
-  // the callback through the active front, and the standby paths
-  route([[-291, 159, 80], [-110, 100, 22], [-110, 100, 40], [100, -140, 92], [247, -140, 132]])
-  for (const [x, y] of fronts.slice(0, 2)) path([P(-291, 159, 80), P(x + 60, y + 60, 18)], C.sub, 1.3, [4, 6])
-  for (const [x, y] of fronts.slice(0, 2)) path([P(x + 60, y + 60, 18), P(100, -140, 92)], C.sub, 1.3, [4, 6])
-  path([P(100, -80, 40), P(155, 155, 46)], C.line, 1.4, [2, 5])
-  // labels
-  callout(P(-170, -300, 18), [560, 220], 'FRONTING  cloudfront · cloudflare · gcp', 'left')
-  callout(P(100, -140, 92), [1150, 250], 'REDIRECTOR  valid → c2')
-  callout(P(300, -140, 90), [1150, 330], 'C2  mythic · isolated')
-  callout(P(320, -230, 120), [1150, 410], 'ISOLATED NETWORK')
-  callout(P(120, 190, 23), [600, 700], 'DECOY  invalid → legit site', 'left')
-  callout(P(-330, 200, 30), [330, 640], 'IMPLANT  callback', 'left')
-  callout(P(-170, -130, 18), [600, 300], 'FAILOVER  standby fronts', 'left')
+  const gY = 582
+  // the ground the section is cut into: a deep hatched band
+  const earth = rect(160, gY, 1300, 58, { line: false }); fill(earth, C.paper); hatch(earth, C.sub, 45, 9, 0.8)
+  seg([160, gY], [1460, gY], C.line, 2); seg([160, gY + 58], [1460, gY + 58], C.line, 1)
+  for (const x of [400, 700, 950]) seg([x, 276], [x, gY], C.sub, 0.7, [3, 6])      // zone seams
+  bracket(430, 680, 262, 'SEEN BY BLUE TEAM')
+  bracket(720, 1420, 262, 'HIDDEN TIER', C.sub, 1150)
+  // target network: the implant
+  plate3d(200, gY - 150, 132, 150, C.pale, C.fog)
+  text('IMPLANT', 266, gY - 166, 13, C.line, 'center', 1); dot(266, gY - 70, 6, C.hazard)
+  // fronting layer: the active edge over two dashed failover standbys
+  const fx = 430, fw = 250
+  plate3d(fx, gY - 334, fw, 66, C.pale, null)
+  text('active edge', fx + fw / 2, gY - 301, 13, C.line, 'center', 1)
+  for (const cy of [gY - 252, gY - 168]) { rect(fx, cy, fw, 66, { fill: C.paper, line: C.sub, w: 1.2, dash: [7, 5] }); text('standby front', fx + fw / 2, cy + 33, 12, C.sub, 'center', 1) }
+  // redirector: tall, hatched, the decision maker
+  plate3d(730, gY - 200, 150, 200, C.fog, C.steel)
+  text('REDIRECTOR', 805, gY - 216, 13, C.line, 'center', 1)
+  // isolated network: a thick hatched-wall vault holding the C2 deep inside
+  vault(950, 300, 490, gY - 300, 18)
+  text('ISOLATED NETWORK', 1195, 286, 12, C.sub, 'center', 2)
+  plate3d(1190, gY - 206, 152, 206, C.pale, C.fog)
+  text('C2 · mythic', 1266, gY - 222, 13, C.line, 'center', 1)
+  rect(1222, gY - 98, 82, 74, { fill: C.hazard, line: C.hazard3, w: 1.9 }); text('session', 1263, gY - 61, 11, C.ink, 'center', 1)
+  // the callback threading through — the only accent
+  arrow([[332, gY - 80], [430, gY - 301]], C.hazard, 3)
+  arrow([[680, gY - 301], [730, gY - 130]], C.hazard, 3)
+  arrow([[880, gY - 110], [1190, gY - 110]], C.hazard, 3)
+  text('CALLBACK · valid traffic only', 440, 152, 13, C.hazard3, 'left', 1)
+  // the decoy branch: invalid requests get a benign site, in the open pocket below the standbys
+  rect(452, 498, 200, 54, { fill: C.paper, line: C.sub, w: 1.2, dash: [6, 5] })
+  text('DECOY  legit site', 552, 525, 12, C.sub, 'center', 1)
+  path([[730, gY - 120], [652, 520]], C.sub, 1.3, [4, 6])
+  measure(200, 1342, gY + 80, 'multi-cloud attack path · short-haul + long-haul')
 }
 
-// ---- small screen-space helpers shared by the sheets below ----
-const WORK = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
-const DIM = { top: C.pale, left: C.fog, right: C.steel }
-function lock(sx, sy, c = C.hazard, open = false) {
-  return // icons are off-style (STYLE.md: no padlocks); the leg's colour and dash carry the meaning
-
-  ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'
-  ctx.strokeRect(sx - 9, sy, 18, 13)
-  ctx.beginPath()
-  if (open) ctx.arc(sx + 4, sy, 6, Math.PI, Math.PI * 2.1); else ctx.arc(sx, sy, 6, Math.PI, 0)
-  ctx.stroke(); ctx.restore()
-}
-function chip(sx, sy, label, on) {
-  const w = 10 + label.length * 8.4 + 18
-  const c = on ? C.hazard : C.sub
-  stroke(poly([[sx, sy], [sx + w, sy], [sx + w, sy + 26], [sx, sy + 26]]), c, 1.5)
-  dot(sx + 13, sy + 13, 3.2, c)
-  text(label, sx + 24, sy + 13, 12, C.line, 'left', 1)
-  return w
-}
-
-// ---------- 01 · the cover story: pick traffic the implant can hide inside ----------
+// ---------- 01 · THE COVER STORY — an oscilloscope: traffic profiles as traces, the implant blends into one ----------
 function scenario() {
-  O = [780, 420]; K = 0.82
-  const opts = ['MS UPDATE', 'WEB BROWSING', 'CLOUD CDN', 'CI/CD']
-  const pick = 0
-  for (let i = 0; i < 4; i++) {
-    const x = -380, y = -300 + i * 118
-    if (i === pick) live(x, y, 0, 165, 92, 30); else box(x, y, 0, 165, 92, 13, DIM)
-    const c = P(x + 82, y + 46, (i === pick ? 30 : 13) + 1)
-    text(opts[i], c[0], c[1], 12, i === pick ? C.line : C.sub, 'center', 1)
-  }
-  // the implant wears the chosen profile, then its callback joins a lane of ordinary traffic
-  box(170, -70, 0, 95, 110, 80, WORK)
-  live(182, -58, 80, 40, 40, 18)
-  route([[-298, -255, 36], [-40, -150, 20], [216, -40, 86]])
-  for (let i = 0; i < 6; i++) {
-    const x = 40 + i * 74
-    if (i === 3) live(x, 250, 0, 48, 48, 26); else box(x, 250, 0, 48, 48, 22, DIM)
-  }
-  path([P(218, 92, 80), P(216, 250, 26)], C.line, 1.4, [3, 6])
-  callout(P(-298, -254, 30), [440, 195], 'PICKED  replicate its headers', 'left')
-  callout(P(265, -70, 80), [1150, 330], 'IMPLANT  mimics chosen traffic')
-  callout(P(290, 274, 26), [1150, 560], 'BLEND IN  one flow among many')
+  const sx = 232, sy = 212, sw = 946, sh = 476
+  // bezel
+  const bez = rect(sx - 22, sy - 22, sw + 44, sh + 44, { line: false }); fill(bez, C.steel); hatch(bez, C.ink, 30, 5, 0.8); stroke(bez, C.line, 2)
+  rect(sx, sy, sw, sh, { fill: C.pale, line: C.line, w: 1.8 })
+  // graticule
+  for (let gx = sx + 104; gx < sx + sw; gx += 104) seg([gx, sy], [gx, sy + sh], C.fog, 0.5)
+  for (let gy = sy + 60; gy < sy + sh; gy += 60) seg([sx, gy], [sx + sw, gy], C.fog, 0.5)
+  // centre reticle + edge ticks
+  seg([sx + sw / 2, sy + 6], [sx + sw / 2, sy + sh - 6], C.sub, 0.6, [2, 5]); seg([sx + 6, sy + sh / 2], [sx + sw - 6, sy + sh / 2], C.sub, 0.6, [2, 5])
+  for (let gx = sx + 26; gx < sx + sw; gx += 26) seg([gx, sy + sh / 2 - 5], [gx, sy + sh / 2 + 5], C.sub, 0.7)
+  for (let gy = sy + 30; gy < sy + sh; gy += 30) seg([sx + sw / 2 - 5, gy], [sx + sw / 2 + 5, gy], C.sub, 0.7)
+  text('TRAFFIC CAPTURE  headers · timing · cadence', sx + 6, sy - 34, 13, C.sub, 'left', 2)
+  tag('CH 1–4', sx + sw - 70, sy - 33, C.line, C.paper, 11)
+  text('t', sx + sw - 6, sy + sh + 20, 12, C.sub, 'right', 0)
+  // knobs on the left margin
+  for (const ky of [300, 420, 540]) { circle(180, ky, 15, { fill: C.pale, line: C.line, w: 1.6 }); circle(180, ky, 15, { hatch: [C.sub, 0, 6, 0.7], line: false }); seg([180, ky], [180 + 11, ky - 10], C.line, 1.8) }
+  const lanes = [['MS UPDATE', 34, true], ['WEB BROWSING', 54, false], ['CLOUD CDN ASSETS', 26, false], ['GITHUB · CI/CD', 72, false]]
+  lanes.forEach(([name, lam, chosen], i) => {
+    const ly = sy + 78 + i * 108
+    seg([sx + 170, ly], [sx + sw - 34, ly], C.sub, 0.6)
+    text(name, sx + 24, ly - 22, 12, chosen ? C.line : C.sub, 'left', 1)
+    wave([sx + 170, ly], [sx + sw - 34, ly], chosen ? 20 : 14, lam, chosen ? C.hazard : C.line, chosen ? 2.8 : 1.5)
+  })
+  callout([sx + sw - 90, sy + 78], [1206, 300], 'IMPLANT  blends into this', 'right')
+  callout([sx + 420, sy + 78 + 324], [1206, 560], 'PROFILES  from real traffic', 'right')
 }
 
-// ---------- 02 · the domain name: aged, categorised, trusted ----------
+// ---------- 02 · THE DOMAIN NAME — a museum specimen plate: the name dissected, with engraved instruments ----------
 function domains() {
-  O = [870, 455]; K = 0.8
-  box(-410, -45, 0, 88, 98, 62, WORK)                                     // implant
-  live(-190, -55, 0, 150, 120, 42)                                         // the domain name (hero)
-  box(120, -45, 0, 90, 100, 54, WORK)                                      // DNS resolve
-  box(315, -50, 0, 95, 110, 86, WORK)                                      // redirector
-  route([[-366, 4, 62], [-115, 5, 42], [165, 5, 54], [362, 5, 86]])
-  // the categorisation trick: a scanner is proxied to a trusted site
-  box(-130, 250, 0, 80, 80, 46, DIM)
-  path([P(-115, 50, 42), P(-90, 250, 46)], C.sub, 1.4, [4, 6])
-  // the domain's trust profile, clear of the note
-  const px = 140, py = 320
-  text('TRUST PROFILE', px, py - 20, 11, C.sub, 'left', 2)
-  chip(px, py, 'AGED', true); chip(px, py + 34, 'CATEGORISED', true); chip(px, py + 68, 'GOOD REPUTATION', true)
-  seg([px + 150, py + 17], P(-190, 30, 42), C.line, 1.1)
-  callout(P(-410, -45, 62), [330, 160], 'IMPLANT  callback', 'left')
-  callout(P(-190, -55, 42), [330, 230], 'DOMAIN NAME  what the implant calls', 'left')
-  callout(P(165, -45, 54), [1160, 290], 'DNS  resolves to the next hop')
-  callout(P(410, -50, 86), [1160, 380], 'REDIRECTOR  filter → forward')
-  callout(P(-90, 320, 46), [600, 660], 'CATEGORY TRICK  proxy scanner → trusted site', 'left')
+  const y = 232, h = 118
+  const parts = [['update', 252, C.pale, false], ['example-cdn', 404, C.hazard, true], ['tld', 176, C.pale, false]]
+  let x = 800 - (parts.reduce((s, p) => s + p[1], 0) + 76) / 2
+  const centers = []
+  parts.forEach(([label, w, fillc, accent], i) => {
+    if (accent) { const f = plate3d(x, y, w, h, C.hazard, C.hazard2); } else plate3d(x, y, w, h, fillc, null)
+    text(label, x + w / 2, y + h / 2, 40, accent ? C.ink : C.line, 'center', 1)
+    centers.push([x, x + w])
+    if (i < parts.length - 1) { text('.', x + w + 20, y + h / 2 + 8, 44, C.line, 'center', 0); x += w + 38 } else x += w
+  })
+  brace(centers[0][0], centers[0][1], y + h + 20, 'SUBDOMAIN  mimics the service', C.sub)
+  brace(centers[1][0], centers[1][1], y + h + 58, 'NAME  aged & categorised asset', C.hazard3)
+  brace(centers[2][0], centers[2][1], y + h + 20, 'TLD', C.sub)
+  // instruments, large, across the lower half
+  // 1 — engraved age ruler
+  const rx = 212, rw = 440, ry = 548
+  rect(rx, ry - 18, rw, 36, { fill: C.pale, line: C.line, w: 1.7 })
+  const aged = rect(rx + 8, ry - 18, rw - 92, 36, { line: false }); fill(aged, C.fog); hatch(aged, C.steel, 45, 7, 0.9); stroke(aged, C.line, 1)
+  for (let i = 0; i <= 20; i++) { const tx = rx + i * rw / 20; seg([tx, ry - 18], [tx, ry - 18 + (i % 5 ? 8 : 15)], C.line, i % 5 ? 0.8 : 1.4) }
+  text('registered', rx + 4, ry + 34, 11, C.sub, 'left', 1); text('engagement', rx + rw - 4, ry + 34, 11, C.sub, 'right', 1)
+  text('AGE  bought a long time before', rx + rw / 2, ry - 40, 13, C.line, 'center', 1)
+  // 2 — category stamp
+  const cx = 820, cyy = 548
+  rect(cx - 86, cyy - 40, 172, 80, { line: C.line, w: 2 }); rect(cx - 80, cyy - 34, 160, 68, { line: C.sub, w: 1 })
+  text('CATEGORY', cx, cyy - 16, 12, C.line, 'center', 2); text('business / cdn', cx, cyy + 8, 14, C.hazard3, 'center', 1)
+  text('scanners read live content', cx, cyy + 56, 11, C.sub, 'center', 1)
+  // 3 — reputation gauge, sized like the cgroups dials
+  gauge(1200, 544, 90, 0.86, 'REPUTATION  trusted')
 }
 
-// ---------- 03 · cloudfront: two legs, the redirector hidden behind the edge ----------
+// ---------- 03 · CLOUDFRONT — an exploded packet in elevation: nested layers pulled apart, the hidden header out ----------
 function cloudfront() {
-  O = [820, 430]; K = 0.8
-  box(-430, -45, 0, 90, 100, 60, WORK); live(-420, -34, 60, 30, 30, 18)   // implant
-  box(-150, -80, 0, 150, 160, 128, WORK)                                   // cloudfront edge
-  cage(150, -70, 0, 270, 180, 170)                                         // isolated network
-  box(175, -55, 0, 95, 110, 70, WORK)                                      // redirector
-  box(320, -60, 0, 95, 115, 108, WORK); live(355, -18, 108, 30, 30, 20)    // c2
-  // view-to-edge: the public leg the defender sees (accent); edge-to-origin: hidden
-  route([[-385, 5, 60], [-75, 0, 128]], C.hazard, 2.6, [10, 7])
-  route([[-75, 0, 128], [222, 0, 70], [367, 0, 108]], C.sub, 2.2, [8, 7])
-  lock(...P(-230, 2, 100), C.hazard); lock(...P(50, 0, 150), C.sub)
-  callout(P(-75, 0, 128), [1150, 165], 'CLOUDFRONT  reverse proxy · acm cert')
-  callout(P(50, 0, 150), [1150, 255], 'EDGE → ORIGIN  + custom header')
-  callout(P(222, -55, 70), [1150, 345], 'REDIRECTOR  ip hidden')
-  callout(P(415, -60, 108), [1150, 435], 'C2  isolated')
-  callout(P(-230, 2, 100), [430, 250], 'DEFENDER SEES  *.cloudfront.net', 'left')
-  callout(P(-385, -45, 60), [430, 540], 'IMPLANT  view-to-edge tls', 'left')
+  const cx = 600, pw = 560, px = cx - pw / 2
+  centerline([cx + 6, 206], [cx + 6, 596])                                         // the assembly axis
+  const plates = [
+    ['TLS ENVELOPE', 'wire shows *.cloudfront.net', 230, C.pale, false],
+    ['HOST HEADER', 'our domain', 320, C.pale, false],
+    ['CUSTOM HEADER', 'appended by aws', 410, C.hazard, true],
+    ['C2 CALLBACK', 'payload', 500, C.pale, false],
+  ]
+  plates.forEach(([t1, t2, py, fillc, accent]) => {
+    plate3d(px, py, pw, 62, fillc, accent ? C.hazard2 : (fillc === C.pale ? null : C.fog))
+    text(t1, px + 22, py + 24, 14, accent ? C.ink : C.line, 'left', 1)
+    text(t2, px + 22, py + 45, 12, accent ? C.ink : C.sub, 'left', 1)
+    // nesting leader on the left margin
+    seg([px - 18, py + 31], [px, py + 31], C.sub, 1)
+  })
+  seg([px - 18, 261], [px - 18, 531], C.sub, 1); text('NESTED', px - 30, 396, 11, C.sub, 'center', 2)
+  callout([px + pw + 12, 441], [1120, 441], 'REDIRECTOR  validates this header', 'right')
+  // the two legs, as a larger schematic strip below
+  const ty = 648
+  const nodes = [[360, 'IMPLANT'], [600, 'CLOUDFRONT'], [900, 'REDIRECTOR']]
+  for (const [x, label] of nodes) { plate3d(x - 26, ty - 18, 52, 36, C.pale, null, 8); text(label, x, ty + 34, 12, C.sub, 'center', 1) }
+  seg([386, ty], [574, ty], C.line, 2); arrowhead([574, ty], 0, C.line, 8)
+  seg([626, ty], [874, ty], C.hazard, 2.4); arrowhead([874, ty], 0, C.hazard, 8)
+  text('view-to-edge tls', 480, ty - 30, 12, C.sub, 'center', 1)
+  text('edge-to-origin  + header', 750, ty - 30, 12, C.hazard3, 'center', 1)
 }
 
-// ---------- 04 · cloudflare: flexible vs full (strict) ----------
+// ---------- 04 · CLOUDFLARE — pipe elevations in section: Flexible (cut away) vs Full strict (sheathed) ----------
 function cloudflare() {
-  O = [560, 300]; K = 0.74
-  const row = (y, on, leg2open) => {
-    const c = on ? C.hazard : C.sub
-    box(-40, y, 0, 80, 90, 54, on ? WORK : DIM)                 // implant
-    box(230, y - 10, 0, 100, 110, 72, on ? WORK : DIM)          // cloudflare
-    box(520, y, 0, 85, 95, 58, on ? WORK : DIM)                 // redirector
-    route([[10, y + 45, 54], [280, y + 45, 72]], c, 2.4, [9, 7])
-    route([[280, y + 45, 72], [562, y + 45, 58]], c, 2.4, leg2open ? [3, 6] : [9, 7])
-    lock(...P(130, y + 45, 68), c); lock(...P(410, y + 45, 68), c, leg2open)
+  const nodes = [[250, 'IMPLANT'], [650, 'CLOUDFLARE'], [1010, 'REDIRECTOR']]
+  for (const [x] of nodes) seg([x, 236], [x, 598], C.sub, 0.7, [3, 6])
+  for (const [x, label] of nodes) text(label, x, 222, 13, C.sub, 'center', 2)
+  // a thick sheathed pipe leg: two walls with insulation hatch between
+  function sheathed(ax, bx, yy, c) {
+    const body = poly([[ax, yy - 17], [bx, yy - 17], [bx, yy + 17], [ax, yy + 17]])
+    fill(body, C.pale); hatch(body, c === C.hazard ? C.hazard2 : C.sub, 0, 6, 0.9)
+    seg([ax, yy - 17], [bx, yy - 17], c, 2.4); seg([ax, yy + 17], [bx, yy + 17], c, 2.4)
+    seg([ax, yy - 8], [bx, yy - 8], c, 0.8); seg([ax, yy + 8], [bx, yy + 8], c, 0.8)
   }
-  row(-250, false, true)   // flexible: second leg plaintext (rejected)
-  row(170, true, false)    // full strict: both legs encrypted (chosen)
-  callout(P(280, -260, 90), [1180, 210], 'FLEXIBLE  edge → origin in clear')
-  callout(P(410, -205, 70), [1180, 300], 'PLAINTEXT LEG  not us')
-  callout(P(280, 160, 90), [1180, 470], 'FULL (STRICT)  encrypted end to end')
-  callout(P(-40, 260, 54), [470, 600], 'DNS  nameservers → cloudflare', 'left')
+  // a cut-away bare leg: a break symbol then an exposed plaintext core
+  function bare(ax, bx, yy) {
+    seg([ax, yy - 22], [ax + 11, yy - 4], C.line, 1.4); seg([ax + 11, yy - 4], [ax, yy + 14], C.line, 1.4)
+    seg([ax + 14, yy], [bx, yy], C.sub, 1.8, [8, 5])
+    text('plaintext', (ax + bx) / 2 + 8, yy - 22, 12, C.sub, 'center', 1)
+  }
+  function node(x, yy, c) { plate3d(x - 22, yy - 26, 44, 52, C.pale, null, 9); rect(x - 22, yy - 26, 44, 52, { line: c, w: 2 }) }
+  const yT = 330
+  text('FLEXIBLE', 150, yT - 46, 14, C.line, 'left', 1)
+  sheathed(272, 628, yT, C.line); bare(672, 988, yT)
+  for (const [x] of nodes) node(x, yT, C.line)
+  sectionMark([760, yT - 34], [760, yT + 34], 'B', C.line)
+  const yB = 520
+  text('FULL (STRICT)', 150, yB - 46, 14, C.hazard3, 'left', 1)
+  sheathed(272, 628, yB, C.hazard); sheathed(672, 988, yB, C.hazard)
+  for (const [x] of nodes) node(x, yB, C.hazard3)
+  sectionMark([760, yB - 34], [760, yB + 34], 'A', C.hazard3)
+  sectCircle(1230, yB, true, 'A–A  encrypted core')
+  sectCircle(1230, yT, false, 'B–B  exposed core')
+  text('DNS → cloudflare nameservers', 150, 636, 13, C.sub, 'left', 1)
+}
+function sectCircle(cx, cy, sheath, label) {
+  circle(cx, cy, 58, { fill: C.steel, line: C.line, w: 2 }); circle(cx, cy, 58, { hatch: [C.ink, 30, 5, 0.8], line: false })
+  circle(cx, cy, 46, { fill: C.pale, line: C.line, w: 1.6 })
+  if (sheath) { ring(cx, cy, 24, 40, { fill: C.hazard, line: C.hazard3 }); circle(cx, cy, 24, { hatch: [C.hazard2, 0, 5, 0.9], line: C.hazard3, w: 1.4 }) }
+  else { circle(cx, cy, 40, { line: C.sub, w: 1.2, dash: [5, 4] }) }
+  text(label, cx, cy + 78, 12, C.line, 'center', 1)
 }
 
-// ---------- 05 · gcp: the mandatory load balancer ----------
+// ---------- 05 · GCP — a railway track plan (plan view): the load balancer is a mandatory turntable junction ----------
 function gcp() {
-  O = [820, 450]; K = 0.8
-  box(-430, -45, 0, 90, 100, 60, WORK)                                     // implant
-  live(-420, -34, 60, 40, 40, 16)                                          // malleable profile
-  box(-200, -60, 0, 110, 120, 96, WORK)                                    // google cdn
-  live(10, -45, 0, 95, 100, 64)                                            // load balancer (the insert)
-  cage(200, -70, 0, 270, 185, 165)                                         // isolated network
-  box(225, -55, 0, 95, 110, 72, WORK)                                      // redirector
-  box(370, -60, 0, 95, 115, 104, WORK); live(405, -18, 104, 30, 30, 20)    // c2
-  route([[-385, 5, 60], [-145, 5, 96], [57, 5, 64], [272, 5, 72], [417, 5, 104]])
-  callout(P(-385, -45, 60), [430, 180], 'IMPLANT  malleable c2 profile', 'left')
-  callout(P(-145, -60, 96), [430, 260], 'GOOGLE CDN  edge', 'left')
-  callout(P(57, -45, 64), [1150, 260], 'LOAD BALANCER  mandatory hop')
-  callout(P(272, -55, 72), [1150, 360], 'REDIRECTOR')
-  callout(P(465, -60, 104), [1150, 440], 'C2  isolated')
+  const tY = 440, x0 = 168, x1 = 1130
+  // ballast band + sleepers + double rails
+  const ballast = rect(x0, tY - 20, x1 - x0, 40, { line: false }); fill(ballast, C.paper); hatch(ballast, C.sub, 45, 10, 0.6)
+  for (let x = x0; x <= x1; x += 22) seg([x, tY - 15], [x, tY + 15], C.sub, 0.9)
+  seg([x0, tY - 7], [x1, tY - 7], C.line, 2.2); seg([x0, tY + 7], [x1, tY + 7], C.line, 2.2)
+  function station(x, label) { circle(x, tY, 13, { fill: C.steel, line: C.line, w: 2 }); circle(x, tY, 13, { hatch: [C.ink, 30, 4, 0.8], line: false }); circle(x, tY, 7, { fill: C.pale, line: C.line, w: 1.4 }); text(label, x, tY + 40, 13, C.line, 'center', 1) }
+  station(236, 'IMPLANT'); tag('malleable c2 profile', 236, tY - 48, C.sub, C.paper, 11)
+  station(432, 'GOOGLE CDN')
+  // the mandatory load balancer: a turntable junction fanning to health-checked backends
+  const lx = 690
+  circle(lx, tY, 46, { fill: C.steel, line: C.line, w: 2 }); circle(lx, tY, 46, { hatch: [C.ink, 30, 5, 0.8], line: false })
+  circle(lx, tY, 34, { fill: C.hazard, line: C.hazard3, w: 2 })
+  for (let a = 0; a < 360; a += 45) seg([lx + 6 * Math.cos(a * PI / 180), tY + 6 * Math.sin(a * PI / 180)], [lx + 32 * Math.cos(a * PI / 180), tY + 32 * Math.sin(a * PI / 180)], C.hazard3, 1.4)
+  text('LOAD BALANCER', lx, tY + 70, 13, C.hazard3, 'center', 1); text('mandatory hop', lx, tY + 88, 11, C.sub, 'center', 1)
+  const backs = [[636, 300], [744, 288]]
+  backs.forEach(([bx, by]) => {
+    seg([lx, tY - 30], [bx, by + 22], C.hazard, 2); dot(bx - 18, by + 26, 3, C.hazard3)   // switch frog
+    plate3d(bx - 52, by - 6, 104, 42, C.pale, null, 8)
+    text('backend', bx, by + 15, 12, C.line, 'center', 1); dot(bx + 38, by + 15, 4, C.hazard)
+  })
+  text('health-checked backends', 690, 258, 12, C.sub, 'center', 1)
+  station(930, 'REDIRECTOR')
+  // the C2 in an isolated yard: hatched walls around a tank drawn in plan
+  vault(1060, tY - 104, 250, 208, 18)
+  circle(1185, tY, 42, { fill: C.pale, line: C.line, w: 2 }); circle(1185, tY, 28, { line: C.sub, w: 1.2 }); circle(1185, tY, 14, { fill: C.fog, line: C.line, w: 1.2 })
+  text('C2 · mythic', 1185, tY + 66, 13, C.line, 'center', 1); text('ISOLATED YARD', 1185, tY - 122, 12, C.sub, 'center', 2)
 }
 
 window.PARTS = [
   { slug: 'red-team-infra-overview', part: 0, title: 'THE LAYERS', note: 'MULTI-CLOUD · IAC · FAILOVER', draw: layers },
   { slug: 'red-team-scenario', part: 1, title: 'THE COVER STORY', note: 'PICK CONVINCING TRAFFIC', draw: scenario },
-  { slug: 'red-team-domain-names', part: 2, title: 'THE DOMAIN NAME', note: 'NO FRESH DOMAINS', draw: domains },
-  { slug: 'domain-fronting-cloudfront', part: 3, title: 'CLOUDFRONT', note: 'TWO LEGS · ONE HIDDEN', draw: cloudfront },
-  { slug: 'domain-fronting-cloudflare', part: 4, title: 'CLOUDFLARE', note: 'FLEXIBLE VS FULL STRICT', draw: cloudflare },
-  { slug: 'domain-fronting-gcp', part: 5, title: 'GCP', note: 'CDN + LOAD BALANCER', draw: gcp },
+  { slug: 'red-team-domain-names', part: 2, title: 'THE DOMAIN NAME', note: 'AGED · CATEGORISED · TRUSTED', draw: domains },
+  { slug: 'domain-fronting-cloudfront', part: 3, title: 'CLOUDFRONT', note: 'TWO LEGS · ONE HIDDEN HEADER', draw: cloudfront },
+  { slug: 'domain-fronting-cloudflare', part: 4, title: 'CLOUDFLARE', note: 'FLEXIBLE VS FULL (STRICT)', draw: cloudflare },
+  { slug: 'domain-fronting-gcp', part: 5, title: 'GCP', note: 'CDN · MANDATORY LOAD BALANCER', draw: gcp },
 ]
 </script>

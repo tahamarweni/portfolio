@@ -1,5 +1,7 @@
 // The technical-sheet cover kit: an engineering sheet (paper, grid, double border, title block) with an
-// isometric diagram of the article's real mechanism. Read design/covers/STYLE.md §2b first.
+// engineering drawing of the article's real mechanism. Read design/covers/STYLE.md first.
+// Two families of primitives: isometric (P, box, cage, route…) and flat drafting views in screen units
+// (rect, circle, ring, arc, sector, cyl, arrow, dim, centerline, wave…). Mix them; vary the view per sheet.
 //
 // A series' sheet.html sets its identity BEFORE loading this file:
 //   <script>window.SHEET = { series: 'DOCKER CONTAINERS', total: 12, palette: { …roles below… } }</script>
@@ -90,6 +92,85 @@ function route(pts, c = C.hazard, w = 2.5, dash = [10, 7]) {
   const [a, b] = s.slice(-2), t = Math.atan2(b[1] - a[1], b[0] - a[0])
   const head = poly([b, [b[0] - 13 * Math.cos(t - 0.45), b[1] - 13 * Math.sin(t - 0.45)], [b[0] - 13 * Math.cos(t + 0.45), b[1] - 13 * Math.sin(t + 0.45)]])
   fill(head, c)
+}
+
+
+// ---------- flat drafting views (screen units): elevations, sections, plans, schematics, radial diagrams ----------
+// a rectangle: { fill, hatch: [colour, angle, gap], line, w, dash }
+function rect(x, y, w, h, s = {}) {
+  const p = poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]])
+  if (s.fill) fill(p, s.fill); if (s.hatch) hatch(p, ...s.hatch)
+  if (s.line !== false) stroke(p, s.line ?? C.line, s.w ?? 1.5, s.dash ?? [])
+  return p
+}
+// a circle (or ellipse with ry), same style object as rect
+function circle(cx, cy, r, s = {}, ry = r) {
+  const p = new Path2D(); p.ellipse(cx, cy, r, ry, 0, 0, Math.PI * 2)
+  if (s.fill) fill(p, s.fill); if (s.hatch) hatch(p, ...s.hatch)
+  if (s.line !== false) stroke(p, s.line ?? C.line, s.w ?? 1.5, s.dash ?? [])
+  return p
+}
+// an annulus between r1 and r2 (a ring, a wall, a layer seen in section)
+function ring(cx, cy, r1, r2, s = {}) {
+  const p = new Path2D(); p.arc(cx, cy, r2, 0, Math.PI * 2); p.arc(cx, cy, r1, Math.PI * 2, 0, true)
+  if (s.fill) fill(p, s.fill); if (s.hatch) hatch(p, ...s.hatch)
+  if (s.line !== false) { stroke(circlePath(cx, cy, r2), s.line ?? C.line, s.w ?? 1.5, s.dash ?? []); stroke(circlePath(cx, cy, r1), s.line ?? C.line, s.w ?? 1.5, s.dash ?? []) }
+  return p
+}
+function circlePath(cx, cy, r) { const p = new Path2D(); p.arc(cx, cy, r, 0, Math.PI * 2); return p }
+// an annular sector from angle a0 to a1 (degrees, 0 = right, clockwise): pie slices, gauges, dials
+function sector(cx, cy, r1, r2, a0, a1, s = {}) {
+  const A = (d) => d * Math.PI / 180, p = new Path2D()
+  p.arc(cx, cy, r2, A(a0), A(a1)); p.arc(cx, cy, r1, A(a1), A(a0), true); p.closePath()
+  if (s.fill) fill(p, s.fill); if (s.hatch) hatch(p, ...s.hatch)
+  if (s.line !== false) stroke(p, s.line ?? C.line, s.w ?? 1.5, s.dash ?? [])
+  return p
+}
+// an open arc (degrees), optionally with an arrowhead at its end
+function arc(cx, cy, r, a0, a1, c = C.line, w = 1.5, dash = [], head = false) {
+  const A = (d) => d * Math.PI / 180, p = new Path2D(); p.arc(cx, cy, r, A(a0), A(a1), a1 < a0); stroke(p, c, w, dash)
+  if (head) { const e = A(a1), b = [cx + r * Math.cos(e), cy + r * Math.sin(e)], t = e + (a1 < a0 ? -Math.PI / 2 : Math.PI / 2); arrowhead(b, t, c) }
+}
+function arrowhead(b, t, c = C.line, n = 12) {
+  fill(poly([b, [b[0] - n * Math.cos(t - 0.45), b[1] - n * Math.sin(t - 0.45)], [b[0] - n * Math.cos(t + 0.45), b[1] - n * Math.sin(t + 0.45)]]), c)
+}
+// a flat polyline with an arrowhead at the end
+function arrow(pts, c = C.line, w = 1.5, dash = []) {
+  path(pts, c, w, dash); const [a, b] = pts.slice(-2); arrowhead(b, Math.atan2(b[1] - a[1], b[0] - a[0]), c, 8 + w * 2)
+}
+// a dimension line between two points, ticks at both ends, label centred above (offset px)
+function dim(a, b, label, off = 14, c = C.sub) {
+  const t = Math.atan2(b[1] - a[1], b[0] - a[0]), n = [-Math.sin(t) * off, Math.cos(t) * off]
+  const A = [a[0] + n[0], a[1] + n[1]], B = [b[0] + n[0], b[1] + n[1]]
+  seg(a, [A[0] + n[0] * 0.4, A[1] + n[1] * 0.4], c, 0.8); seg(b, [B[0] + n[0] * 0.4, B[1] + n[1] * 0.4], c, 0.8)
+  seg(A, B, c, 1); arrowhead(B, t, c, 7); arrowhead(A, t + Math.PI, c, 7)
+  ctx.save(); ctx.translate((A[0] + B[0]) / 2 + n[0] * 0.8, (A[1] + B[1]) / 2 + n[1] * 0.8); ctx.rotate(Math.abs(t) > Math.PI / 2 ? t + Math.PI : t)
+  text(label, 0, 0, 11, c, 'center', 2); ctx.restore()
+}
+// a dash-dot centre line (axes of symmetry, section planes)
+const centerline = (a, b, c = C.sub) => seg(a, b, c, 0.9, [18, 4, 3, 4])
+// a section mark: a cut line with arrows and a letter at each end (A–A)
+function sectionMark(a, b, letter = 'A', c = C.line) {
+  seg(a, b, c, 1.2, [18, 4, 3, 4]); for (const p of [a, b]) { dot(p[0], p[1], 2.5, c); text(letter, p[0], p[1] - 16, 13, c, 'center', 0) }
+}
+// a signal / waveform along a line from a to b: amplitude amp, wavelength lam
+function wave(a, b, amp = 8, lam = 30, c = C.line, w = 1.5, dash = []) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(b[1] - a[1], b[0] - a[0]), p = new Path2D()
+  for (let i = 0; i <= L; i += 2) { const y = Math.sin(i / lam * Math.PI * 2) * amp, x = a[0] + i * Math.cos(t) - y * Math.sin(t), yy = a[1] + i * Math.sin(t) + y * Math.cos(t); i ? p.lineTo(x, yy) : p.moveTo(x, yy) }
+  stroke(p, c, w, dash)
+}
+// an isometric cylinder standing on (x, y, z): a disk, a store, a drum. s: { top, side, sideHatch, line }
+function cyl(x, y, z, r, h, s = {}) {
+  const [cx, cy] = P(x, y, z), [, ty] = P(x, y, z + h), rx = r * K * 1.06, ry = r * K * 0.61
+  const side = new Path2D(); side.ellipse(cx, cy, rx, ry, 0, 0, Math.PI); side.lineTo(cx - rx, ty); side.ellipse(cx, ty, rx, ry, 0, Math.PI, 0, true); side.closePath()
+  fill(side, s.side ?? C.fog); if (s.sideHatch) hatch(side, s.sideHatch, 90, 6, 1); stroke(side, s.line ?? C.line, 1.6)
+  const top = new Path2D(); top.ellipse(cx, ty, rx, ry, 0, 0, Math.PI * 2); fill(top, s.top ?? C.pale); stroke(top, s.line ?? C.line, 1.6)
+  return { top, side }
+}
+// a small text tag in a box (a field name, a header, a file name inside a drawing)
+function tag(s, x, y, c = C.line, bg = C.paper, size = 11) {
+  ctx.save(); ctx.font = `${size}px ${FONT}`; ctx.letterSpacing = '2px'; const w = ctx.measureText(s).width + 16; ctx.restore()
+  rect(x - w / 2, y - 11, w, 22, { fill: bg, line: c, w: 1 }); text(s, x, y + 1, size, c, 'center', 2); return w
 }
 
 // ---------- the sheet: paper, grid, border, registration ticks, title block ----------

@@ -1,6 +1,6 @@
 # Blog cover style: the technical sheet
 
-Every blog cover on this site, from now on, whatever the topic, is a **technical sheet**: an engineering drawing of the article's *real mechanism*, drawn isometrically on a drafting sheet with callouts and a title block. The owner chose this for its "approach, vision and technicality".
+Every blog cover on this site, from now on, whatever the topic, is a **technical sheet**: an engineering drawing of the article's *real mechanism* (a section, an elevation, a plan, a radial diagram, an instrument, a schematic, or an isometric view, whichever suits it) on a drafting sheet with callouts and a title block. The owner chose this for its "approach, vision and technicality".
 
 **One language, one identity per series.** All series share the sheet and the drawing primitives. Each series has **its own palette**, taken from its subject and its earlier colours, so two series are never mistaken for each other. See the registry in §3.
 
@@ -19,12 +19,16 @@ Every blog cover on this site, from now on, whatever the topic, is a **technical
    - "one kernel, many isolated views";
    - "a callback passes through a CDN front and a redirector that filters it before it reaches the C2";
    - "a rule is converted, deployed, attacked, and re-checked".
-3. Draw **that mechanism** as an isometric diagram of its real parts:
-   - **Hosts, services, kernels and clouds** are boxes and slabs.
-   - **Boundaries** (namespaces, isolated networks, trust zones) are dashed cages.
-   - **Files and rules** are thin stacked sheets.
-   - **Matrices and maps** are cell plates.
-   - **Flows** are routes with arrowheads.
+3. Draw **that mechanism** as an engineering drawing of its real parts, and **choose the kind of drawing that suits it best**. The owner loves *the drawing* (drafting paper, fine line work, engraving, callouts, the title block), **not boxes**: never default to isometric cubes. Each sheet has its own personality. Draw from this vocabulary, and don't repeat a view within a series:
+   - **Section / cutaway**: slice the system and show its layers as hatched bands, with dimension lines (a stack, a wall, a pipe).
+   - **Front elevation**: the thing seen straight on (a cabinet, a rack, a panel, a pipe run).
+   - **Plan view**: seen from above, like an architect's floor plan or site map (rooms, doors, zones).
+   - **Radial**: hub and spoke, concentric rings, orbits, a target, a radar sweep.
+   - **Instruments**: dials, gauges, meters, strip charts, oscilloscope traces, timelines.
+   - **Schematic**: electrical or piping diagram symbols: buses, wires, valves, junctions, switches, tanks.
+   - **Sequence**: lifelines with messages; a railway or track diagram.
+   - **Anatomy**: one object exploded and labelled like a specimen (a packet, a header, a name, a file).
+   - **Isometric / axonometric**: boxes, cylinders and cages, used only when 3D depth is truly the point (the Docker Containers namespaces sheet).
    - **The one thing that matters most** (the live process, the callback, the proof) is in the series' accent colour, and nothing else is.
 4. Label it with **callouts**: a dot, a thin leader with a knee, and a short uppercase name plus a lowercase detail (`REDIRECTOR  valid → c2`). Use only real component names from the article, and invent nothing.
 5. Add one short **note** at the top left that states the thesis (`ONE KERNEL · MANY VIEWS`, `TRANSLATION IS SOLVED · TRUST IS NOT`).
@@ -42,7 +46,9 @@ Everything below is drawn by `design/covers/technical/kit.js`. Never redraw it b
   - the **title block** at the bottom right: series name, part title, `SHEET NN/MM`, and an accent cell;
   - the note, if given.
 - **The projection:** `P(x, y, z)` is isometric (x runs right-down, y runs left-down, z up). Set `O` (the origin on the canvas) and `K` (the scale, usually 0.75–0.9) at the start of each draw function.
-- **Primitives:**
+- **Primitives**, two families that can be mixed:
+  - *flat drafting views, in screen units:* `rect`, `circle`, `ring`, `sector`, `arc` (optional arrowhead), `arrow`, `dim` (dimension line), `centerline`, `sectionMark`, `wave` (signal trace), `tag` (a boxed field name), plus `hatch` for section fills;
+  - *isometric:* `cyl` and the following:
 
   | Primitive | Draws |
   |---|---|
@@ -68,7 +74,7 @@ Everything below is drawn by `design/covers/technical/kit.js`. Never redraw it b
 - **Composition:**
   - Leave generous empty grid around the drawing.
   - Callout labels in clear columns, with leaders that never cross the subject when avoidable.
-  - Vary the layout across a series (a chain, an exploded stack, hub and spoke, a grid of cells, rings) so sheets don't repeat.
+  - **Every sheet in a series uses a different kind of view** (see §1), so each cover has its own personality while the paper, palette and labelling stay the same.
 
 ## 3. Identity registry: one palette per series
 
@@ -137,12 +143,11 @@ design/covers/
 
 ## 5. Checklist
 
-- [ ] The article's real mechanism, as an isometric diagram; labels are real component names from the article.
+- [ ] The article's real mechanism, in the kind of drawing that suits it (not cubes by default), different from its siblings; labels are real component names from the article.
 - [ ] The accent is used on exactly one key element (or path).
 - [ ] The series' own palette from §3, with no colours outside it.
 - [ ] `sheet()` with the right part, total, title and note.
 - [ ] Inside the safe area; callouts in columns; leaders don't cross the subject.
-- [ ] Varied layout from the other sheets in the series.
 - [ ] 1600×900 PNG under 400 KB; front matter `cover: "./featured.png"`.
 - [ ] Looks right as a 16:9 card, a 21:9 series card and a 16:10 hero, on cream and on ink.
 
