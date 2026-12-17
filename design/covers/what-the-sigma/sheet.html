@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>What The Sigma · technical sheets</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: a blueprint in What The Sigma's own colours: pale lines on deep navy, navy-grey faces, and IBM
+// blue only for the proof (the step that checks a detection really fires).
+window.SHEET = {
+  series: 'WHAT THE SIGMA', total: 7,
+  palette: {
+    paper: '#0c1b33', grid: '#15284a', line: '#d7e3fa', sub: '#8ea7d4',
+    ink: '#071225', steel: '#152846', fog: '#21396a', pale: '#2f4f86',
+    hazard: '#78a9ff', hazard2: '#4589ff', hazard3: '#0f62fe',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// a stack of thin sheets: a rule file, a manifest
+function sheets(x, y, z, w, d, n, gap = 9) {
+  for (let i = 0; i < n; i++) box(x + i * 4, y - i * 4, z + i * gap, w, d, 5, { top: C.line, left: C.sub, right: C.fog })
+}
+// a matrix plate: cells on a top face, some lit (an ATT&CK layer)
+function matrix(x, y, z, w, d, cols, rows, lit) {
+  box(x, y, z, w, d, 10, { top: C.steel, left: C.fog, right: C.ink })
+  const cw = w / cols, cd = d / rows
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const c = poly([P(x + i * cw + 3, y + j * cd + 3, z + 10), P(x + (i + 1) * cw - 3, y + j * cd + 3, z + 10), P(x + (i + 1) * cw - 3, y + (j + 1) * cd - 3, z + 10), P(x + i * cw + 3, y + (j + 1) * cd - 3, z + 10)])
+    if (lit.includes(i * rows + j)) fill(c, C.hazard); else stroke(c, C.sub, 1)
+  }
+}
+
+// ---------- 00 · the pipeline: rule → AQL → QRadar → attack → did it fire? → coverage ----------
+function pipeline() {
+  O = [810, 475]; K = 0.8
+  const S = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
+  // the bed every stage stands on: files on disk, nothing passed in memory
+  slab(-470, -80, 0, 960, 150, 16)
+  const z = 16
+  sheets(-440, -40, z, 70, 80, 3)                                  // Sigma rule (YAML)
+  box(-290, -50, z, 90, 100, 70, S)                                // convert: IBM pySigma backend
+  sheets(-160, -30, z, 60, 70, 1)                                  // AQL query
+  box(-50, -60, z, 110, 120, 130, S)                               // QRadar (REST API)
+  box(120, -40, z, 80, 80, 54, S)                                  // simulated attack (Atomic Red Team)
+  box(240, -50, z, 90, 100, 84, { top: C.hazard, left: C.hazard2, right: C.hazard3 }) // did it fire? (Ariel search)
+  matrix(370, -60, z, 110, 120, 4, 4, [0, 5, 6, 9, 15])            // ATT&CK coverage (Navigator layer)
+  // the flow, and the proof loop: the rule's own query re-run over the attack window
+  route([[-400, -60, 50], [-245, -60, 86], [-130, -40, 22], [5, -60, 146], [160, -40, 70], [285, -50, 100], [425, -60, 26]], C.line, 1.6, [6, 6])
+  route([[285, -50, 100], [285, -140, 160], [5, -140, 160], [5, -60, 146]], C.hazard, 2.5, [10, 7])
+  // labels
+  callout(P(-405, -80, 50), [430, 270], 'SIGMA RULE  yaml', 'left')
+  callout(P(-245, -50, 86), [580, 215], 'CONVERT  ibm pysigma backend', 'left')
+  callout(P(5, -60, 146), [740, 175], 'QRADAR  rest api', 'left')
+  callout(P(285, -140, 160), [1150, 210], 'DID IT FIRE?  ariel re-run')
+  callout(P(150, 40, 30), [720, 660], 'ATOMIC RED TEAM  simulated attack', 'left')
+  callout(P(480, -10, 20), [1150, 560], 'ATT&CK LAYER  navigator')
+  callout(P(-470, 70, 8), [380, 560], 'FILES ON DISK  manifest · state', 'left')
+}
+
+window.PARTS = [{ slug: 'what-the-sigma-detection-as-code', part: 0, title: 'THE PIPELINE', note: 'TRANSLATION IS SOLVED · TRUST IS NOT', draw: pipeline }]
+</script>

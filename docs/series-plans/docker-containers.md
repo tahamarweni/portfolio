@@ -64,7 +64,7 @@ The two existing posts need:
 
 ## Covers: technical sheets
 
-The covers use the series' own identity: a **technical axonometric sheet** (see `design/covers/STYLE.md` §2b, and the reference `design/covers/docker-containers/technical.html`, part 02). Each cover is an isometric diagram of that part's real mechanism, with callouts and a title block.
+The covers use the series' own identity: a **technical axonometric sheet** (see `design/covers/STYLE.md` §2b, and the reference `design/covers/docker-containers/sheet.html`, part 02). Each cover is an isometric diagram of that part's real mechanism, with callouts and a title block.
 
 | # | Suggested diagram |
 |---|---|

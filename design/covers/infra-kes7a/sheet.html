@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Infra Kes7a · technical sheets</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: technical axonometric in Infra Kes7a's own inks: umber lines on cream drafting paper, rust and
+// copper faces, the callback route in hot sun orange.
+window.SHEET = {
+  series: 'INFRA KES7A', total: 6,
+  palette: {
+    paper: '#f1e4ce', grid: '#e4d2b5', line: '#282426', sub: '#6e4a33',
+    ink: '#282426', steel: '#a54829', fog: '#d4925e', pale: '#f8efe0',
+    hazard: '#e06d36', hazard2: '#c3552a', hazard3: '#93401f',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// ---------- 00 · the layers: implant → fronting CDNs → redirector → C2 ----------
+function layers() {
+  O = [760, 500]; K = 0.9
+  const S = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
+  // three fronting services (high-reputation CDN edges), one in use, two standing by for failover
+  const fronts = [[-170, -300], [-170, -130], [-170, 40]]
+  for (const [x, y] of fronts) slab(x, y, 0, 120, 120, 18)
+  // the hidden tier: an isolated network holding the redirector and the C2
+  cage(30, -230, 0, 290, 200, 190, C.steel)
+  box(50, -200, 0, 100, 120, 92, S)                 // redirector
+  box(195, -205, 0, 105, 130, 132, S)               // C2
+  live(232, -158, 132, 34, 34, 22)                  // the C2's live session
+  // the decoy: where invalid requests are silently sent
+  box(120, 120, 0, 70, 70, 46, { top: C.pale, left: C.fog, right: C.steel })
+  // the implant on the target
+  box(-330, 120, 0, 80, 80, 60, S)
+  live(-306, 144, 60, 30, 30, 20)
+  // the callback through the active front, and the standby paths
+  route([[-291, 159, 80], [-110, 100, 22], [-110, 100, 40], [100, -140, 92], [247, -140, 132]])
+  for (const [x, y] of fronts.slice(0, 2)) path([P(-291, 159, 80), P(x + 60, y + 60, 18)], C.sub, 1.3, [4, 6])
+  for (const [x, y] of fronts.slice(0, 2)) path([P(x + 60, y + 60, 18), P(100, -140, 92)], C.sub, 1.3, [4, 6])
+  path([P(100, -80, 40), P(155, 155, 46)], C.line, 1.4, [2, 5])
+  // labels
+  callout(P(-170, -300, 18), [560, 220], 'FRONTING  cloudfront · cloudflare · gcp', 'left')
+  callout(P(100, -140, 92), [1150, 250], 'REDIRECTOR  valid → c2')
+  callout(P(300, -140, 90), [1150, 330], 'C2  mythic · isolated')
+  callout(P(320, -230, 120), [1150, 410], 'ISOLATED NETWORK')
+  callout(P(120, 190, 23), [600, 700], 'DECOY  invalid → legit site', 'left')
+  callout(P(-330, 200, 30), [330, 640], 'IMPLANT  callback', 'left')
+  callout(P(-170, -130, 18), [600, 300], 'FAILOVER  standby fronts', 'left')
+}
+
+window.PARTS = [{ slug: 'red-team-infra-overview', part: 0, title: 'THE LAYERS', note: 'MULTI-CLOUD · IAC · FAILOVER', draw: layers }]
+</script>

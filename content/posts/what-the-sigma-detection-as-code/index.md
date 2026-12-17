@@ -2,7 +2,7 @@
 title: "What The Sigma: Translating Detections Is Solved, Trusting Them Isn't"
 date: "2026-08-20T13:28:07.000Z"
 summary: "Why I built a detection-as-code pipeline around IBM's own Sigma-to-QRadar backend, and why the interesting part isn't the translation."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["detection-as-code", "sigma", "qradar", "aql", "ibm", "siem", "blue-team", "soc", "mitre-attack", "ci-cd", "pysigma", "threat-detection", "dfir"]
 series: "what-the-sigma"
 seriesOrder: 0

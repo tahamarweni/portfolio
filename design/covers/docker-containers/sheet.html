@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Docker Containers · technical sheets</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: technical axonometric, graphite and steel with one hazard yellow (the kit's defaults).
+window.SHEET = { series: 'DOCKER CONTAINERS', total: 12 }
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// ---------- 02 · namespaces: separate rooms on one kernel ----------
+function namespaces() {
+  O = [720, 512]; K = 0.78
+  // the kernel: one slab under everything
+  box(-250, -250, 0, 500, 500, 34, { top: C.ink, topHatch: C.steel, left: C.steel, leftHatch: C.ink, right: C.ink })
+  // syscall sockets on the kernel, one per container
+  const cells = [[-200, -200], [40, -200], [-200, 40], [40, 40]]
+  for (const [x, y] of cells) stroke(poly([P(x - 6, y - 6, 34), P(x + 166, y - 6, 34), P(x + 166, y + 166, 34), P(x - 6, y + 166, 34)]), C.hazard, 2.5)
+  // four containers: three running, one slot empty (only its boundary)
+  const run = [[-200, -200, 120], [40, -200, 92], [-200, 40, 104]]
+  cage(40, 40, 34, 160, 160, 110, C.steel)
+  for (const [x, y, h] of run) {
+    box(x, y, 34, 160, 160, h, { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink })
+    // the process inside: a yellow core on the top face, its syscall dropping to the kernel
+    box(x + 60, y + 60, 34 + h, 40, 40, 26, { top: C.hazard, left: '#d99a22', right: '#b97f14' })
+    cage(x - 14, y - 14, 34, 188, 188, h + 50)
+  }
+  callout(P(214, -214, 176), [1140, 250], 'NAMESPACE  pid · net · mnt · uts')
+  callout(P(140, -100, 34 + 92 + 13), [1140, 330], 'PROCESS  pid 1')
+  callout(P(250, -40, 17), [1140, 470], 'SHARED KERNEL  one host')
+  callout(P(40, 200, 34), [330, 640], 'EMPTY SLOT', 'left')
+}
+
+window.PARTS = [{ slug: 'containers', part: 2, title: 'NAMESPACES', note: 'ONE KERNEL · MANY VIEWS', draw: namespaces }]
+</script>

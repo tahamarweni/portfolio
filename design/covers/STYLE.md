@@ -1,163 +1,151 @@
-# House style for blog covers: "architectural impressions"
+# Blog cover style: the technical sheet
 
-This is **the method** for every blog cover on this site, from now on, whatever the topic: offense, defense, DevOps, networking, a single post or a series. It comes from the Infra Kes7a covers, which the owner chose for their *abstraction*:
+Every blog cover on this site, from now on, whatever the topic, is a **technical sheet**: an engineering drawing of the article's *real mechanism*, drawn isometrically on a drafting sheet with callouts and a title block. The owner chose this for its "approach, vision and technicality".
 
-> A light source behind an architectural silhouette, standing on one horizon, engraved in a few inks. The idea of the article is drawn as a building, a structure or an object, never as a computer.
+**One language, one identity per series.** All series share the sheet and the drawing primitives. Each series has **its own palette**, taken from its subject and its earlier colours, so two series are never mistaken for each other. See the registry in §3.
 
-**Same method, different identity.** The owner does **not** want every series to look like Infra Kes7a. Every series keeps the method (§1) and the print structure (§2), but gets **its own identity**:
+**Reference sheets** (look at them first):
 
-- its own five-ink palette;
-- its own light source;
-- its own family of structures.
+| Series | Reference | Source |
+|---|---|---|
+| Docker Containers | `content/posts/containers/featured.png` (part 02 · namespaces) | `design/covers/docker-containers/sheet.html` |
+| Infra Kes7a | `content/posts/red-team-infra-overview/featured.png` (part 00 · the layers) | `design/covers/infra-kes7a/sheet.html` |
+| What The Sigma | `content/posts/what-the-sigma-detection-as-code/featured.png` (part 00 · the pipeline) | `design/covers/what-the-sigma/sheet.html` |
 
-Two series must never be mistaken for each other at a glance. See the registry in §2.
-
-(`What The Sigma` keeps its steel-blue legacy covers. Do **not** copy that style for new work.)
-
-**Reference set:** `content/posts/{red-team-infra-overview,red-team-scenario,red-team-domain-names,domain-fronting-cloudfront,domain-fronting-cloudflare,domain-fronting-gcp}/featured.png`.
-Look at them before you draw anything; `design/covers/contact-sheet.png` shows them together.
-
-## 1. The method: abstraction, not illustration
-
-The owner loves the *abstraction*. Each cover finds **one physical metaphor** for the article's central idea and builds it from architecture: arches, viaducts, façades, vaults, walls, gates, towers, beams, scales, tree rings, stairs, windows, bridges, canals and sluices.
-
-How the reference covers think:
-
-| Article idea | Metaphor drawn |
-|---|---|
-| a resilient, multi-path C2 infrastructure | two overlapping viaducts: alternate spans carry the eye across a missing one |
-| choosing the attack scenario before building | four folded perspective lanes meeting at one point on the horizon, with four doorframes to choose between |
-| a domain name's age and reputation | the growth rings of a cut trunk, with a pointer from the first ring |
-| CloudFront fronting: public face versus real destination | two standing plates with *offset* windows: what you see through the front is not what is behind |
-| Cloudflare fronting: outer versus inner TLS | nested vaults whose engraving changes at the inner enclosure |
-| GCP fronting: an intermediary | a balance beam with a pivot between two pans |
-
-**Recipe**
+## 1. The method: draw the mechanism
 
 1. Read the article.
-2. Write its idea in one sentence.
-3. Ask what *structure* behaves like that: something that separates, carries, hides, layers, measures, routes, contains or connects.
-4. Draw that structure with 2–4 main planes, nothing more.
+2. Write its central mechanism in one sentence, for example:
+   - "one kernel, many isolated views";
+   - "a callback passes through a CDN front and a redirector that filters it before it reaches the C2";
+   - "a rule is converted, deployed, attacked, and re-checked".
+3. Draw **that mechanism** as an isometric diagram of its real parts:
+   - **Hosts, services, kernels and clouds** are boxes and slabs.
+   - **Boundaries** (namespaces, isolated networks, trust zones) are dashed cages.
+   - **Files and rules** are thin stacked sheets.
+   - **Matrices and maps** are cell plates.
+   - **Flows** are routes with arrowheads.
+   - **The one thing that matters most** (the live process, the callback, the proof) is in the series' accent colour, and nothing else is.
+4. Label it with **callouts**: a dot, a thin leader with a knee, and a short uppercase name plus a lowercase detail (`REDIRECTOR  valid → c2`). Use only real component names from the article, and invent nothing.
+5. Add one short **note** at the top left that states the thesis (`ONE KERNEL · MANY VIEWS`, `TRANSLATION IS SOLVED · TRUST IS NOT`).
 
-**Never draw:** computers, screens, servers, clouds-as-weather icons, code, padlocks, shields, hoodies, globes, network meshes, logos (no Docker whale, no Kubernetes wheel, no AWS, Cloudflare or Google marks), people, or text inside the art.
+**Never:** logos or mascots (no whale, no helm wheel, no cloud-vendor marks), screens, hoodies, padlocks, globes, people, decorative text, or anything not in the article.
 
-## 2. The print, exactly
+## 2. The sheet, exactly
 
-- **Canvas:** 1600×900 units, drawn on a 3200×1800 canvas at 2×, exported to 1600×900 PNG (palette, 128 colours, under 400 KB).
-- **Palette:** five inks per series, no more. The kit names them by **role**:
+Everything below is drawn by `design/covers/technical/kit.js`. Never redraw it by hand.
 
-  | Role | Use |
+- **Canvas:** 1600×900 units on a 3200×1800 canvas. The output is a 1600×900 palette PNG under 400 KB.
+- **The sheet**, `sheet(part, total, title, note)`, draws:
+  - the paper with a 40px grid;
+  - a double border at 96/104px with registration ticks;
+  - the **title block** at the bottom right: series name, part title, `SHEET NN/MM`, and an accent cell;
+  - the note, if given.
+- **The projection:** `P(x, y, z)` is isometric (x runs right-down, y runs left-down, z up). Set `O` (the origin on the canvas) and `K` (the scale, usually 0.75–0.9) at the start of each draw function.
+- **Primitives:**
+
+  | Primitive | Draws |
   |---|---|
-  | `paper` | the ground (always light: the darkest ink must read on it) |
-  | `ink` | the darkest ink: silhouettes, rules, the active register leaf, dark planes |
-  | `rust` | the deep middle: engraving on lit planes, crop marks, the shadow side |
-  | `copper` | the light middle: lit planes, engraving on dark planes, the plate circle |
-  | `sun` | the light source, plus at most one small accent (a slit, a dot, a lamp) |
+  | `box(x,y,z,w,d,h,style)` | three engraved faces |
+  | `slab()` | a dark foundation |
+  | `live()` | an accent box |
+  | `cage()` | a dashed boundary |
+  | `footprint()` | an outline on a plane |
+  | `route(points, colour)` | a dashed flow with an arrowhead |
+  | `path()` / `seg()` | lines |
+  | `callout(from, to, label, side)` | a labelled leader |
+  | `text()` | a label |
+  | `hatch()` | engraving |
 
-  A series sets its identity at the top of its `print.html`, before loading the kit:
-  ```html
-  <script>window.COVER = { palette: { paper, ink, rust, copper, sun }, light: 'sun' | 'moon' }</script>
-  ```
-  No gradients, no shadows or blur, no transparency, no colours outside the five.
-
-- **Identity registry.** These are taken. A new series picks a palette whose hue family, ground and light all differ from every row, then adds itself here.
-
-  | Series | Identity | paper | ink | rust | copper | sun | light |
-  |---|---|---|---|---|---|---|---|
-  | Infra Kes7a | copper desert noon | `#f1e4ce` | `#282426` | `#a54829` | `#d4925e` | `#e06d36` | `sun` |
-  | Docker Containers | **technical axonometric sheet**: a different language, see §2b (source `design/covers/docker-containers/technical.html`) | `#ebe9e3` | `#1b1e23` | `#4c5865` | `#a7b0b9` | `#f2b134` | none: title block |
-  | What The Sigma | *(legacy steel-blue SVGs on navy, not house style; do not copy)* | | | | | | |
-
-  Unused directions to choose from next, for example:
-  - **olive and ochre** grove at harvest;
-  - **plum and rose** stone at twilight;
-  - **charcoal and vermilion** ink print;
-  - **sandstone and indigo** dye.
-
-  Avoid red-and-green pairings and the usual "cyber" neon. When the kit grows a new light form (for example an eclipse, a lantern or a star), add it to `light()` in `kit.js` and to this table.
-- **The frame:** always `frame(part, total)`, never redrawn by hand. It draws:
-  - the paper ground;
-  - a thin copper plate circle (r=310, centred at 800,448);
-  - four rust crop marks;
-  - **the register** on the left: one leaf per part of the series, the current one in ink. A standalone post uses `frame(0, 1)`;
-  - **the series mark** on the right: three rust chevrons;
-  - **the horizon** at y=688, with eight engraved shadow lines receding below it.
-- **The light:** exactly one `light(x, y, r)` per print, in the series' form (`sun`: a banded hot disc; `moon`: a hatched pale disc with a halo).
-  - r is usually 110–220.
-  - It sits *behind* the subject, often partly hidden by it, usually just off-centre.
-- **The subject:**
-  - stands on the horizon (its base at y=688 or 687);
-  - is centred around x=800 and spans about x=300–1300;
-  - its top is no higher than about y=160.
-  - **Safe area:** everything important must sit between y=107 and y=793. Covers are cropped to 21:9 on series cards, 16:9 on blog cards and 16:10 on article pages.
-- **Tone comes from engraving**, not flat fills. `cut(path, base, mark, angle, interval, weight)` fills a plane and engraves it with parallel lines:
-  - Dark planes: `cut(p, ink, copper, angle, 9–10, 1.6–2)`.
-  - Lit planes: `cut(p, copper, rust, angle, 8–9, 2.5–3)`.
-  - Give each plane its own angle, and keep adjacent planes at different angles (for example 60 and −55, or 43 and −43). Use 90 for vertical walls and 0 for horizontal bands.
-  - Use solid `ink` / `rust` fills for edges, side faces, cornices, beams and rails, and `paper` for punched highlights and thin inner contour lines (3px).
-- **Depth:** the back plane is lit (copper engraved with rust), the front plane is dark (ink engraved with copper), with a solid side face for thickness.
+  Series can add small helpers in their own `sheet.html` (for example `sheets()` and `matrix()` in What The Sigma). Move a helper into the kit only when a second series needs it.
+- **Tones:** every face is engraved, using the palette roles below.
+  - Default box style: `{ top: pale, left: fog + steel hatch, right: steel + ink hatch }`.
+  - Use slabs for the foundation the system runs on.
+- **Safe area:**
+  - the diagram and callouts sit inside about x 130–1470 and y 120–700;
+  - the title block stays bottom right;
+  - covers are cropped to 21:9 (y 107–793) on series cards, 16:9 on blog cards, and 16:10 (x 80–1520) at the top of articles.
 - **Composition:**
-  - Calm and symmetrical-leaning, with generous empty paper around the subject.
-  - One focal detail: a small `sun`-coloured slit, a paper disc, or a pivot.
+  - Leave generous empty grid around the drawing.
+  - Callout labels in clear columns, with leaders that never cross the subject when avoidable.
+  - Vary the layout across a series (a chain, an exploded stack, hub and spoke, a grid of cells, rings) so sheets don't repeat.
 
-## 2b. A second visual language: the technical sheet
+## 3. Identity registry: one palette per series
 
-The owner wanted the container series **more technical**, not architectural, so it uses a second language with the same principles: abstraction, few inks, engraving, a clean safe area.
+A series sets its identity at the top of its `sheet.html`, before loading the kit:
 
-- **Paper:** drafting paper with a 40px grid, a double border, registration ticks, and a **title block** at the bottom right (series name, part title, `SHEET NN/MM`, a hazard-yellow cell).
-- **The subject:** an **isometric diagram of the real mechanism**, for example the kernel as a slab, containers as cells on it, namespaces as dashed wireframe cages, the process as a yellow core, and syscall sockets as yellow outlines. Faces are engraved with fine lines in three tones.
-- **Callouts:** thin leader lines with a dot and a knee, ending in short uppercase labels (`NAMESPACE pid · net · mnt`). Text is allowed here, but it is technical labelling, not titles.
-- **Primitives** (in `technical.html`):
-  - `P(x,y,z)` isometric projection, with origin `O` and scale `K`;
-  - `box()` for three engraved faces;
-  - `cage()` for a dashed boundary;
-  - `callout()`;
-  - `sheet(part, total, title)`.
+```html
+<script>window.SHEET = { series: 'SERIES NAME', total: N, palette: { …roles… } }</script>
+<script src="../technical/kit.js"></script>
+```
 
-Any future technical series (for example Kubernetes or networking internals) may use this language **with its own palette and accent**, and should add itself to the registry. Architectural or technical: pick per series, never mix inside one.
+**Palette roles**
 
-## 3. Consistency inside a series, contrast between series
+| Role | Use |
+|---|---|
+| `paper` | the sheet |
+| `grid` | the drafting grid |
+| `line` | outlines, leaders, labels |
+| `sub` | secondary labels |
+| `ink` | the darkest fill |
+| `steel` | dark faces and engraving |
+| `fog` | mid faces |
+| `pale` | light faces and tops |
+| `hazard` | the accent, used only on the key element |
+| `hazard2` | the accent's left face |
+| `hazard3` | the accent's right face |
 
-- **Inside a series:** one identity, plus the same horizon, frame and register count across all parts.
-- **Between series:** a different palette, light and structure family. If a new series' contact sheet could be mistaken for an existing one's, change it.
-- The same sun size range.
-- Each part a different structure, but in the same family; for example, all parts of a series could be buildings of one imaginary city.
-- Order follows `seriesOrder` in the posts' front matter.
+**Registry**
+
+| Series | Identity | paper | line | faces (steel · fog · pale) | accent |
+|---|---|---|---|---|---|
+| Docker Containers | graphite and steel on drafting grey, hazard yellow | `#ebe9e3` | `#1b1e23` | `#4c5865` · `#a7b0b9` · `#d3d8dd` | `#f2b134` |
+| Infra Kes7a | umber on cream, rust and copper faces, sun orange | `#f1e4ce` | `#282426` | `#a54829` · `#d4925e` · `#f8efe0` | `#e06d36` |
+| What The Sigma | blueprint: pale lines on deep navy, IBM blue | `#0c1b33` | `#d7e3fa` | `#152846` · `#21396a` · `#2f4f86` | `#78a9ff` |
+
+**A new series** picks a palette that is clearly different from every row (different paper, line and accent family), suited to its subject, and adds itself to this table. Avoid red-and-green pairs and neon "cyber" colours. Unused directions, for example:
+
+- olive and ochre on parchment;
+- plum and rose on grey;
+- charcoal and vermilion on white;
+- indigo and sandstone.
+
+A standalone post (no series) uses `total: 1` and either a series-free palette of its own or the palette of its topic's closest series.
 
 ## 4. Files and commands
 
 ```
 design/covers/
-  STYLE.md            ← this file
-  house/kit.js        ← palette + primitives + frame (do not fork; extend only if every series benefits)
-  house/render.mjs    ← renders any house-style folder
-  _template/print.html← copy this to start a series
-  <series-slug>/print.html
-  <series-slug>/out/  ← covers for planned posts not written yet (NN-<slug>.png)
-  <series-slug>/sheet.png
+  STYLE.md                 ← this file
+  technical/kit.js         ← sheet + projection + primitives (shared)
+  technical/render.mjs     ← renders any technical folder
+  <series-slug>/sheet.html ← SHEET identity + one draw function per part + window.PARTS
+  <series-slug>/out/       ← covers for planned posts not written yet (NN-<slug>.png)
+  <series-slug>/sheet.png  ← contact sheet
+  house/, _template/       ← the earlier architectural language (see §6)
 ```
 
-**New series, or a single post**
+**New series or post**
 
-1. `cp -r design/covers/_template design/covers/<series-slug>`
-2. In its `print.html`:
-   - set `window.COVER` to the new identity, and add that identity to the §2 registry;
-   - write one `function name() { light(...); ... }` per part;
-   - set `window.PARTS = [{ slug: '<post-folder>', draw: name }, ...]` in reading order. For a standalone post, use one part, which gives one register leaf.
-3. Run `node design/covers/house/render.mjs <series-slug>`:
-   - Existing posts get `content/posts/<slug>/featured.png`. Their front matter must say `cover: "./featured.png"`, and the script warns if it doesn't.
-   - Posts not written yet go to `design/covers/<series-slug>/out/`. When a post is created, copy its file to `content/posts/<slug>/featured.png`.
-4. Look at `design/covers/<series-slug>/sheet.png`, then `npm run build` and check `/blog`, `/series/<slug>` and an article in both themes (T toggles; light is the default).
+1. Create `design/covers/<series-slug>/sheet.html`, copying the head of an existing one (the font face, canvas, `window.SHEET`, and the kit script).
+2. Write one `function name() { O = […]; K = …; … }` per part.
+3. Set `window.PARTS = [{ slug: '<post-folder>', part: <seriesOrder>, title: 'SHORT TITLE', note: 'THESIS · LINE', draw: name }, …]`.
+4. Run `node design/covers/technical/render.mjs <series-slug>`:
+   - existing posts get `content/posts/<slug>/featured.png`, and their front matter must say `cover: "./featured.png"` (the script warns if not);
+   - planned posts go to `design/covers/<series-slug>/out/`.
+5. Check `sheet.png`, then `npm run build` and look at `/blog`, `/series/<slug>` and an article at 1440 and 390, in both themes (T toggles; light is the default).
 
-Infra Kes7a's own sources stay in `design/covers/infra-kes7a/` (Astra's original, which `kit.js` was extracted from).
+## 5. Checklist
 
-## 5. Checklist before you finish
-
-- [ ] One metaphor per cover, drawn as a structure. No computers, logos or text.
-- [ ] Five inks only, from this series' own palette (registered in §2 and different from every other series).
-- [ ] `frame(part, total)` with the right count; exactly one `light()`.
-- [ ] Subject on the horizon, inside the safe area (y 107–793, x ≈ 300–1300).
-- [ ] Every plane engraved, and adjacent planes at different angles.
+- [ ] The article's real mechanism, as an isometric diagram; labels are real component names from the article.
+- [ ] The accent is used on exactly one key element (or path).
+- [ ] The series' own palette from §3, with no colours outside it.
+- [ ] `sheet()` with the right part, total, title and note.
+- [ ] Inside the safe area; callouts in columns; leaders don't cross the subject.
+- [ ] Varied layout from the other sheets in the series.
 - [ ] 1600×900 PNG under 400 KB; front matter `cover: "./featured.png"`.
-- [ ] Looks right as a 16:9 card, in the 21:9 series card and in the 16:10 article hero, on cream and on ink.
-- [ ] Faithful to the article: nothing invented.
+- [ ] Looks right as a 16:9 card, a 21:9 series card and a 16:10 hero, on cream and on ink.
+
+## 6. The earlier architectural language (secondary)
+
+Before the technical sheet, covers were "architectural impressions": a low sun behind an engraved building on one horizon (Astra's Infra Kes7a v1, `design/covers/infra-kes7a/print.html`, and the reusable `design/covers/house/kit.js` + `_template/`). It is kept for reference and may only be used for a series where an architectural metaphor clearly serves better, with its own palette (`window.COVER`) and never copying Infra Kes7a's copper-and-sun.
