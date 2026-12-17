@@ -1,11 +1,12 @@
 # Blog covers
 
-Every cover is a **technical sheet**: an isometric engineering drawing of the article's real mechanism, in a palette unique to its series. The specification is [STYLE.md](STYLE.md). See all of them on [the contact sheet](contact-sheet.png).
+Every cover is a **technical sheet**: an engraved engineering drawing of the article's real mechanism (a different kind of view per sheet), in a palette unique to its series. The method and the catalogue of every sheet are in [PAINTER.md](PAINTER.md); the specification is [STYLE.md](STYLE.md). See all of them on [the contact sheet](contact-sheet.png).
 
 | Series | Source | Covers |
 |---|---|---|
 | What The Sigma (7) | `what-the-sigma/sheet.html` | `content/posts/<slug>/featured.png` |
 | Infra Kes7a (6) | `infra-kes7a/sheet.html` | `content/posts/<slug>/featured.png` |
+| Field notes (standalone posts) | `notes/sheet.html` | `content/posts/<slug>/featured.png` |
 | Docker Containers (12) | `docker-containers/sheet.html` | published: `content/posts/<slug>/featured.png`; planned: `docker-containers/out/NN-<slug>.png` |
 
 ## Regenerate

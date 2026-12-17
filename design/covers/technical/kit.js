@@ -198,7 +198,7 @@ function sheet(part, total, title, note) {
 
 window.printPart = (i) => {
   const p = window.PARTS[i]
-  sheet(p.part, SHEET.total || window.PARTS.length, p.title, p.note)
+  sheet(p.part, p.total || SHEET.total || window.PARTS.length, p.title, p.note)
   p.draw()
   return ctx.canvas.toDataURL('image/png').split(',')[1]
 }

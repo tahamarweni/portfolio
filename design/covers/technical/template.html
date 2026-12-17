@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>SERIES NAME · technical sheets</title>
+<!-- Copy to design/covers/<series-slug>/sheet.html, then read design/covers/PAINTER.md. -->
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: one sentence on the palette and why it suits the subject (STYLE.md §3 registry).
+window.SHEET = {
+  series: 'SERIES NAME', total: 1,
+  palette: {
+    paper: '#ecebee', grid: '#dcd8df', line: '#2a2330', sub: '#5e4566',
+    ink: '#2a2330', steel: '#5e4566', fog: '#a993ad', pale: '#ddd5df',
+    hazard: '#d9667f', hazard2: '#bf4f68', hazard3: '#963a50',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// ---------- 00 · short name: the mechanism in one sentence ----------
+// View: <section | elevation | plan | radial | instrument | schematic | sequence | anatomy | isometric>
+function first() {
+  // flat views draw in screen units (rect, circle, ring, sector, arc, arrow, dim, wave, tag…);
+  // isometric views set O and K first: O = [800, 470]; K = 0.8
+  circle(800, 420, 160, { fill: C.pale, hatch: [C.fog, 30, 7, 1] })
+  ring(800, 420, 60, 90, { fill: C.hazard })
+  callout([960, 420], [1150, 300], 'NAME  real detail')
+}
+
+window.PARTS = [
+  { slug: 'post-folder-name', part: 0, title: 'SHORT TITLE', note: 'THE THESIS · IN A LINE', draw: first },
+]
+</script>

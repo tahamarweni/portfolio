@@ -1,15 +1,17 @@
 ---
 name: blog-cover
-description: Make or replace the cover image of a blog post or series on this portfolio. Use whenever a new post or series is added, or someone asks for blog/series cover art, a featured image or a thumbnail. Every cover is a "technical sheet" (an engineering drawing of the article's real mechanism (section, elevation, plan, radial, instrument, schematic or isometric: a different view per sheet), with callouts and a title block) in a palette unique to its series.
+description: Paint the cover/banner of a blog post or series on this portfolio. Use whenever a post or series is added or changed, or someone asks for a blog cover, banner, featured image or thumbnail (e.g. "make the cover for <post>", "/blog-cover <post-folder>"). Every cover is a unique "technical sheet": an engraved engineering drawing of the article's real mechanism, each sheet a different kind of view (section, elevation, plan, radial, instrument, schematic, sequence, anatomy, isometric), in a palette unique to its series.
+argument-hint: "<post-folder> [more post folders…]"
 ---
 
-# Blog cover art
+# Blog cover painter
 
-1. Read `design/covers/STYLE.md` completely. It is the specification: method, sheet, primitives, the palette registry and the checklist.
-2. Study the three reference sheets it lists, and their sources (`design/covers/<series>/sheet.html`).
-3. Read each article and write its central mechanism in one sentence before drawing.
-4. For a new series, pick a palette that differs from every registry row and add it to STYLE.md §3. Create `design/covers/<series-slug>/sheet.html` and draw with `design/covers/technical/kit.js`.
-5. Render with `node design/covers/technical/render.mjs <series-slug>`, check the contact sheet, fix, and re-render.
-6. Make sure the front matter has `cover: "./featured.png"`, then run `npm run build` and screenshot `/blog`, `/series/<slug>` and one article at 1440 and 390 in both themes.
+Arguments: one or more post folders under `content/posts/`. If none are given, find posts whose `featured.png` is missing or whose `cover:` is not `./featured.png`, and confirm the list with the owner.
 
-Never use AI image generators, stock images or logos. Labels are real component names from the article; invent nothing.
+1. Read `design/covers/PAINTER.md` (the method, the catalogue of every sheet, and the owner's lessons) and `design/covers/STYLE.md` (the specification), completely.
+2. Open `design/covers/contact-sheet.png` and the source `sheet.html` of the post's series, to match the craft and to avoid repeating a view.
+3. For each post, follow PAINTER.md steps 1–10: read the post, write its mechanism in one sentence, pick the accent element, choose a view the series hasn't used, draw, render with `node design/covers/technical/render.mjs <folder>`, look and fix, and check on the site.
+4. Add every new sheet to the PAINTER.md catalogue (and a new series to the STYLE.md §3 registry).
+5. Report to the owner: the view chosen for each sheet and why, the accent, any wording that isn't from the article, and the path to the PNG.
+
+Never use AI image generators, stock images or logos. Labels are real names from the article; invent nothing.

@@ -4,6 +4,8 @@ Every blog cover on this site, from now on, whatever the topic, is a **technical
 
 **One language, one identity per series.** All series share the sheet and the drawing primitives. Each series has **its own palette**, taken from its subject and its earlier colours, so two series are never mistaken for each other. See the registry in §3.
 
+**Painting a new cover?** Start with [PAINTER.md](PAINTER.md): the step-by-step method, the catalogue of every sheet (so views never repeat), and the owner's lessons.
+
 **Reference sheets** (look at them first):
 
 | Series | Reference | Source |
@@ -108,15 +110,15 @@ A series sets its identity at the top of its `sheet.html`, before loading the ki
 | Docker Containers | graphite and steel on drafting grey, hazard yellow | `#ebe9e3` | `#1b1e23` | `#4c5865` · `#a7b0b9` · `#d3d8dd` | `#f2b134` |
 | Infra Kes7a | umber on cream, rust and copper faces, sun orange | `#f1e4ce` | `#282426` | `#a54829` · `#d4925e` · `#f8efe0` | `#e06d36` |
 | What The Sigma | blueprint: pale lines on deep navy, IBM blue | `#0c1b33` | `#d7e3fa` | `#152846` · `#21396a` · `#2f4f86` | `#78a9ff` |
+| Field notes (standalone posts, `notes/sheet.html`) | plum and rose on cool grey | `#ecebee` | `#2a2330` | `#5e4566` · `#a993ad` · `#ddd5df` | `#d9667f` |
 
 **A new series** picks a palette that is clearly different from every row (different paper, line and accent family), suited to its subject, and adds itself to this table. Avoid red-and-green pairs and neon "cyber" colours. Unused directions, for example:
 
 - olive and ochre on parchment;
-- plum and rose on grey;
 - charcoal and vermilion on white;
 - indigo and sandstone.
 
-A standalone post (no series) uses `total: 1` and either a series-free palette of its own or the palette of its topic's closest series.
+A standalone post (no series) goes in `design/covers/notes/sheet.html` (FIELD NOTES) with `total: 1` on its PARTS entry. A new series starts from `design/covers/technical/template.html`.
 
 ## 4. Files and commands
 
