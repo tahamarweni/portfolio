@@ -52,5 +52,139 @@ function layers() {
   callout(P(-170, -130, 18), [600, 300], 'FAILOVER  standby fronts', 'left')
 }
 
-window.PARTS = [{ slug: 'red-team-infra-overview', part: 0, title: 'THE LAYERS', note: 'MULTI-CLOUD · IAC · FAILOVER', draw: layers }]
+// ---- small screen-space helpers shared by the sheets below ----
+const WORK = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
+const DIM = { top: C.pale, left: C.fog, right: C.steel }
+function lock(sx, sy, c = C.hazard, open = false) {
+  return // icons are off-style (STYLE.md: no padlocks); the leg's colour and dash carry the meaning
+
+  ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 2.6; ctx.lineJoin = 'round'
+  ctx.strokeRect(sx - 9, sy, 18, 13)
+  ctx.beginPath()
+  if (open) ctx.arc(sx + 4, sy, 6, Math.PI, Math.PI * 2.1); else ctx.arc(sx, sy, 6, Math.PI, 0)
+  ctx.stroke(); ctx.restore()
+}
+function chip(sx, sy, label, on) {
+  const w = 10 + label.length * 8.4 + 18
+  const c = on ? C.hazard : C.sub
+  stroke(poly([[sx, sy], [sx + w, sy], [sx + w, sy + 26], [sx, sy + 26]]), c, 1.5)
+  dot(sx + 13, sy + 13, 3.2, c)
+  text(label, sx + 24, sy + 13, 12, C.line, 'left', 1)
+  return w
+}
+
+// ---------- 01 · the cover story: pick traffic the implant can hide inside ----------
+function scenario() {
+  O = [780, 420]; K = 0.82
+  const opts = ['MS UPDATE', 'WEB BROWSING', 'CLOUD CDN', 'CI/CD']
+  const pick = 0
+  for (let i = 0; i < 4; i++) {
+    const x = -380, y = -300 + i * 118
+    if (i === pick) live(x, y, 0, 165, 92, 30); else box(x, y, 0, 165, 92, 13, DIM)
+    const c = P(x + 82, y + 46, (i === pick ? 30 : 13) + 1)
+    text(opts[i], c[0], c[1], 12, i === pick ? C.line : C.sub, 'center', 1)
+  }
+  // the implant wears the chosen profile, then its callback joins a lane of ordinary traffic
+  box(170, -70, 0, 95, 110, 80, WORK)
+  live(182, -58, 80, 40, 40, 18)
+  route([[-298, -255, 36], [-40, -150, 20], [216, -40, 86]])
+  for (let i = 0; i < 6; i++) {
+    const x = 40 + i * 74
+    if (i === 3) live(x, 250, 0, 48, 48, 26); else box(x, 250, 0, 48, 48, 22, DIM)
+  }
+  path([P(218, 92, 80), P(216, 250, 26)], C.line, 1.4, [3, 6])
+  callout(P(-298, -254, 30), [440, 195], 'PICKED  replicate its headers', 'left')
+  callout(P(265, -70, 80), [1150, 330], 'IMPLANT  mimics chosen traffic')
+  callout(P(290, 274, 26), [1150, 560], 'BLEND IN  one flow among many')
+}
+
+// ---------- 02 · the domain name: aged, categorised, trusted ----------
+function domains() {
+  O = [870, 455]; K = 0.8
+  box(-410, -45, 0, 88, 98, 62, WORK)                                     // implant
+  live(-190, -55, 0, 150, 120, 42)                                         // the domain name (hero)
+  box(120, -45, 0, 90, 100, 54, WORK)                                      // DNS resolve
+  box(315, -50, 0, 95, 110, 86, WORK)                                      // redirector
+  route([[-366, 4, 62], [-115, 5, 42], [165, 5, 54], [362, 5, 86]])
+  // the categorisation trick: a scanner is proxied to a trusted site
+  box(-130, 250, 0, 80, 80, 46, DIM)
+  path([P(-115, 50, 42), P(-90, 250, 46)], C.sub, 1.4, [4, 6])
+  // the domain's trust profile, clear of the note
+  const px = 140, py = 320
+  text('TRUST PROFILE', px, py - 20, 11, C.sub, 'left', 2)
+  chip(px, py, 'AGED', true); chip(px, py + 34, 'CATEGORISED', true); chip(px, py + 68, 'GOOD REPUTATION', true)
+  seg([px + 150, py + 17], P(-190, 30, 42), C.line, 1.1)
+  callout(P(-410, -45, 62), [330, 160], 'IMPLANT  callback', 'left')
+  callout(P(-190, -55, 42), [330, 230], 'DOMAIN NAME  what the implant calls', 'left')
+  callout(P(165, -45, 54), [1160, 290], 'DNS  resolves to the next hop')
+  callout(P(410, -50, 86), [1160, 380], 'REDIRECTOR  filter → forward')
+  callout(P(-90, 320, 46), [600, 660], 'CATEGORY TRICK  proxy scanner → trusted site', 'left')
+}
+
+// ---------- 03 · cloudfront: two legs, the redirector hidden behind the edge ----------
+function cloudfront() {
+  O = [820, 430]; K = 0.8
+  box(-430, -45, 0, 90, 100, 60, WORK); live(-420, -34, 60, 30, 30, 18)   // implant
+  box(-150, -80, 0, 150, 160, 128, WORK)                                   // cloudfront edge
+  cage(150, -70, 0, 270, 180, 170)                                         // isolated network
+  box(175, -55, 0, 95, 110, 70, WORK)                                      // redirector
+  box(320, -60, 0, 95, 115, 108, WORK); live(355, -18, 108, 30, 30, 20)    // c2
+  // view-to-edge: the public leg the defender sees (accent); edge-to-origin: hidden
+  route([[-385, 5, 60], [-75, 0, 128]], C.hazard, 2.6, [10, 7])
+  route([[-75, 0, 128], [222, 0, 70], [367, 0, 108]], C.sub, 2.2, [8, 7])
+  lock(...P(-230, 2, 100), C.hazard); lock(...P(50, 0, 150), C.sub)
+  callout(P(-75, 0, 128), [1150, 165], 'CLOUDFRONT  reverse proxy · acm cert')
+  callout(P(50, 0, 150), [1150, 255], 'EDGE → ORIGIN  + custom header')
+  callout(P(222, -55, 70), [1150, 345], 'REDIRECTOR  ip hidden')
+  callout(P(415, -60, 108), [1150, 435], 'C2  isolated')
+  callout(P(-230, 2, 100), [430, 250], 'DEFENDER SEES  *.cloudfront.net', 'left')
+  callout(P(-385, -45, 60), [430, 540], 'IMPLANT  view-to-edge tls', 'left')
+}
+
+// ---------- 04 · cloudflare: flexible vs full (strict) ----------
+function cloudflare() {
+  O = [560, 300]; K = 0.74
+  const row = (y, on, leg2open) => {
+    const c = on ? C.hazard : C.sub
+    box(-40, y, 0, 80, 90, 54, on ? WORK : DIM)                 // implant
+    box(230, y - 10, 0, 100, 110, 72, on ? WORK : DIM)          // cloudflare
+    box(520, y, 0, 85, 95, 58, on ? WORK : DIM)                 // redirector
+    route([[10, y + 45, 54], [280, y + 45, 72]], c, 2.4, [9, 7])
+    route([[280, y + 45, 72], [562, y + 45, 58]], c, 2.4, leg2open ? [3, 6] : [9, 7])
+    lock(...P(130, y + 45, 68), c); lock(...P(410, y + 45, 68), c, leg2open)
+  }
+  row(-250, false, true)   // flexible: second leg plaintext (rejected)
+  row(170, true, false)    // full strict: both legs encrypted (chosen)
+  callout(P(280, -260, 90), [1180, 210], 'FLEXIBLE  edge → origin in clear')
+  callout(P(410, -205, 70), [1180, 300], 'PLAINTEXT LEG  not us')
+  callout(P(280, 160, 90), [1180, 470], 'FULL (STRICT)  encrypted end to end')
+  callout(P(-40, 260, 54), [470, 600], 'DNS  nameservers → cloudflare', 'left')
+}
+
+// ---------- 05 · gcp: the mandatory load balancer ----------
+function gcp() {
+  O = [820, 450]; K = 0.8
+  box(-430, -45, 0, 90, 100, 60, WORK)                                     // implant
+  live(-420, -34, 60, 40, 40, 16)                                          // malleable profile
+  box(-200, -60, 0, 110, 120, 96, WORK)                                    // google cdn
+  live(10, -45, 0, 95, 100, 64)                                            // load balancer (the insert)
+  cage(200, -70, 0, 270, 185, 165)                                         // isolated network
+  box(225, -55, 0, 95, 110, 72, WORK)                                      // redirector
+  box(370, -60, 0, 95, 115, 104, WORK); live(405, -18, 104, 30, 30, 20)    // c2
+  route([[-385, 5, 60], [-145, 5, 96], [57, 5, 64], [272, 5, 72], [417, 5, 104]])
+  callout(P(-385, -45, 60), [430, 180], 'IMPLANT  malleable c2 profile', 'left')
+  callout(P(-145, -60, 96), [430, 260], 'GOOGLE CDN  edge', 'left')
+  callout(P(57, -45, 64), [1150, 260], 'LOAD BALANCER  mandatory hop')
+  callout(P(272, -55, 72), [1150, 360], 'REDIRECTOR')
+  callout(P(465, -60, 104), [1150, 440], 'C2  isolated')
+}
+
+window.PARTS = [
+  { slug: 'red-team-infra-overview', part: 0, title: 'THE LAYERS', note: 'MULTI-CLOUD · IAC · FAILOVER', draw: layers },
+  { slug: 'red-team-scenario', part: 1, title: 'THE COVER STORY', note: 'PICK CONVINCING TRAFFIC', draw: scenario },
+  { slug: 'red-team-domain-names', part: 2, title: 'THE DOMAIN NAME', note: 'NO FRESH DOMAINS', draw: domains },
+  { slug: 'domain-fronting-cloudfront', part: 3, title: 'CLOUDFRONT', note: 'TWO LEGS · ONE HIDDEN', draw: cloudfront },
+  { slug: 'domain-fronting-cloudflare', part: 4, title: 'CLOUDFLARE', note: 'FLEXIBLE VS FULL STRICT', draw: cloudflare },
+  { slug: 'domain-fronting-gcp', part: 5, title: 'GCP', note: 'CDN + LOAD BALANCER', draw: gcp },
+]
 </script>

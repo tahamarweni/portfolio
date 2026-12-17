@@ -2,7 +2,7 @@
 title: "Two Pipelines, One Choice: Converting Sigma to QRadar AQL"
 date: "2026-08-26T13:28:07.000Z"
 summary: "IBM's pySigma backend ships two conversion pipelines with very different trade-offs, and one of them fails open. Here's how the converter picks, and what it records."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["sigma", "aql", "qradar", "pysigma", "ibm", "detection-as-code", "conversion", "payload-scan", "performance", "siem", "blue-team", "mitre-attack", "threat-detection"]
 series: "what-the-sigma"
 seriesOrder: 2

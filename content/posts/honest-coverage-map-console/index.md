@@ -2,7 +2,7 @@
 title: "An Honest Coverage Map (and a Console That Never Makes Up a Number)"
 date: "2026-09-07T13:28:07.000Z"
 summary: "Folding conversion, deployment and validation into one ATT&CK Navigator layer with two status rules that keep it from lying, plus a Carbon console over the same files."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["mitre-attack", "attack-navigator", "qradar", "detection-as-code", "coverage", "ibm-carbon", "react", "typescript", "ci-cd", "sigma", "blue-team", "soc", "data-visualization"]
 series: "what-the-sigma"
 seriesOrder: 6

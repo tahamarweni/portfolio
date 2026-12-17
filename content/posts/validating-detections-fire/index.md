@@ -2,7 +2,7 @@
 title: "Proving a Detection Actually Fires"
 date: "2026-09-04T13:28:07.000Z"
 summary: "Simulate the attack with Atomic Red Team, then re-run the rule's own converted query over the attack window and ask it directly whether it matched. not_triggered is the honest answer."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["atomic-red-team", "mitre-attack", "qradar", "ariel", "detection-as-code", "validation", "sysmon", "sigma", "aql", "purple-team", "blue-team", "threat-emulation", "dfir"]
 series: "what-the-sigma"
 seriesOrder: 5

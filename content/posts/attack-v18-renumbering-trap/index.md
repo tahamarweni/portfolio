@@ -2,7 +2,7 @@
 title: "The ATT&CK v18 Renumbering Trap That Fakes Coverage Gaps"
 date: "2026-08-29T13:28:07.000Z"
 summary: "ATT&CK v18 split defense-evasion and renumbered techniques. Any coverage tool with the old IDs baked in now reports gaps that don't exist. Here's the fix."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["mitre-attack", "attack-v18", "sigma", "atomic-red-team", "detection-as-code", "defense-evasion", "taxonomy", "coverage", "blue-team", "soc", "threat-detection", "dfir"]
 series: "what-the-sigma"
 seriesOrder: 3

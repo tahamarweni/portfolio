@@ -61,5 +61,163 @@ function pipeline() {
   callout(P(-470, 70, 8), [380, 560], 'FILES ON DISK  manifest · state', 'left')
 }
 
-window.PARTS = [{ slug: 'what-the-sigma-detection-as-code', part: 0, title: 'THE PIPELINE', note: 'TRANSLATION IS SOLVED · TRUST IS NOT', draw: pipeline }]
+const STD = () => ({ top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink })
+const LIVE = { top: C.hazard, left: C.hazard2, right: C.hazard3 }
+// a thin plate on a plane (an endpoint, a file slot, a cell)
+const plate = (x, y, z, w, d, s = {}) => box(x, y, z, w, d, 8, { top: C.steel, left: C.fog, right: C.ink, ...s })
+
+// ---------- 01 · phase zero: a prober asks the live API, through one door ----------
+function probe() {
+  O = [760, 480]; K = 0.82
+  // QRadar: the live instance being interrogated
+  box(150, -220, 0, 170, 320, 150, STD())
+  // its endpoints, one plate per question
+  const eps = [-200, -125, -50, 25]
+  for (const [k, y] of eps.entries()) plate(30, y, 0, 80, 55, k === 0 ? LIVE : {})
+  // the prober and the single client every call goes through
+  box(-430, -60, 0, 100, 110, 70, STD())
+  box(-250, -75, 0, 34, 140, 112, { top: C.pale, left: C.fog, right: C.steel })
+  sheets(-430, 120, 0, 80, 70, 3)
+  // reads: GET sweeps to every endpoint
+  for (const y of eps.slice(1)) route([[-216, -5, 60], [30, y + 27, 8]], C.line, 1.4, [5, 6])
+  // the one write: create a saved search, then delete it
+  route([[-216, -40, 90], [30, -172, 8]], C.line, 2, [10, 7])
+  route([[70, -200, 8], [70, -260, 60], [-120, -260, 60], [-120, -110, 60]], C.sub, 1.4, [3, 6])
+  // the prober's evidence
+  route([[-380, 50, 20], [-390, 120, 20]], C.line, 1.4, [5, 6])
+  callout(P(-400, 50, 35), [370, 300], 'PROBER  src/probe_api.py', 'left')
+  callout(P(-233, -75, 112), [700, 170], 'ONE DOOR  src/qradar_client.py', 'left')
+  callout(P(-350, 190, 10), [420, 640], 'EVIDENCE  phase0-api-probe.json', 'left')
+  callout(P(110, -200, 8), [1150, 220], 'WRITE  saved search · create → delete')
+  callout(P(110, 25, 4), [1150, 560], 'READS  GET · items=0-4')
+  callout(P(320, -100, 110), [1150, 330], 'QRADAR  rest api · sec token')
+}
+
+// ---------- 02 · two pipelines: strict first, fall back on purpose; one fails open ----------
+function pipelines() {
+  O = [790, 470]; K = 0.8
+  sheets(-470, -40, 0, 70, 80, 3)                                     // the Sigma rule
+  box(-330, -60, 0, 80, 120, 90, STD())                               // auto
+  box(-180, -200, 0, 330, 70, 46, STD())                              // fields (strict, fast)
+  box(-180, 90, 0, 330, 70, 46, { top: C.pale, left: C.fog, right: C.steel })  // payload (fallback)
+  cage(60, -200, 46, 70, 70, 60, C.hazard)                            // the log-source condition, dropped
+  sheets(250, -80, 0, 100, 140, 2)                                    // converted/manifest.json
+  route([[-400, 0, 25], [-330, 0, 45]], C.line, 1.4, [5, 6])
+  route([[-250, -30, 50], [-180, -165, 23]], C.line, 1.6, [6, 6])
+  route([[-250, 40, 50], [-180, 125, 23]], C.sub, 1.4, [3, 6])
+  route([[150, -165, 23], [250, -40, 12]], C.line, 1.6, [6, 6])
+  route([[150, 125, 23], [250, 20, 12]], C.line, 1.6, [6, 6])
+  callout(P(-470, 0, 10), [400, 330], 'SIGMA RULE', 'left')
+  callout(P(-290, 0, 90), [450, 200], 'AUTO  fields, then payload', 'left')
+  callout(P(-100, -165, 46), [860, 200], 'FIELDS  strict · fast path')
+  callout(P(-180, 160, 23), [430, 600], 'PAYLOAD  fallback · performance_risk', 'left')
+  callout(P(95, -165, 106), [1150, 330], 'LOGSOURCE  removed · fails open')
+  callout(P(350, -10, 10), [1150, 560], 'MANIFEST  converted/manifest.json')
+}
+
+// ---------- 03 · the v18 renumbering: one tactic split in two, IDs moved ----------
+function renumber() {
+  O = [780, 500]; K = 0.82
+  slab(-470, -120, 0, 150, 240, 14)
+  const old = [-100, -40, 20, 80]
+  for (const [k, y] of old.entries()) plate(-450, y - 10, 14, 110, 50, k === 1 ? { top: C.pale } : {})
+  box(-210, -60, 0, 90, 120, 96, STD())
+  slab(20, -260, 0, 150, 220, 14)
+  slab(20, 40, 0, 150, 220, 14)
+  for (const y of [-240, -180, -120]) plate(40, y, 14, 110, 50)
+  for (const [k, y] of [60, 120, 180].entries()) plate(40, y, 14, 110, 50, k === 0 ? LIVE : {})
+  route([[-340, -25, 20], [-210, -25, 60]], C.line, 2, [8, 6])
+  route([[-120, 0, 60], [40, 85, 22]], C.line, 2, [8, 6])
+  for (const y of [-110, 10, 70]) route([[-340, y + 15, 20], [-210, y * 0.3, 40]], C.sub, 1.2, [3, 6])
+  route([[-120, -30, 60], [40, -185, 22]], C.sub, 1.2, [3, 6])
+  callout(P(-470, -60, 14), [380, 330], 'DEFENSE-EVASION  old ids', 'left')
+  callout(P(-450, -50, 22), [380, 420], 'T1562.001', 'left')
+  callout(P(-165, -60, 96), [660, 180], 'RESOLVER  src/attack.py', 'left')
+  callout(P(170, -200, 14), [1150, 230], 'STEALTH')
+  callout(P(40, 110, 22), [460, 530], 'T1685  disable or modify tools', 'left')
+  callout(P(170, 200, 14), [1150, 560], 'DEFENSE-IMPAIRMENT')
+}
+
+// ---------- 04 · idempotent deploys: identity is the Sigma UUID ----------
+function deploy() {
+  O = [770, 470]; K = 0.82
+  const pin = { top: C.line, left: C.sub, right: C.fog }
+  sheets(-470, -50, 0, 80, 90, 2)
+  box(-440, -20, 14, 22, 22, 14, pin)                                // id: uuid
+  box(-300, -70, 0, 100, 130, 100, STD())                            // deployer
+  sheets(-300, 120, 0, 90, 90, 3)                                    // state/deployments.json
+  box(0, -260, 0, 110, 110, 70, STD())                               // created
+  box(45, -215, 70, 20, 20, 12, pin)
+  box(0, -60, 0, 110, 110, 70, STD())                                // updated: same uuid, new aql
+  live(45, -15, 70, 20, 20, 12)
+  cage(0, 140, 0, 110, 110, 70, C.sub)                               // unchanged: no api call
+  route([[-390, 0, 20], [-300, 0, 50]], C.line, 1.4, [5, 6])
+  route([[-200, -40, 60], [0, -205, 50]], C.line, 1.6, [6, 6])
+  route([[-200, 0, 60], [0, -5, 50]], C.line, 1.6, [6, 6])
+  path([P(-200, 40, 40), P(0, 195, 35)], C.sub, 1.3, [2, 6])
+  route([[-260, 60, 30], [-255, 120, 18]], C.line, 1.4, [5, 6])
+  callout(P(-430, -50, 14), [440, 250], 'SIGMA RULE  id: uuid', 'left')
+  callout(P(-250, -70, 100), [640, 180], 'DEPLOYER  [DaC] namespace', 'left')
+  callout(P(-300, 165, 10), [420, 560], 'STATE  state/deployments.json', 'left')
+  callout(P(110, -205, 40), [1150, 220], 'CREATED')
+  callout(P(110, -5, 40), [1150, 420], 'UPDATED  same uuid, new aql')
+  callout(P(110, 195, 35), [1150, 600], 'UNCHANGED  no api call')
+}
+
+// ---------- 05 · proving it fires: re-run the rule's own query over the attack window ----------
+function fires() {
+  O = [700, 470]; K = 0.82
+  box(-400, 140, 0, 620, 50, 8, { top: C.steel, left: C.fog, right: C.ink })   // the timeline
+  footprint(-250, 140, 8, 300, 50, C.line, 1.6, [6, 5])                         // the attack window
+  box(-430, -100, 0, 100, 100, 80, STD())                            // windows endpoint
+  box(-170, -180, 0, 150, 190, 130, STD())                           // qradar
+  sheets(80, -140, 0, 70, 80, 1)                                     // the rule's own aql
+  box(240, -250, 0, 80, 80, 55, STD())                               // matched events
+  cage(240, -90, 0, 80, 80, 55, C.line)                              // not_triggered
+  route([[-330, -50, 40], [-170, -80, 60]], C.line, 1.6, [6, 6])
+  route([[-20, -100, 70], [80, -100, 10]], C.line, 1.4, [5, 6])
+  route([[115, -60, 5], [115, 165, 8], [-80, 165, 8]], C.hazard, 2.5, [10, 7])
+  route([[150, -120, 10], [240, -210, 25]], C.line, 1.4, [5, 6])
+  route([[150, -80, 10], [240, -50, 25]], C.line, 1.4, [5, 6])
+  callout(P(-380, 0, 40), [360, 310], 'ATOMIC RED TEAM  windows endpoint', 'left')
+  callout(P(-95, -180, 130), [690, 165], 'QRADAR  ariel search', 'left')
+  callout(P(-100, 190, 0), [400, 620], 'ATTACK WINDOW  start → stop', 'left')
+  callout(P(115, -140, 10), [1170, 240], "RULE'S OWN AQL  re-run")
+  callout(P(280, -210, 55), [1170, 360], 'MATCHED EVENTS')
+  callout(P(320, -50, 27), [1170, 620], 'NOT_TRIGGERED  honest result')
+}
+
+// ---------- 06 · the honest map: three phase files fold into one Navigator layer ----------
+function coverage() {
+  O = [720, 500]; K = 0.72
+  const phases = [['manifest', 270], ['deploy', 180], ['validate', 90]]
+  const lit = { manifest: [0, 1, 4, 5, 6, 9, 10, 15], deploy: [0, 5, 6, 9], validate: [0, 6, 9] }
+  for (const [name, z] of phases) {
+    box(-150, -150, z, 300, 300, 10, { top: C.steel, left: C.fog, right: C.ink })
+    const cw = 75
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+      const c = poly([P(-150 + i * cw + 6, -150 + j * cw + 6, z + 10), P(-150 + (i + 1) * cw - 6, -150 + j * cw + 6, z + 10), P(-150 + (i + 1) * cw - 6, -150 + (j + 1) * cw - 6, z + 10), P(-150 + i * cw + 6, -150 + (j + 1) * cw - 6, z + 10)])
+      if (lit[name].includes(i * 4 + j)) fill(c, C.pale); else stroke(c, C.sub, 1)
+    }
+  }
+  matrix(-150, -150, 0, 300, 300, 4, 4, [0, 6, 9])
+  for (const [x, y] of [[-150, -150], [150, -150], [150, 150], [-150, 150]]) seg(P(x, y, 270), P(x, y, 10), C.sub, 1, [2, 5])
+  box(290, -80, 0, 120, 160, 100, STD())                             // the carbon console
+  route([[290, 0, 60], [150, 0, 40]], C.line, 1.4, [5, 6])
+  callout(P(-150, 150, 280), [440, 240], 'MANIFEST.JSON  convert', 'left')
+  callout(P(-150, 150, 190), [440, 330], 'DEPLOYMENTS.JSON  deploy', 'left')
+  callout(P(-150, 150, 100), [440, 420], 'VALIDATION.JSON  validate', 'left')
+  callout(P(0, 150, 10), [440, 600], 'NAVIGATOR LAYER  best status wins', 'left')
+  callout(P(350, -80, 100), [1060, 260], 'CONSOLE  same files')
+}
+
+window.PARTS = [
+  { slug: 'what-the-sigma-detection-as-code', part: 0, title: 'THE PIPELINE', note: 'TRANSLATION IS SOLVED · TRUST IS NOT', draw: pipeline },
+  { slug: 'qradar-api-phase-zero', part: 1, title: 'PHASE 0 · API PROBE', note: "DON'T ASSUME THE API", draw: probe },
+  { slug: 'sigma-to-aql-two-pipelines', part: 2, title: 'TWO PIPELINES', note: 'STRICT FIRST · FALL BACK ON PURPOSE', draw: pipelines },
+  { slug: 'attack-v18-renumbering-trap', part: 3, title: 'ATT&CK V18', note: 'RENUMBERED, NOT RELABELLED', draw: renumber },
+  { slug: 'deploying-detections-idempotence', part: 4, title: 'IDEMPOTENT DEPLOY', note: 'IDENTITY IS THE SIGMA UUID', draw: deploy },
+  { slug: 'validating-detections-fire', part: 5, title: 'DOES IT FIRE', note: 'ASK THE DETECTION ITSELF', draw: fires },
+  { slug: 'honest-coverage-map-console', part: 6, title: 'COVERAGE MAP', note: "BEST STATUS WINS · DRY RUNS DON'T COUNT", draw: coverage },
+]
 </script>

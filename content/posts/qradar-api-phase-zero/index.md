@@ -2,7 +2,7 @@
 title: "Phase 0: Interrogating QRadar's API Before You Trust It"
 date: "2026-08-23T13:28:07.000Z"
 summary: "Don't assume what a SIEM's REST API can do. Write a prober that asks the live instance, and let the answer shape the architecture."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["qradar", "rest-api", "sigma", "aql", "detection-as-code", "siem", "ariel", "saved-searches", "cre-rules", "ibm", "blue-team", "phase-zero", "architecture"]
 series: "what-the-sigma"
 seriesOrder: 1

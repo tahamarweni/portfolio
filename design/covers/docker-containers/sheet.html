@@ -35,5 +35,246 @@ function namespaces() {
   callout(P(40, 200, 34), [330, 640], 'EMPTY SLOT', 'left')
 }
 
-window.PARTS = [{ slug: 'containers', part: 2, title: 'NAMESPACES', note: 'ONE KERNEL · MANY VIEWS', draw: namespaces }]
+
+// ---------- helpers for this series ----------
+const S = { top: C.pale, left: C.fog, leftHatch: C.steel, right: C.steel, rightHatch: C.ink }
+const PLATE = { top: C.pale, topHatch: C.fog, left: C.fog, right: C.steel }
+// a dashed boundary with its own weight (the kit's cage is always 1.4)
+function cageW(x, y, z, w, d, h, c, wid = 2.2) {
+  const t = [P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)]
+  stroke(poly(t), c, wid, [8, 6])
+  for (const [a, b] of [[x + w, y], [x + w, y + d], [x, y + d]]) seg(P(a, b, z), P(a, b, z + h), c, wid, [8, 6])
+  seg(P(x + w, y, z), P(x + w, y + d, z), c, wid, [8, 6]); seg(P(x, y + d, z), P(x + w, y + d, z), c, wid, [8, 6])
+}
+// a vertical alignment line between exploded layers
+const plumb = (x, y, z1, z2) => seg(P(x, y, z1), P(x, y, z2), C.sub, 1.1, [3, 5])
+// a cable between two isometric points, a dot at each end (a veth pair, a wire)
+function cable(a, b, c = C.line, w = 2) { const A = P(...a), B = P(...b); seg(A, B, c, w); dot(A[0], A[1], 3.5, c); dot(B[0], B[1], 3.5, c) }
+
+// ---------- 00 · the map: metal → hypervisor → kernel → containers → pods ----------
+function overview() {
+  O = [690, 528]; K = 0.74
+  slab(-150, -150, 0, 300, 300, 22)                                              // bare metal
+  for (const [x, y] of [[150, -150], [150, 150], [-150, 150]]) plumb(x, y, 22, 84)
+  box(-150, -150, 84, 300, 300, 12, { top: C.fog, topHatch: C.steel, left: C.steel, right: C.ink }) // hypervisor
+  for (const [x, y] of [[150, -150], [150, 150], [-150, 150]]) plumb(x, y, 96, 158)
+  slab(-150, -150, 158, 300, 300, 22)                                            // kernel
+  for (const [x, y] of [[140, -140], [140, 140], [-140, 140]]) plumb(x, y, 180, 248)
+  for (const [x, y] of [[-140, -140], [10, -140], [-140, 10], [10, 10]]) box(x, y, 248, 130, 130, 44, S)
+  cageW(-150, -150, 248, 300, 150, 78, C.hazard)                                // a pod: two containers, one network
+  callout(P(150, -150, 11), [1110, 560], 'BARE METAL  cpu · memory · disk')
+  callout(P(150, -150, 90), [1110, 480], 'HYPERVISOR  virtual machines')
+  callout(P(150, -150, 169), [1110, 400], 'KERNEL  shared by containers')
+  callout(P(140, 10, 270), [1110, 320], 'CONTAINERS  isolated processes')
+  callout(P(150, -150, 326), [1110, 240], 'POD  containers sharing a network')
+}
+
+// ---------- 01 · virtual machines: a kernel of one's own ----------
+function vms() {
+  O = [690, 455]; K = 0.8
+  slab(-270, -140, 0, 540, 280, 24)                                              // hardware
+  live(-250, -120, 24, 500, 240, 14)                                             // hypervisor
+  for (const x0 of [-230, 30]) {
+    slab(x0, -100, 38, 200, 200, 16)                                             // guest kernel
+    box(x0, -100, 54, 200, 200, 66, S)                                           // guest OS
+    box(x0 + 65, -35, 120, 70, 70, 40, { top: C.pale, left: C.fog, right: C.steel }) // application
+    cage(x0 - 10, -110, 38, 220, 220, 146)
+  }
+  callout(P(240, -110, 184), [1110, 230], 'VIRTUAL MACHINE  full stack')
+  callout(P(165, -35, 150), [1110, 300], 'APPLICATION')
+  callout(P(230, -100, 46), [1110, 440], 'GUEST KERNEL  one per vm')
+  callout(P(250, -120, 31), [1110, 520], 'HYPERVISOR  kvm · qemu')
+  callout(P(270, 0, 12), [1110, 600], 'HARDWARE  vt-x · amd-v')
+}
+
+// ---------- 03 · cgroups: fences have meters ----------
+function cgroups() {
+  O = [720, 470]; K = 0.8
+  slab(-330, -110, 0, 660, 220, 24)                                              // the kernel
+  const cells = [[-300, 110, 'cpu'], [-90, 170, 'mem'], [120, 64, 'pids']]
+  for (const [x, h, k] of cells) {
+    footprint(x, -80, 24, 180, 160, C.sub, 1.2, [3, 5])
+    if (k === 'mem') live(x + 10, -70, 24, 160, 140, h)                          // memory at its limit
+    else box(x + 10, -70, 24, 160, 140, h, S)
+    cageW(x, -80, 24, 180, 160, 170, C.line, 1.4)                                // the limit
+  }
+  callout(P(-290, 60, 80), [430, 470], 'CPU  throttled at cpu.max', 'left')
+  callout(P(90, -80, 194), [1120, 220], 'MEMORY  at memory.max → oom kill')
+  callout(P(300, -80, 194), [1120, 300], 'LIMIT  pids.max · memory.max · cpu.max')
+  callout(P(290, -10, 88), [1120, 430], 'PIDS  below the fence')
+  callout(P(330, 0, 12), [1120, 530], 'CGROUP V2  enforced by the kernel')
+}
+
+// ---------- 04 · image layers: built in strata, merged on read ----------
+function layers() {
+  O = [820, 520]; K = 0.78
+  const x0 = -400, y0 = -110, w = 230, d = 230
+  for (const z of [0, 52, 104]) {
+    box(x0, y0, z, w, d, 14, PLATE)
+    for (const [x, y] of [[x0 + w, y0], [x0 + w, y0 + d], [x0, y0 + d]]) plumb(x, y, z + 14, z + 52)
+  }
+  live(x0, y0, 156, w, d, 8)                                                     // the writable layer
+  box(80, -90, 0, 220, 220, 150, S)                                              // the merged view
+  route([[x0 + w, y0 + 40, 90], [80, -40, 110]], C.line, 1.6, [6, 6])
+  callout(P(x0, y0 + d, 7), [430, 600], 'LAYER  base image', 'left')
+  callout(P(x0, y0 + d, 59), [430, 540], 'LAYER  read-only', 'left')
+  callout(P(x0, y0 + d, 111), [430, 480], 'LAYER  read-only', 'left')
+  callout(P(x0, y0 + d, 160), [430, 420], 'WRITABLE LAYER  per container', 'left')
+  callout(P(x0 + w, y0, 164), [1130, 200], 'DIGEST  sha256 per layer')
+  callout(P(300, -90, 120), [1130, 300], 'MERGED VIEW  overlayfs')
+  callout(P(300, 40, 40), [1130, 520], 'LOWERDIR · UPPERDIR  one root')
+}
+
+// ---------- 05 · the Dockerfile: a build line, then a small image ----------
+function dockerfile() {
+  O = [820, 590]; K = 0.8
+  cage(-400, -120, 0, 290, 240, 210, C.steel)                                    // stage 1: build
+  for (const z of [0, 46, 92]) box(-380, -100, z, 250, 200, 14, PLATE)
+  box(-330, -50, 106, 150, 100, 46, S)                                           // toolchain
+  live(-275, -20, 152, 40, 40, 30)                                               // the artifact
+  cage(60, -100, 0, 240, 200, 150, C.line)                                       // stage 2: runtime
+  box(80, -80, 0, 200, 160, 14, PLATE)
+  box(80, -80, 46, 200, 160, 14, PLATE)
+  footprint(160, -20, 60, 40, 40, C.hazard, 2.5)
+  route([[-255, 0, 182], [-70, -10, 200], [180, 0, 60]], C.hazard, 2.5, [10, 7])
+  callout(P(-130, -100, 7), [450, 650], 'FROM · RUN · COPY  one layer each', 'left')
+  callout(P(-380, 100, 99), [450, 560], 'BUILD TOOLS  left behind', 'left')
+  callout(P(-110, -120, 210), [1130, 220], 'STAGE 1  build')
+  callout(P(-70, -10, 200), [1130, 300], 'COPY --from  the artifact only')
+  callout(P(300, -100, 150), [1130, 380], 'STAGE 2  runtime image')
+  callout(P(280, -80, 53), [1130, 540], 'USER  non-root')
+}
+
+// ---------- 06 · networking: a cable per container, one bridge, one gate ----------
+function networking() {
+  O = [740, 470]; K = 0.66
+  slab(-330, -230, 0, 660, 460, 22)                                              // the host
+  const cs = [[-300, -200], [-300, -45], [-300, 110]]
+  for (const [x, y] of cs) box(x, y, 22, 100, 90, 70, S)                          // containers
+  box(-60, -60, 22, 120, 120, 34, { top: C.fog, topHatch: C.steel, left: C.steel, right: C.ink }) // docker0
+  for (const [x, y] of cs) cable([x + 100, y + 45, 40], [-60, Math.max(-50, Math.min(50, y + 45)), 34], C.pale)
+  box(140, -70, 22, 80, 140, 56, S)                                              // NAT (iptables)
+  box(300, -30, 22, 30, 60, 40, { top: C.pale, left: C.fog, right: C.steel })    // host interface
+  route([[470, 0, 50], [330, 0, 42], [220, 0, 50], [60, 0, 40], [-200, 0, 56]])
+  callout(P(-300, 200, 50), [430, 600], 'CONTAINER  eth0', 'left')
+  callout(P(-200, 155, 62), [430, 520], 'VETH PAIR  one end each side', 'left')
+  callout(P(60, -60, 34), [1130, 220], 'BRIDGE  docker0')
+  callout(P(220, -70, 60), [1130, 300], 'NAT  iptables masquerade')
+  callout(P(330, 30, 30), [1130, 480], 'HOST PORT  published with -p')
+}
+
+// ---------- 07 · runtimes: who actually runs it ----------
+function runtimes() {
+  O = [830, 600]; K = 0.8
+  const m = [
+    [-50, -360, 150, 50, 50, 50, 'live'],   // the process
+    [-70, -250, 110, 90, 90, 40],           // runc
+    [-70, -130, 70, 90, 90, 40],            // shim
+    [-90, -10, 30, 130, 120, 50],           // containerd
+    [-90, 140, 0, 140, 130, 60],            // dockerd
+  ]
+  const c = ([x, y, z, w, d, h]) => [x + w / 2, y + d / 2, z + h / 2]
+  for (let i = 0; i < m.length - 1; i++) seg(P(...c(m[i])), P(...c(m[i + 1])), C.line, 2.4)
+  for (const [x, y, z, w, d, h, k] of m) {
+    if (z) { plumb(x + w, y, 0, z); plumb(x + w, y + d, 0, z); plumb(x, y + d, 0, z); footprint(x, y, 0, w, d, C.sub, 1.1, [3, 5]) }
+    if (k) live(x, y, z, w, d, h); else box(x, y, z, w, d, h, S)
+  }
+  callout(P(0, -360, 200), [1130, 200], 'PROCESS  the container')
+  callout(P(20, -250, 150), [1130, 280], 'RUNC  oci runtime · exits')
+  callout(P(20, -130, 110), [1130, 360], 'SHIM  one per container')
+  callout(P(-90, 50, 50), [420, 480], 'CONTAINERD  images · lifecycle', 'left')
+  callout(P(-90, 230, 30), [420, 600], 'DOCKERD  the api you talk to', 'left')
+}
+
+// ---------- 08 · kubernetes: when one host is not enough ----------
+function cluster() {
+  O = [760, 470]; K = 0.72
+  slab(-400, -260, 0, 240, 360, 22)                                              // control plane
+  box(-380, -40, 22, 90, 90, 50, S)                                              // scheduler
+  box(-270, -40, 22, 90, 90, 40, S)                                              // controllers
+  box(-380, -230, 22, 90, 90, 64, S)                                             // etcd
+  live(-270, -230, 22, 90, 90, 80)                                               // api server
+  const nodes = [[20, -320], [20, -110], [20, 100]]
+  for (const [x, y] of nodes) {
+    slab(x, y, 0, 260, 170, 18)
+    box(x + 20, y + 20, 18, 60, 60, 40, S)                                       // kubelet
+    box(x + 20, y + 100, 18, 60, 50, 26, S)                                      // kube-proxy
+    for (const k of [0, 1]) box(x + 110 + k * 70, y + 30, 18, 55, 110, 60, { top: C.pale, left: C.fog, right: C.steel })
+  }
+  for (const [x, y] of nodes) path([P(-180, -185, 102), P(x + 50, y + 50, 58)], C.hazard, 2, [9, 6])
+  callout(P(-225, -230, 102), [600, 180], 'API SERVER  everything talks here', 'left')
+  callout(P(-380, -150, 60), [360, 330], 'ETCD  cluster state', 'left')
+  callout(P(-380, 30, 45), [360, 560], 'SCHEDULER · CONTROLLERS', 'left')
+  callout(P(80, -300, 58), [1130, 220], 'KUBELET  one per node')
+  callout(P(280, -110, 9), [1130, 420], 'NODE  container runtime')
+  callout(P(250, 130, 78), [1130, 600], 'PODS')
+}
+
+// ---------- 09 · workloads: desired state, one pod being replaced ----------
+function workloads() {
+  O = [720, 440]; K = 0.8
+  cage(-290, -120, 0, 580, 190, 190, C.sub)                                      // the Deployment
+  const xs = [-270, -130, 10, 150]
+  for (const [i, x] of xs.entries()) {
+    footprint(x, -100, 0, 110, 150, C.sub, 1.2, [3, 5])
+    if (i === 2) cageW(x, -100, 0, 110, 150, 90, C.steel, 1.6)                   // terminating
+    else box(x, -100, 0, 110, 150, 90, S)
+  }
+  live(30, -80, 150, 70, 110, 60)                                                // its replacement
+  route([[65, -25, 150], [65, -25, 96]], C.hazard, 2.5, [6, 5])
+  box(-200, 150, 0, 400, 70, 26, { top: C.fog, topHatch: C.steel, left: C.steel, right: C.ink }) // Service
+  for (const x of xs) seg(P(x + 55, 150, 26), P(x + 55, 50, 0), C.line, 1.2, [4, 4])
+  callout(P(290, -120, 190), [1120, 220], 'DEPLOYMENT  desired state')
+  callout(P(100, -80, 210), [1120, 300], 'POD  replacement')
+  callout(P(120, -100, 60), [1120, 380], 'POD  terminating')
+  callout(P(260, -100, 45), [1120, 460], 'REPLICASET  desired count')
+  callout(P(200, 185, 13), [1120, 580], 'SERVICE  stable endpoint')
+}
+
+// ---------- 10 · hardening: walls have doors ----------
+function hardening() {
+  O = [720, 470]; K = 0.78
+  box(-290, -290, 0, 580, 580, 20, PLATE)
+  const rings = [[520, 40, C.sub, 1.4], [400, 80, C.steel, 1.8], [290, 120, C.line, 2], [190, 160, C.line, 2.2]]
+  for (const [sz, h, c, w] of rings) { const q = -sz / 2; footprint(q, q, 20, sz, sz, c, w); cageW(q, q, 20, sz, sz, h, c, w) }
+  box(-60, -60, 20, 120, 120, 90, S)                                             // the container
+  live(-20, -20, 110, 40, 40, 26)                                                // the process
+  callout(P(260, -260, 60), [1130, 520], 'ADMISSION  policy as code')
+  callout(P(200, -200, 100), [1130, 430], 'RBAC  who may ask')
+  callout(P(145, -145, 140), [1130, 340], 'CAPABILITIES  dropped')
+  callout(P(95, -95, 180), [1130, 250], 'SECCOMP  syscall filter')
+  callout(P(20, -20, 130), [1130, 170], 'PROCESS  rootless')
+}
+
+// ---------- 11 · gitops: the repository is the truth ----------
+function gitops() {
+  O = [760, 450]; K = 0.92
+  for (let i = 0; i < 4; i++) box(-400 + i * 5, -60 - i * 5, i * 14, 120, 120, 6, { top: C.line, left: C.sub, right: C.fog }) // commits
+  box(-130, -60, 0, 110, 110, 90, S)                                             // the reconciler
+  slab(100, -140, 0, 280, 260, 20)                                               // the cluster
+  for (const [x, y] of [[130, -110], [250, -110], [130, 10], [250, 10]]) box(x, y, 20, 100, 90, 60, { top: C.pale, left: C.fog, right: C.steel })
+  route([[-300, 0, 60], [-130, -5, 60]], C.line, 1.6, [6, 6])
+  route([[-20, -40, 80], [130, -60, 70]])                                        // apply
+  route([[130, 70, 50], [-20, 40, 40]], C.line, 1.6, [6, 6])                     // observe
+  callout(P(-395, 55, 20), [360, 560], 'GIT  source of truth', 'left')
+  callout(P(-130, 50, 40), [360, 640], 'RECONCILER  pull · diff · apply', 'left')
+  callout(P(55, -50, 75), [1130, 220], 'APPLY  desired state')
+  callout(P(380, -140, 10), [1130, 330], 'CLUSTER  actual state')
+  callout(P(50, 55, 45), [1130, 640], 'DRIFT  observed · corrected')
+}
+
+window.PARTS = [
+  { slug: 'alone-together-overview', part: 0, title: 'THE MAP', note: 'FROM METAL TO PODS', draw: overview },
+  { slug: 'virtual-machines-hypervisors', part: 1, title: 'VIRTUAL MACHINES', note: 'EVERY GUEST BOOTS ITS OWN KERNEL', draw: vms },
+  { slug: 'containers', part: 2, title: 'NAMESPACES', note: 'ONE KERNEL · MANY VIEWS', draw: namespaces },
+  { slug: 'cgroups-resource-limits', part: 3, title: 'CGROUPS', note: 'FENCES HAVE METERS', draw: cgroups },
+  { slug: 'images-and-layers', part: 4, title: 'IMAGE LAYERS', note: 'BUILT IN STRATA · MERGED ON READ', draw: layers },
+  { slug: 'docker', part: 5, title: 'DOCKERFILE', note: 'SHIP THE ARTIFACT, NOT THE WORKSHOP', draw: dockerfile },
+  { slug: 'container-networking', part: 6, title: 'NETWORKING', note: 'EVERY CONTAINER GETS A CABLE', draw: networking },
+  { slug: 'container-runtimes', part: 7, title: 'RUNTIMES', note: 'WHO ACTUALLY RUNS IT', draw: runtimes },
+  { slug: 'why-kubernetes', part: 8, title: 'CONTROL PLANE', note: 'WHEN ONE HOST IS NOT ENOUGH', draw: cluster },
+  { slug: 'kubernetes-workloads', part: 9, title: 'WORKLOADS', note: 'DESIRED STATE · RECONCILED', draw: workloads },
+  { slug: 'container-cluster-security', part: 10, title: 'HARDENING', note: 'WALLS HAVE DOORS', draw: hardening },
+  { slug: 'gitops-to-the-cluster', part: 11, title: 'GITOPS', note: 'THE REPOSITORY IS THE TRUTH', draw: gitops },
+]
 </script>

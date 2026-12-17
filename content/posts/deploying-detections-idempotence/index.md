@@ -2,7 +2,7 @@
 title: "Deploying Detections Without Making a Mess"
 date: "2026-09-01T13:28:07.000Z"
 summary: "Idempotent deployment keyed on the Sigma UUID, so a renamed rule updates in place instead of spawning a duplicate. And a --dry-run that never lies about being deployed."
-cover: "./featured.svg"
+cover: "./featured.png"
 tags: ["qradar", "detection-as-code", "deployment", "idempotence", "ariel", "saved-searches", "sigma", "aql", "siem", "ci-cd", "blue-team", "automation", "uuid"]
 series: "what-the-sigma"
 seriesOrder: 4
