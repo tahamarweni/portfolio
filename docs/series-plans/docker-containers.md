@@ -62,28 +62,23 @@ The two existing posts need:
 - `containers`: `seriesOrder: 2` and `cover: "./featured.png"`;
 - `docker`: `seriesOrder: 5` and `cover: "./featured.png"`. It stays `draft: true` until written.
 
-## Covers: one imaginary city
+## Covers: technical sheets
 
-All 12 covers use the house method (`design/covers/STYLE.md`) in the series' own identity, **harbour dusk**: fog blue, harbour navy and a lamp-gold moon. As a family, each part is a structure from **one walled city**:
+The covers use the series' own identity: a **technical axonometric sheet** (see `design/covers/STYLE.md` §2b, and the reference `design/covers/docker-containers/technical.html`, part 02). Each cover is an isometric diagram of that part's real mechanism, with callouts and a title block.
 
-- isolation is architecture;
-- a VM is a separate house on its own foundation;
-- containers are rooms sharing one foundation;
-- Kubernetes is the harbour that runs the fleet.
-
-| # | Suggested metaphor |
+| # | Suggested diagram |
 |---|---|
-| 0 | A skyline in cross-section: separate houses, then a terrace on one shared foundation, then towers. The whole arc in one view. |
-| 1 | Two complete houses, each on its own deep foundation block, with a gap between them. |
-| 2 | One long building on a single foundation, divided into rooms by walls; each room has its own window and shutter (namespaces). |
-| 3 | A row of sluice gates on an aqueduct, each opened to a different height (metered flow, cgroups). |
-| 4 | Stacked strata: a building whose storeys are visibly different layers, the top one lit (OverlayFS). |
-| 5 | Scaffolding around a half-built tower, the plan unfolding in steps (the Dockerfile as a build recipe). |
-| 6 | Houses joined by small bridges over a canal to a central bridge/lock (veth pairs to a bridge, NAT gate). |
-| 7 | A water mill: a channel, a wheel and the gear house behind (dockerd → containerd → runc, power handed down). |
-| 8 | A lighthouse and harbour wall overseeing many identical moorings (the control plane over its nodes). |
-| 9 | A colonnade where one column is being replaced while the rest still carry the beam (rolling updates, desired state). |
-| 10 | A citadel: walls with a single gatehouse and a portcullis, and an inner keep (capabilities, policy, RBAC). |
-| 11 | An aqueduct carrying water from a source on the left into the city on the right (Git to cluster). |
+| 0 | Exploded stack: hardware → hypervisor → kernel → containers → pods, layers lifted apart |
+| 1 | Two VMs, each a full stack with its own kernel slab, on one hardware plate with a hypervisor layer |
+| 2 | One kernel slab, container cells with dashed namespace cages, the process as a yellow core *(done: the reference)* |
+| 3 | Cells on the kernel with meter gauges and limit lines (cpu · mem · pids), one cell clipped at its limit |
+| 4 | Image layers as stacked translucent-looking plates with digests, a thin writable layer on top |
+| 5 | A Dockerfile as a build line: instruction steps producing layers, a multi-stage hand-off |
+| 6 | Cells with veth pairs cabled to a bridge block, a NAT gate to the host port |
+| 7 | A drive chain: dockerd → containerd → shim → runc → process, as linked isometric modules |
+| 8 | A control-plane block (api · etcd · scheduler) wired to several node slabs |
+| 9 | A Deployment: a ReplicaSet of pod cells, one being replaced, a Service routing in front |
+| 10 | Security layers around a cell: capabilities, seccomp, RBAC and an admission gate as rings or walls |
+| 11 | A Git repository block feeding a reconcile loop into the cluster |
 
 Covers for parts not written yet are pre-rendered into `design/covers/docker-containers/out/NN-<slug>.png`. When a post is created, copy its file to `content/posts/<slug>/featured.png`.

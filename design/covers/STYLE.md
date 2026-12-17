@@ -65,7 +65,7 @@ How the reference covers think:
   | Series | Identity | paper | ink | rust | copper | sun | light |
   |---|---|---|---|---|---|---|---|
   | Infra Kes7a | copper desert noon | `#f1e4ce` | `#282426` | `#a54829` | `#d4925e` | `#e06d36` | `sun` |
-  | Docker Containers | harbour dusk, a city by the water at night | `#e2e5e7` | `#1d2733` | `#46617a` | `#9db6c9` | `#e7b54d` | `moon` |
+  | Docker Containers | **technical axonometric sheet**: a different language, see §2b (source `design/covers/docker-containers/technical.html`) | `#ebe9e3` | `#1b1e23` | `#4c5865` | `#a7b0b9` | `#f2b134` | none: title block |
   | What The Sigma | *(legacy steel-blue SVGs on navy, not house style; do not copy)* | | | | | | |
 
   Unused directions to choose from next, for example:
@@ -99,6 +99,22 @@ How the reference covers think:
 - **Composition:**
   - Calm and symmetrical-leaning, with generous empty paper around the subject.
   - One focal detail: a small `sun`-coloured slit, a paper disc, or a pivot.
+
+## 2b. A second visual language: the technical sheet
+
+The owner wanted the container series **more technical**, not architectural, so it uses a second language with the same principles: abstraction, few inks, engraving, a clean safe area.
+
+- **Paper:** drafting paper with a 40px grid, a double border, registration ticks, and a **title block** at the bottom right (series name, part title, `SHEET NN/MM`, a hazard-yellow cell).
+- **The subject:** an **isometric diagram of the real mechanism**, for example the kernel as a slab, containers as cells on it, namespaces as dashed wireframe cages, the process as a yellow core, and syscall sockets as yellow outlines. Faces are engraved with fine lines in three tones.
+- **Callouts:** thin leader lines with a dot and a knee, ending in short uppercase labels (`NAMESPACE pid · net · mnt`). Text is allowed here, but it is technical labelling, not titles.
+- **Primitives** (in `technical.html`):
+  - `P(x,y,z)` isometric projection, with origin `O` and scale `K`;
+  - `box()` for three engraved faces;
+  - `cage()` for a dashed boundary;
+  - `callout()`;
+  - `sheet(part, total, title)`.
+
+Any future technical series (for example Kubernetes or networking internals) may use this language **with its own palette and accent**, and should add itself to the registry. Architectural or technical: pick per series, never mix inside one.
 
 ## 3. Consistency inside a series, contrast between series
 
