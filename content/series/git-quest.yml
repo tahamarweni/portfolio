@@ -1,0 +1,15 @@
+title: "Git Quest"
+summary: "Version control the way I taught it at Securinets ENIT: what Git really stores, how teams use it without hurting each other, and how to trust who wrote what, with the CTF-style quest a GitHub Actions bot graded live."
+stance: neutral
+topic: devops
+credit: "Git Quest is the course I designed and ran for Securinets ENIT in November 2026: two sessions of slides, then a quest graded live by a bot. Thank you to everyone who played it, and to the club's team who made the room work."
+orgs:
+  # TODO(taha): replace href with the official Securinets ENIT Facebook page once confirmed
+  - { name: "Securinets ENIT", href: "https://github.com/securinets-enit", logo: "/img/orgs/securinets-enit-full.webp", w: 407, h: 420 }
+links:
+  - { label: "Session 1 slides", href: "/workshops/git-s1.html", note: "the original deck, works offline" }
+  - { label: "Session 2 slides", href: "/workshops/git-s2.html" }
+  - { label: "git-quest", href: "https://github.com/securinets-enit/git-quest", note: "season 1 quest and its bot" }
+  - { label: "git-quest-2", href: "https://github.com/securinets-enit/git-quest-2", note: "season 2 solo quest" }
+  - { label: "git-raid", href: "https://github.com/securinets-enit/git-raid", note: "the team raid template" }
+note: "The quest repositories are still public on the Securinets ENIT GitHub, and their bots still answer: fork one and play along with the posts."

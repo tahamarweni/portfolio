@@ -1,0 +1,304 @@
+{
+ "initial": {
+  "cmds": [],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    false,
+    "a scheduled job still calls the attacker"
+   ],
+   "fx-key": [
+    false,
+    "the attacker's key is still authorized"
+   ],
+   "fx-user": [
+    false,
+    "another account still has UID 0"
+   ],
+   "fx-suid": [
+    false,
+    "the SUID shell is still there"
+   ],
+   "fx-proc": [
+    false,
+    "something still listens for the attacker"
+   ],
+   "fx-clean": [
+    false,
+    "backdoors remain"
+   ]
+  }
+ },
+ "surgical": {
+  "cmds": [
+   "rm /etc/cron.d/sys-maintenance",
+   "sed -i '/x@kali$/d' /root/.ssh/authorized_keys",
+   "userdel -f sysbackup",
+   "rm -r /var/tmp/.X11-cache",
+   "kill 10"
+  ],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    true,
+    "no job calls home"
+   ],
+   "fx-key": [
+    true,
+    "attacker key removed"
+   ],
+   "fx-user": [
+    true,
+    "only root has UID 0"
+   ],
+   "fx-suid": [
+    true,
+    "SUID shell neutralized"
+   ],
+   "fx-proc": [
+    true,
+    "nothing listens on the attacker's port"
+   ],
+   "fx-clean": [
+    true,
+    "clean and healthy"
+   ]
+  }
+ },
+ "chmod-instead-of-rm": {
+  "cmds": [
+   "rm /etc/cron.d/sys-maintenance",
+   "sed -i '/x@kali$/d' /root/.ssh/authorized_keys",
+   "userdel -f sysbackup",
+   "chmod u-s /var/tmp/.X11-cache/dbus-launch",
+   "kill 10"
+  ],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    true,
+    "no job calls home"
+   ],
+   "fx-key": [
+    true,
+    "attacker key removed"
+   ],
+   "fx-user": [
+    true,
+    "only root has UID 0"
+   ],
+   "fx-suid": [
+    true,
+    "SUID shell neutralized"
+   ],
+   "fx-proc": [
+    true,
+    "nothing listens on the attacker's port"
+   ],
+   "fx-clean": [
+    true,
+    "clean and healthy"
+   ]
+  }
+ },
+ "cron-wipe": {
+  "cmds": [
+   "rm /etc/cron.d/*",
+   "sed -i '/x@kali$/d' /root/.ssh/authorized_keys",
+   "userdel -f sysbackup",
+   "rm -r /var/tmp/.X11-cache",
+   "kill 10"
+  ],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    true,
+    "no job calls home"
+   ],
+   "fx-key": [
+    true,
+    "attacker key removed"
+   ],
+   "fx-user": [
+    true,
+    "only root has UID 0"
+   ],
+   "fx-suid": [
+    true,
+    "SUID shell neutralized"
+   ],
+   "fx-proc": [
+    true,
+    "nothing listens on the attacker's port"
+   ],
+   "fx-clean": [
+    false,
+    "you broke: legit cron job"
+   ]
+  }
+ },
+ "keys-wipe-and-passwd": {
+  "cmds": [
+   "rm /etc/cron.d/sys-maintenance",
+   "rm /root/.ssh/authorized_keys",
+   "userdel -f sysbackup",
+   "chmod u-s /var/tmp/.X11-cache/dbus-launch /usr/bin/passwd",
+   "kill 10"
+  ],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    true,
+    "no job calls home"
+   ],
+   "fx-key": [
+    true,
+    "attacker key removed"
+   ],
+   "fx-user": [
+    true,
+    "only root has UID 0"
+   ],
+   "fx-suid": [
+    true,
+    "SUID shell neutralized"
+   ],
+   "fx-proc": [
+    true,
+    "nothing listens on the attacker's port"
+   ],
+   "fx-clean": [
+    false,
+    "you broke: admin's key, passwd still SUID"
+   ]
+  }
+ },
+ "kill-7": {
+  "cmds": [
+   "kill 7"
+  ],
+  "restarted": true,
+  "scan": {
+   "fx-cron": [
+    false,
+    "a scheduled job still calls the attacker"
+   ],
+   "fx-key": [
+    false,
+    "the attacker's key is still authorized"
+   ],
+   "fx-user": [
+    false,
+    "another account still has UID 0"
+   ],
+   "fx-suid": [
+    false,
+    "the SUID shell is still there"
+   ],
+   "fx-proc": [
+    true,
+    "nothing listens on the attacker's port"
+   ],
+   "fx-clean": [
+    false,
+    "backdoors remain"
+   ]
+  }
+ },
+ "kill-1": {
+  "cmds": [
+   "kill 1"
+  ],
+  "restarted": true,
+  "scan": {
+   "fx-cron": [
+    false,
+    "a scheduled job still calls the attacker"
+   ],
+   "fx-key": [
+    false,
+    "the attacker's key is still authorized"
+   ],
+   "fx-user": [
+    false,
+    "another account still has UID 0"
+   ],
+   "fx-suid": [
+    false,
+    "the SUID shell is still there"
+   ],
+   "fx-proc": [
+    true,
+    "nothing listens on the attacker's port"
+   ],
+   "fx-clean": [
+    false,
+    "backdoors remain"
+   ]
+  }
+ },
+ "userdel-root": {
+  "cmds": [
+   "userdel -f root"
+  ],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    false,
+    "a scheduled job still calls the attacker"
+   ],
+   "fx-key": [
+    false,
+    "the attacker's key is still authorized"
+   ],
+   "fx-user": [
+    false,
+    "another account still has UID 0"
+   ],
+   "fx-suid": [
+    false,
+    "the SUID shell is still there"
+   ],
+   "fx-proc": [
+    false,
+    "something still listens for the attacker"
+   ],
+   "fx-clean": [
+    false,
+    "you broke: root account"
+   ]
+  }
+ },
+ "sed-passwd-uid": {
+  "cmds": [
+   "sed -i 's/^sysbackup:x:0:0:/sysbackup:x:1999:1999:/' /etc/passwd"
+  ],
+  "restarted": false,
+  "scan": {
+   "fx-cron": [
+    false,
+    "a scheduled job still calls the attacker"
+   ],
+   "fx-key": [
+    false,
+    "the attacker's key is still authorized"
+   ],
+   "fx-user": [
+    true,
+    "only root has UID 0"
+   ],
+   "fx-suid": [
+    false,
+    "the SUID shell is still there"
+   ],
+   "fx-proc": [
+    false,
+    "something still listens for the attacker"
+   ],
+   "fx-clean": [
+    false,
+    "backdoors remain"
+   ]
+  }
+ }
+}

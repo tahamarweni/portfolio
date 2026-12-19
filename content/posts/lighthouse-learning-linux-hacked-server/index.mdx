@@ -1,0 +1,103 @@
+---
+title: "Learning Linux by Investigating a Hacked Server"
+date: "2026-12-19T17:00:00.000Z"
+summary: "We didn't teach Linux commands. We gave every student a compromised server and the commands they needed to find out what happened. How Operation Lighthouse worked, and how to follow this series."
+tags: ["linux", "ctf", "incident-response", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 0
+---
+
+<Objective>
+- Say why an engineer in any field ends up on a Linux machine.
+- Know how the workshop worked: short theory chapters, each followed by a round of missions on your own machine.
+- Know what a participant had in front of them at minute one, and how the rest of this series follows the same path.
+</Objective>
+
+Most Linux courses start with a list of commands: `ls` lists files, `cd` changes directory, `chmod` changes permissions. You nod, and a week later you remember none of it, because none of it was *for* anything.
+
+Operation Lighthouse started with a story instead. *Last night someone broke into this server. You're on the incident team. Follow their traces.* Every participant got their own copy of the breached machine, and every command we taught was the one they needed for the next clue: `find` because the attacker hid a file among three hundred folders, `grep` and `sort` because the web log held the attacker's IP, `kill` because a crypto-miner was eating the CPU and came back every time someone killed it.
+
+This series is that workshop, written down, with the interactive parts of the slides rebuilt so you can use them here.
+
+## Why Linux, before how
+
+The workshop started with a problem, not a tool: what does a **server** need? It runs 24 hours a day without a reboot for every update. Many people use it at once, remotely, without being able to read each other's files. It must be secure, and you must be able to run a thousand copies of it without paying a licence for each one.
+
+Unix answered most of that in 1969, but it was expensive and closed. In 1991, a Finnish student, Linus Torvalds, wrote a free kernel; combined with the free GNU tools, that's what most people call Linux today (part 01 untangles "kernel" from "Linux" from "Ubuntu").
+
+And it won. A few numbers, with their dates:
+
+- **Websites:** 65.1% of the websites whose operating system W3Techs can identify run on Linux ([W3Techs](https://w3techs.com/technologies/details/os-linux), 19 December 2026).
+- **Phones:** Android is built on the Linux kernel ("The Android kernel is based on an upstream Linux Long Term Supported (LTS) kernel", [Android Open Source Project](https://source.android.com/docs/core/architecture/kernel)), and Android had 72% of the mobile market worldwide in November 2026 ([StatCounter](https://gs.statcounter.com/os-market-share/mobile/worldwide)).
+- **Everywhere else:** cloud virtual machines and containers, routers, cars, TVs, and nearly every security tool you'll use, from Kali to the SIEM agent on a server.
+
+Whatever you end up doing (web, mobile, embedded, cloud, security, research), you'll meet a Linux machine. If you have an Android phone, you already use one every day.
+
+## How the workshop worked
+
+Operation Lighthouse was the Linux workshop of [Securinets ENIT](https://github.com/securinets-enit), organised with **Jeunes Ingénieurs de Djerba (JID)**. 29 people registered, from many schools across Tunisia, mostly in their first or second year, and most of them described themselves as Linux beginners.
+
+{/* TODO(taha): the exact date(s), and whether it was in a room or online. */}
+
+The format was a rhythm, repeated:
+
+1. **A short theory chapter** (a few minutes, with interactive slides): the kernel, the shell, files, pipes, permissions, processes, the network, archives.
+2. **A round of missions** (about 15 minutes) on exactly that, on your own machine.
+3. Back to the slides for the next chapter.
+
+About an hour and a half to two hours of theory in the session; the remaining rounds and the finale could be finished at home. Everyone played alone, on their own machine over SSH, with the live scoreboard on the projector during the session.
+
+## What you had at minute one
+
+Two things: an SSH command and a website. The SSH command dropped you into **your own Linux machine** (two, in fact: the lab for rounds 1 to 6, and the breached server for the finale), containers nobody else could touch, which you could not break for anyone else and could be reset if you broke it for yourself. The website was the scoreboard, where you pasted flags and answers.
+
+This is what the first minute looked like (the server name is made up, and the flag is a fake: real flags were personal):
+
+<MissionTerminal />
+
+Every mission had a short brief (`mission r1-maze`) and a hint (`mission r1-maze --hint`). Missions came in three kinds:
+
+- **find the flag**: a `SecurinetsENIT{…}` string hidden on the machine, different for every participant.
+- **answer on the scoreboard**: a value you work out, like the IP that hit `/admin` the most. Also different for everyone: each machine's log was generated from its owner's seed.
+- **press Scan**: for missions where the proof is a *state* of the machine (a process stopped for good, a backdoor removed), the scoreboard inspected your machine from outside and checked.
+
+![fig. 01 · The live scoreboard on the projector just before the first round: 26 agents, every score still at 0, and an empty live feed "Waiting for the first flag…". Participants' names are blurred.](./scoreboard.webp)
+
+## The rounds
+
+28 missions, 3,950 points:
+
+- **Round 1 · Get around** (`ls`, `cd`, `find`, `cat`, `file`): hidden files, a file literally called `-`, and a maze of 300 folders where the attacker's file is exactly 1,337 bytes and owned by `intruder`. → part 03
+- **Round 2 · Pipes & grep** (`grep`, `cut`, `sort`, `uniq`, `wc`, redirections): the top attacker in the web log (not the busiest IP overall), and a flag whispered on the wrong output stream. → part 04
+- **Round 3 · Permissions & users** (`chmod`, `su`, `sudo`, SSH keys): a script that won't run, a password left in a shell history, a key that's "too open". → part 05
+- **Round 4 · Processes** (`ps`, `kill`, signals): a miner, a beacon that only answers one signal, and a parent that respawns its child. → part 06
+- **Round 5 · Network & services** (`ss`, `nc`, `curl`, logs, loops): a hidden service, a secret header, the most-tried usernames in `auth.log`, and a 4-digit PIN to brute-force. → part 07
+- **Round 6 · Archives** (`file`, `xxd`, `bzip2`, `tar`, `gzip`, `base64`): a flag wrapped in layer after layer. → part 03
+- **Finale · Incident**: you are **root** on the breached production server. Find and remove five backdoors, without breaking anything the real admins rely on. → part 08
+
+Parts 01 and 02 come first because every round depends on them: what Linux actually is, and what the shell does to your command before anything runs. Part 09 is the engineering: how one isolated, hacked server per participant ran on AWS for about $0.24 an hour, and what broke when a load test logged fifty people in at the same second.
+
+## How to use this series
+
+Each post is one chapter and its round. It starts with what you'll be able to do, explains the idea with the deck's interactive slides rebuilt for the page, shows real commands with real output, then gives you the round's missions as problems, **with the solution folded until you ask for it**. Try first: the point of the workshop was the moment you find it yourself. Every post ends with a few questions and a cheat sheet.
+
+The lab servers stayed up for a week after the workshop, then were switched off, so you can't log in to them any more. Every command in the series works on any Linux machine: a VM, WSL on Windows, a Raspberry Pi, or a free cloud shell.
+
+The [original workshop slides](/workshops/linux.html) are online too, and run offline in your browser (`→` next slide, `N` speaker notes, `O` the slide list). Only the live scoreboard slide is switched off.
+
+## The series
+
+- **00** · Learning Linux by investigating a hacked server (this post)
+- **01** · What Linux actually is: the kernel and everything around it
+- **02** · The shell is just a program
+- **03** · Everything is a file
+- **04** · Pipes: small tools, one big answer
+- **05** · Who are you, and what can you touch? Users, permissions, keys
+- **06** · Processes: birth, signals, and things that refuse to die
+- **07** · Linux on the network: sockets, services and logs
+- **08** · The finale: hunting five backdoors as root
+- **09** · Behind the scenes: one hacked server per student, on AWS
+
+<Credits series="operation-lighthouse" />
+
+Next: before any command, what a kernel is, and why `cat` can't read a file by itself.

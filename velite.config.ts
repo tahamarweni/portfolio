@@ -74,6 +74,11 @@ const series = defineCollection({
       summary: s.string().optional().default(''),
       stance: s.enum(['offense', 'defense', 'neutral']).default('neutral'),
       topic: s.string().optional(),
+      /** optional credits block on the series page: who it was made for, their logos, related links */
+      credit: s.string().optional(),
+      orgs: s.array(s.object({ name: s.string(), href: s.string().optional(), logo: s.string(), w: s.number(), h: s.number() })).default([]),
+      links: s.array(s.object({ label: s.string(), href: s.string(), note: s.string().optional() })).default([]),
+      note: s.string().optional(),
       path: s.path(),
     })
     .transform((d) => ({ ...d, slug: d.path.split('/').pop()!, url: `/series/${d.path.split('/').pop()}` })),

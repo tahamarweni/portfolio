@@ -1,0 +1,1988 @@
+{
+  "generated": "by gen-git-fixtures.mjs",
+  "git": "git version 2.53.0",
+  "blobs": [
+    {
+      "content": "hello\n",
+      "sha": "ce013625030ba8dba906f756967f9e9ca394464a"
+    },
+    {
+      "content": "",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "content": "café au lait\n",
+      "sha": "bf7243d1fc60262a2316c15e7de2f0863c7889bb"
+    },
+    {
+      "content": "hello",
+      "sha": "b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0"
+    },
+    {
+      "content": "codename: NightOwl\n",
+      "sha": "fdfb7636ee010e9d507ecd4a90f67ceaf4ae9ae0"
+    }
+  ],
+  "chains": {
+    "original": [
+      {
+        "id": "6b90ffbf7cfc1badebc9998b736ff98902a15d26",
+        "raw": "tree 5dadd1311caf60dbb1c640bf8060a87309319eee\nauthor alice <alice@example.com> 1762246800 +0100\ncommitter alice <alice@example.com> 1762246800 +0100\n\ninit: project skeleton\n"
+      },
+      {
+        "id": "527fb3e0b4c21439ea4ee3adec98c82c2e44157b",
+        "raw": "tree 7811985edc58a00b9f6b8890b2ef33b1734a40a6\nparent 6b90ffbf7cfc1badebc9998b736ff98902a15d26\nauthor alice <alice@example.com> 1762246800 +0100\ncommitter alice <alice@example.com> 1762246800 +0100\n\nfeat: add login page\n"
+      },
+      {
+        "id": "bebe4b8b1369d0d0fe5dc5b4932034b7c785ed1d",
+        "raw": "tree 4e0608bb04ce4bd9b8ec781e276deb308cc26dc0\nparent 527fb3e0b4c21439ea4ee3adec98c82c2e44157b\nauthor alice <alice@example.com> 1762246800 +0100\ncommitter alice <alice@example.com> 1762246800 +0100\n\nfix: typo in README\n"
+      }
+    ],
+    "edited": [
+      {
+        "id": "641e4c29d394fbdb19f6b2a9a206fca2a42fa20c",
+        "raw": "tree 5dadd1311caf60dbb1c640bf8060a87309319eee\nauthor alice <alice@example.com> 1762246800 +0100\ncommitter alice <alice@example.com> 1762246800 +0100\n\ninit: Project skeleton\n"
+      },
+      {
+        "id": "0ba4c16dc46c51d39fc009f8960048dc822849b2",
+        "raw": "tree 7811985edc58a00b9f6b8890b2ef33b1734a40a6\nparent 641e4c29d394fbdb19f6b2a9a206fca2a42fa20c\nauthor alice <alice@example.com> 1762246800 +0100\ncommitter alice <alice@example.com> 1762246800 +0100\n\nfeat: add login page\n"
+      },
+      {
+        "id": "1c5132c85b6d1c5e10dcfb73c7d4a0c5fe44cc2c",
+        "raw": "tree 4e0608bb04ce4bd9b8ec781e276deb308cc26dc0\nparent 0ba4c16dc46c51d39fc009f8960048dc822849b2\nauthor alice <alice@example.com> 1762246800 +0100\ncommitter alice <alice@example.com> 1762246800 +0100\n\nfix: typo in README\n"
+      }
+    ]
+  },
+  "areas": [
+    {
+      "seq": [],
+      "status": "On branch main\nnothing to commit, working tree clean\n",
+      "short": "",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js"
+      ],
+      "status": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+      "short": " M app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   app.js\n\n",
+      "short": "M  app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js",
+        "edit app.js"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   app.js\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\n",
+      "short": "MM app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "new notes.txt"
+      ],
+      "status": "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotes.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+      "short": "?? notes.txt\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "new notes.txt",
+        "add notes.txt"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   notes.txt\n\n",
+      "short": "A  notes.txt\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js",
+        "restore-staged app.js"
+      ],
+      "status": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+      "short": " M app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "restore app.js"
+      ],
+      "status": "On branch main\nnothing to commit, working tree clean\n",
+      "short": "",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js",
+        "commit"
+      ],
+      "status": "On branch main\nnothing to commit, working tree clean\n",
+      "short": "",
+      "commit": {
+        "ok": true,
+        "out": "[main HASH] update\n 1 file changed, 1 insertion(+)\n"
+      }
+    },
+    {
+      "seq": [
+        "commit"
+      ],
+      "status": "On branch main\nnothing to commit, working tree clean\n",
+      "short": "",
+      "commit": {
+        "ok": false,
+        "out": "On branch main\nnothing to commit, working tree clean\n"
+      }
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "commit"
+      ],
+      "status": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+      "short": " M app.js\n",
+      "commit": {
+        "ok": false,
+        "out": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n"
+      }
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "edit README.md",
+        "add README.md"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   README.md\n\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\n",
+      "short": "M  README.md\n M app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js",
+        "edit app.js",
+        "commit"
+      ],
+      "status": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+      "short": " M app.js\n",
+      "commit": {
+        "ok": true,
+        "out": "[main HASH] update\n 1 file changed, 1 insertion(+)\n"
+      }
+    },
+    {
+      "seq": [
+        "new notes.txt",
+        "edit app.js",
+        "add app.js"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   app.js\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotes.txt\n\n",
+      "short": "M  app.js\n?? notes.txt\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js",
+        "edit app.js",
+        "add app.js"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   app.js\n\n",
+      "short": "M  app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "add app.js",
+        "edit app.js",
+        "restore app.js"
+      ],
+      "status": "On branch main\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tmodified:   app.js\n\n",
+      "short": "M  app.js\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "new notes.txt",
+        "add notes.txt",
+        "commit"
+      ],
+      "status": "On branch main\nnothing to commit, working tree clean\n",
+      "short": "",
+      "commit": {
+        "ok": true,
+        "out": "[main HASH] update\n 1 file changed, 1 insertion(+)\n create mode 100644 notes.txt\n"
+      }
+    },
+    {
+      "seq": [
+        "edit app.js",
+        "edit app.js",
+        "edit README.md",
+        "add app.js",
+        "add README.md",
+        "commit"
+      ],
+      "status": "On branch main\nnothing to commit, working tree clean\n",
+      "short": "",
+      "commit": {
+        "ok": true,
+        "out": "[main HASH] update\n 2 files changed, 3 insertions(+)\n"
+      }
+    },
+    {
+      "seq": [
+        "new notes.txt",
+        "add notes.txt",
+        "restore-staged notes.txt"
+      ],
+      "status": "On branch main\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotes.txt\n\nnothing added to commit but untracked files present (use \"git add\" to track)\n",
+      "short": "?? notes.txt\n",
+      "commit": null
+    },
+    {
+      "seq": [
+        "new notes.txt",
+        "edit app.js"
+      ],
+      "status": "On branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   app.js\n\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tnotes.txt\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+      "short": " M app.js\n?? notes.txt\n",
+      "commit": null
+    }
+  ],
+  "branches": [
+    {
+      "seq": [
+        "branch feature",
+        "switch feature",
+        "commit",
+        "switch main",
+        "merge feature"
+      ],
+      "steps": [
+        {
+          "step": "branch feature",
+          "ok": true,
+          "out": ""
+        },
+        {
+          "step": "switch feature",
+          "ok": true,
+          "out": "Switched to branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Updating e7cd4cf..31b3cc6\nFast-forward\n f1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          }
+        ],
+        "branches": {
+          "feature": "c1",
+          "main": "c1"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "branch feature",
+        "switch feature",
+        "commit",
+        "switch main",
+        "commit",
+        "merge feature"
+      ],
+      "steps": [
+        {
+          "step": "branch feature",
+          "ok": true,
+          "out": ""
+        },
+        {
+          "step": "switch feature",
+          "ok": true,
+          "out": "Switched to branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[main 034505a] c2\n 1 file changed, 1 insertion(+)\n create mode 100644 f2.txt\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Merge made by the 'ort' strategy.\n f1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c2",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "Merge branch 'feature'",
+            "parents": [
+              "c2",
+              "c1"
+            ]
+          }
+        ],
+        "branches": {
+          "feature": "c1",
+          "main": "Merge branch 'feature'"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch -c feature",
+        "commit",
+        "commit",
+        "switch main",
+        "merge feature",
+        "merge feature"
+      ],
+      "steps": [
+        {
+          "step": "switch -c feature",
+          "ok": true,
+          "out": "Switched to a new branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature fc9aa5c] c2\n 1 file changed, 1 insertion(+)\n create mode 100644 f2.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Updating e7cd4cf..fc9aa5c\nFast-forward\n f1.txt | 1 +\n f2.txt | 1 +\n 2 files changed, 2 insertions(+)\n create mode 100644 f1.txt\n create mode 100644 f2.txt\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Already up to date.\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "c2",
+            "parents": [
+              "c1"
+            ]
+          }
+        ],
+        "branches": {
+          "feature": "c2",
+          "main": "c2"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch -c feature",
+        "commit",
+        "switch main",
+        "switch -c hotfix",
+        "commit",
+        "switch main",
+        "merge hotfix",
+        "merge feature"
+      ],
+      "steps": [
+        {
+          "step": "switch -c feature",
+          "ok": true,
+          "out": "Switched to a new branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "switch -c hotfix",
+          "ok": true,
+          "out": "Switched to a new branch 'hotfix'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[hotfix 034505a] c2\n 1 file changed, 1 insertion(+)\n create mode 100644 f2.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "merge hotfix",
+          "ok": true,
+          "out": "Updating e7cd4cf..034505a\nFast-forward\n f2.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f2.txt\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Merge made by the 'ort' strategy.\n f1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c2",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "Merge branch 'feature'",
+            "parents": [
+              "c2",
+              "c1"
+            ]
+          }
+        ],
+        "branches": {
+          "feature": "c1",
+          "hotfix": "c2",
+          "main": "Merge branch 'feature'"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "branch feature",
+        "branch feature"
+      ],
+      "steps": [
+        {
+          "step": "branch feature",
+          "ok": true,
+          "out": ""
+        },
+        {
+          "step": "branch feature",
+          "ok": false,
+          "out": "fatal: a branch named 'feature' already exists\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          }
+        ],
+        "branches": {
+          "feature": "c0",
+          "main": "c0"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch nope"
+      ],
+      "steps": [
+        {
+          "step": "switch nope",
+          "ok": false,
+          "out": "fatal: invalid reference: nope\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          }
+        ],
+        "branches": {
+          "main": "c0"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch -c feature",
+        "commit",
+        "switch main",
+        "commit",
+        "switch feature",
+        "merge main"
+      ],
+      "steps": [
+        {
+          "step": "switch -c feature",
+          "ok": true,
+          "out": "Switched to a new branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[main 034505a] c2\n 1 file changed, 1 insertion(+)\n create mode 100644 f2.txt\n"
+        },
+        {
+          "step": "switch feature",
+          "ok": true,
+          "out": "Switched to branch 'feature'\n"
+        },
+        {
+          "step": "merge main",
+          "ok": true,
+          "out": "Merge made by the 'ort' strategy.\n f2.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f2.txt\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "c2",
+            "parents": [
+              "c0"
+            ]
+          },
+          {
+            "msg": "Merge branch 'main' into feature",
+            "parents": [
+              "c1",
+              "c2"
+            ]
+          }
+        ],
+        "branches": {
+          "feature": "Merge branch 'main' into feature",
+          "main": "c2"
+        },
+        "head": "feature"
+      }
+    },
+    {
+      "seq": [
+        "switch -c feature",
+        "switch main",
+        "merge feature"
+      ],
+      "steps": [
+        {
+          "step": "switch -c feature",
+          "ok": true,
+          "out": "Switched to a new branch 'feature'\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Already up to date.\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          }
+        ],
+        "branches": {
+          "feature": "c0",
+          "main": "c0"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch -c feature",
+        "commit",
+        "switch main",
+        "branch -d feature"
+      ],
+      "steps": [
+        {
+          "step": "switch -c feature",
+          "ok": true,
+          "out": "Switched to a new branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "branch -d feature",
+          "ok": false,
+          "out": "error: the branch 'feature' is not fully merged\nhint: If you are sure you want to delete it, run 'git branch -D feature'\nhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          }
+        ],
+        "branches": {
+          "feature": "c1",
+          "main": "c0"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch -c feature",
+        "commit",
+        "switch main",
+        "merge feature",
+        "branch -d feature"
+      ],
+      "steps": [
+        {
+          "step": "switch -c feature",
+          "ok": true,
+          "out": "Switched to a new branch 'feature'\n"
+        },
+        {
+          "step": "commit",
+          "ok": true,
+          "out": "[feature 31b3cc6] c1\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Switched to branch 'main'\n"
+        },
+        {
+          "step": "merge feature",
+          "ok": true,
+          "out": "Updating e7cd4cf..31b3cc6\nFast-forward\n f1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 f1.txt\n"
+        },
+        {
+          "step": "branch -d feature",
+          "ok": true,
+          "out": "Deleted branch feature (was 31b3cc6).\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          },
+          {
+            "msg": "c1",
+            "parents": [
+              "c0"
+            ]
+          }
+        ],
+        "branches": {
+          "main": "c1"
+        },
+        "head": "main"
+      }
+    },
+    {
+      "seq": [
+        "switch main",
+        "switch -c main",
+        "merge nope"
+      ],
+      "steps": [
+        {
+          "step": "switch main",
+          "ok": true,
+          "out": "Already on 'main'\n"
+        },
+        {
+          "step": "switch -c main",
+          "ok": false,
+          "out": "fatal: a branch named 'main' already exists\n"
+        },
+        {
+          "step": "merge nope",
+          "ok": false,
+          "out": "merge: nope - not something we can merge\n"
+        }
+      ],
+      "graph": {
+        "commits": [
+          {
+            "msg": "c0",
+            "parents": []
+          }
+        ],
+        "branches": {
+          "main": "c0"
+        },
+        "head": "main"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "seq": [
+        "mate",
+        "status",
+        "fetch",
+        "status",
+        "merge",
+        "status"
+      ],
+      "steps": [
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main\n",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "fetch",
+          "ok": true,
+          "out": "From https://github.com/agent/git-quest\n   #######..#######  main       -> origin/main\n",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main [behind 1]\n",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "merge",
+          "ok": true,
+          "out": "Updating #######..#######\nFast-forward\n t1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 t1.txt\n",
+          "files": [
+            "r0.txt",
+            "t1.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main\n",
+          "files": [
+            "r0.txt",
+            "t1.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    },
+    {
+      "seq": [
+        "commit",
+        "status",
+        "push",
+        "status"
+      ],
+      "steps": [
+        {
+          "op": "commit",
+          "ok": true,
+          "out": "[main #######] m1\n 1 file changed, 1 insertion(+)\n create mode 100644 m1.txt\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main [ahead 1]\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "push",
+          "ok": true,
+          "out": "To https://github.com/agent/git-quest.git\n   #######..#######  main -> main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    },
+    {
+      "seq": [
+        "commit",
+        "mate",
+        "push",
+        "pull",
+        "push",
+        "status"
+      ],
+      "steps": [
+        {
+          "op": "commit",
+          "ok": true,
+          "out": "[main #######] m1\n 1 file changed, 1 insertion(+)\n create mode 100644 m1.txt\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "push",
+          "ok": false,
+          "out": "To https://github.com/agent/git-quest.git\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs to 'https://github.com/agent/git-quest.git'\nhint: Updates were rejected because the remote contains work that you do not\nhint: have locally. This is usually caused by another repository pushing to\nhint: the same ref. If you want to integrate the remote changes, use\nhint: 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "pull",
+          "ok": true,
+          "out": "From https://github.com/agent/git-quest\n   #######..#######  main       -> origin/main\nMerge made by the 'ort' strategy.\n t2.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 t2.txt\n",
+          "files": [
+            "m1.txt",
+            "r0.txt",
+            "t2.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "push",
+          "ok": true,
+          "out": "To https://github.com/agent/git-quest.git\n   #######..#######  main -> main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt",
+            "t2.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt",
+            "t2.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    },
+    {
+      "seq": [
+        "commit",
+        "mate",
+        "fetch",
+        "status",
+        "push",
+        "merge",
+        "push"
+      ],
+      "steps": [
+        {
+          "op": "commit",
+          "ok": true,
+          "out": "[main #######] m1\n 1 file changed, 1 insertion(+)\n create mode 100644 m1.txt\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "fetch",
+          "ok": true,
+          "out": "From https://github.com/agent/git-quest\n   #######..#######  main       -> origin/main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main [ahead 1, behind 1]\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "push",
+          "ok": false,
+          "out": "To https://github.com/agent/git-quest.git\n ! [rejected]        main -> main (non-fast-forward)\nerror: failed to push some refs to 'https://github.com/agent/git-quest.git'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you want to integrate the remote changes,\nhint: use 'git pull' before pushing again.\nhint: See the 'Note about fast-forwards' in 'git push --help' for details.\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "merge",
+          "ok": true,
+          "out": "Merge made by the 'ort' strategy.\n t2.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 t2.txt\n",
+          "files": [
+            "m1.txt",
+            "r0.txt",
+            "t2.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "push",
+          "ok": true,
+          "out": "To https://github.com/agent/git-quest.git\n   #######..#######  main -> main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt",
+            "t2.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    },
+    {
+      "seq": [
+        "mate",
+        "fetch",
+        "fetch",
+        "pull"
+      ],
+      "steps": [
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "fetch",
+          "ok": true,
+          "out": "From https://github.com/agent/git-quest\n   #######..#######  main       -> origin/main\n",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "fetch",
+          "ok": true,
+          "out": "",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "pull",
+          "ok": true,
+          "out": "Updating #######..#######\nFast-forward\n t1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 t1.txt\n",
+          "files": [
+            "r0.txt",
+            "t1.txt"
+          ],
+          "changedFiles": true
+        }
+      ]
+    },
+    {
+      "seq": [
+        "mate",
+        "pull",
+        "status"
+      ],
+      "steps": [
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "pull",
+          "ok": true,
+          "out": "From https://github.com/agent/git-quest\n   #######..#######  main       -> origin/main\nUpdating #######..#######\nFast-forward\n t1.txt | 1 +\n 1 file changed, 1 insertion(+)\n create mode 100644 t1.txt\n",
+          "files": [
+            "r0.txt",
+            "t1.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main\n",
+          "files": [
+            "r0.txt",
+            "t1.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    },
+    {
+      "seq": [
+        "commit",
+        "mate",
+        "mate",
+        "fetch",
+        "status"
+      ],
+      "steps": [
+        {
+          "op": "commit",
+          "ok": true,
+          "out": "[main #######] m1\n 1 file changed, 1 insertion(+)\n create mode 100644 m1.txt\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": true
+        },
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "mate",
+          "ok": true,
+          "out": "",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "fetch",
+          "ok": true,
+          "out": "From https://github.com/agent/git-quest\n   #######..#######  main       -> origin/main\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "status",
+          "ok": true,
+          "out": "## main...origin/main [ahead 1, behind 2]\n",
+          "files": [
+            "m1.txt",
+            "r0.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    },
+    {
+      "seq": [
+        "push",
+        "fetch",
+        "merge"
+      ],
+      "steps": [
+        {
+          "op": "push",
+          "ok": true,
+          "out": "Everything up-to-date\n",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "fetch",
+          "ok": true,
+          "out": "",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        },
+        {
+          "op": "merge",
+          "ok": true,
+          "out": "Already up to date.\n",
+          "files": [
+            "r0.txt"
+          ],
+          "changedFiles": false
+        }
+      ]
+    }
+  ],
+  "ignore": {
+    "files": [
+      ".env",
+      ".env.example",
+      ".gitignore",
+      "debug.log",
+      "server.log",
+      "logs/app.log",
+      "logs/keep.log",
+      "build/app.bin",
+      "docs/build/index.md",
+      "__pycache__/x.pyc",
+      "app/__pycache__/greet.cpython-312.pyc",
+      "app/config.txt",
+      "app/greet.js",
+      "config.txt",
+      "notes/TODO.LOG"
+    ],
+    "cases": [
+      {
+        "rules": ".env\n*.log\nbuild/\n__pycache__/",
+        "ignored": [
+          ".env",
+          "debug.log",
+          "server.log",
+          "logs/app.log",
+          "logs/keep.log",
+          "build/app.bin",
+          "docs/build/index.md",
+          "__pycache__/x.pyc",
+          "app/__pycache__/greet.cpython-312.pyc"
+        ]
+      },
+      {
+        "rules": "# secrets\n.env*\n\n# logs and builds\n*.log\nbuild/",
+        "ignored": [
+          ".env",
+          ".env.example",
+          "debug.log",
+          "server.log",
+          "logs/app.log",
+          "logs/keep.log",
+          "build/app.bin",
+          "docs/build/index.md"
+        ]
+      },
+      {
+        "rules": ".env*\n!.env.example",
+        "ignored": [
+          ".env"
+        ]
+      },
+      {
+        "rules": "!.env.example\n.env*",
+        "ignored": [
+          ".env",
+          ".env.example"
+        ]
+      },
+      {
+        "rules": "/build\nconfig.txt",
+        "ignored": [
+          "build/app.bin",
+          "app/config.txt",
+          "config.txt"
+        ]
+      },
+      {
+        "rules": "/config.txt\napp/*.js",
+        "ignored": [
+          "app/greet.js",
+          "config.txt"
+        ]
+      },
+      {
+        "rules": "logs/\n!logs/keep.log",
+        "ignored": [
+          "logs/app.log",
+          "logs/keep.log"
+        ]
+      },
+      {
+        "rules": "logs/*\n!logs/keep.log",
+        "ignored": [
+          "logs/app.log"
+        ]
+      },
+      {
+        "rules": "**/__pycache__\n*.pyc",
+        "ignored": [
+          "__pycache__/x.pyc",
+          "app/__pycache__/greet.cpython-312.pyc"
+        ]
+      },
+      {
+        "rules": "app/**",
+        "ignored": [
+          "app/__pycache__/greet.cpython-312.pyc",
+          "app/config.txt",
+          "app/greet.js"
+        ]
+      },
+      {
+        "rules": "build/\n!build/app.bin",
+        "ignored": [
+          "build/app.bin",
+          "docs/build/index.md"
+        ]
+      },
+      {
+        "rules": "*.LOG",
+        "ignored": [
+          "notes/TODO.LOG"
+        ]
+      },
+      {
+        "rules": "debug.log/\nlogs",
+        "ignored": [
+          "logs/app.log",
+          "logs/keep.log"
+        ]
+      },
+      {
+        "rules": "doc*/build/",
+        "ignored": [
+          "docs/build/index.md"
+        ]
+      }
+    ]
+  },
+  "rebase": {
+    "commits": [
+      {
+        "msg": "wip",
+        "files": [
+          "app/login.html"
+        ]
+      },
+      {
+        "msg": "add login form",
+        "files": [
+          "app/login.html"
+        ]
+      },
+      {
+        "msg": "fix",
+        "files": [
+          "app/login.html"
+        ]
+      },
+      {
+        "msg": "fix again",
+        "files": [
+          "app/login.js"
+        ]
+      },
+      {
+        "msg": "remove console.log",
+        "files": [
+          "app/login.js"
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n",
+        "log": [
+          "remove console.log",
+          "fix again",
+          "fix",
+          "add login form",
+          "wip"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "squash",
+            1
+          ],
+          [
+            "squash",
+            2
+          ],
+          [
+            "squash",
+            3
+          ],
+          [
+            "squash",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n[detached HEAD #######] wip\n Date: Tue Nov 4 10:00:00 2025 +0100\n 2 files changed, 11 insertions(+)\n create mode 100644 app/login.html\n create mode 100644 app/login.js\n",
+        "log": [
+          "wip\n\nadd login form\n\nfix\n\nfix again\n\nremove console.log"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "fixup",
+            1
+          ],
+          [
+            "fixup",
+            2
+          ],
+          [
+            "fixup",
+            3
+          ],
+          [
+            "fixup",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n",
+        "log": [
+          "wip"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "squash",
+            1
+          ],
+          [
+            "fixup",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "fixup",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n[detached HEAD #######] wip\n Date: Tue Nov 4 10:00:00 2025 +0100\n 1 file changed, 6 insertions(+)\n create mode 100644 app/login.html\n",
+        "log": [
+          "fix again",
+          "wip\n\nadd login form"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "squash",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": false,
+        "stopped": true,
+        "out": "error: cannot 'squash' without a previous commit\nYou can fix this with 'git rebase --edit-todo' and then run 'git rebase --continue'.\nOr you can abort the rebase with 'git rebase --abort'.\n",
+        "log": [],
+        "kept": []
+      },
+      {
+        "todo": [
+          [
+            "fixup",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": false,
+        "stopped": true,
+        "out": "error: cannot 'fixup' without a previous commit\nYou can fix this with 'git rebase --edit-todo' and then run 'git rebase --continue'.\nOr you can abort the rebase with 'git rebase --abort'.\n",
+        "log": [],
+        "kept": []
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "drop",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n",
+        "log": [
+          "remove console.log",
+          "fix again",
+          "add login form",
+          "wip"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "drop",
+            1
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": false,
+        "stopped": true,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rerror: could not apply #######... fix\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply #######... fix\nAuto-merging app/login.html\nCONFLICT (content): Merge conflict in app/login.html\n",
+        "log": [],
+        "kept": []
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            4
+          ],
+          [
+            "pick",
+            3
+          ]
+        ],
+        "ok": false,
+        "stopped": true,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rerror: could not apply #######... remove console.log\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply #######... remove console.log\nCONFLICT (modify/delete): app/login.js deleted in HEAD and modified in ####### (remove console.log).  Version ####### (remove console.log) of app/login.js left in tree.\n",
+        "log": [],
+        "kept": []
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n",
+        "log": [
+          "remove console.log",
+          "fix",
+          "fix again",
+          "add login form",
+          "wip"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ],
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            2
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n",
+        "log": [
+          "fix",
+          "add login form",
+          "wip",
+          "remove console.log",
+          "fix again"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "pick",
+            3
+          ],
+          [
+            "pick",
+            4
+          ]
+        ],
+        "ok": false,
+        "stopped": true,
+        "out": "Rebasing (1/5)\rerror: could not apply #######... add login form\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply #######... add login form\nCONFLICT (modify/delete): app/login.html deleted in HEAD and modified in ####### (add login form).  Version ####### (add login form) of app/login.html left in tree.\n",
+        "log": [],
+        "kept": []
+      },
+      {
+        "todo": [
+          [
+            "drop",
+            0
+          ],
+          [
+            "drop",
+            1
+          ],
+          [
+            "drop",
+            2
+          ],
+          [
+            "drop",
+            3
+          ],
+          [
+            "drop",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Successfully rebased and updated refs/heads/feature/login.\n",
+        "log": [],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            0
+          ],
+          [
+            "pick",
+            1
+          ],
+          [
+            "pick",
+            2
+          ],
+          [
+            "drop",
+            3
+          ],
+          [
+            "drop",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n",
+        "log": [
+          "fix",
+          "add login form",
+          "wip"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "reword",
+            0
+          ],
+          [
+            "squash",
+            1
+          ],
+          [
+            "squash",
+            2
+          ],
+          [
+            "squash",
+            3
+          ],
+          [
+            "squash",
+            4
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n[detached HEAD #######] feat: add login form\n Date: Tue Nov 4 10:00:00 2025 +0100\n 1 file changed, 1 insertion(+)\n create mode 100644 app/login.html\n[detached HEAD #######] feat: add login form\n Date: Tue Nov 4 10:00:00 2025 +0100\n 2 files changed, 11 insertions(+)\n create mode 100644 app/login.html\n create mode 100644 app/login.js\n",
+        "log": [
+          "feat: add login form\n\nadd login form\n\nfix\n\nfix again\n\nremove console.log"
+        ],
+        "kept": 0
+      },
+      {
+        "todo": [
+          [
+            "pick",
+            3
+          ],
+          [
+            "squash",
+            4
+          ],
+          [
+            "pick",
+            0
+          ],
+          [
+            "fixup",
+            1
+          ],
+          [
+            "fixup",
+            2
+          ]
+        ],
+        "ok": true,
+        "stopped": false,
+        "out": "Rebasing (1/5)\rRebasing (2/5)\rRebasing (3/5)\rRebasing (4/5)\rRebasing (5/5)\rSuccessfully rebased and updated refs/heads/feature/login.\n[detached HEAD #######] fix again\n Date: Tue Nov 4 10:00:00 2025 +0100\n 1 file changed, 5 insertions(+)\n create mode 100644 app/login.js\n",
+        "log": [
+          "wip",
+          "fix again\n\nremove console.log"
+        ],
+        "kept": 0
+      }
+    ]
+  }
+}

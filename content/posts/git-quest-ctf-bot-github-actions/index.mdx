@@ -1,0 +1,223 @@
+---
+title: "Building a CTF Bot on GitHub Actions (That Never Runs Your Code)"
+date: "2026-12-19T16:00:00.000Z"
+summary: "The Quest Master graded every student's fork within about thirty seconds, without executing a line of their code. GitHub Actions in five minutes, then the bot's design, its threat model, personal flags, rate limits, testing, and the funnel of who reached which level."
+tags: ["git", "github-actions", "ci", "security", "ctf", "workshop"]
+series: "git-quest"
+seriesOrder: 7
+---
+
+<Objective>
+- Read a GitHub Actions workflow: events, jobs, steps, runners, secrets, permissions.
+- Explain how to grade untrusted forks safely, and why each precaution is there.
+- Build per-player flags that can't be shared, and trace one that was.
+- Plan for API rate limits, and test a grader before a room full of people hits it.
+</Objective>
+
+Every `/check` in this series went to the same bot: the **Quest Master**. A student comments `/check` on their quest issue, and within about thirty seconds the bot answers with what it saw in their fork, a hint if something is missing, and a personal flag if the level is done. It graded dozens of forks during the workshops, and it never executed a line of code from any of them. This post is how it works, and why it's built that way.
+
+![fig. 01 · The Quest Master's recent runs, listed with gh run list: five successful runs triggered by issue_comment, each taking 9 to 12 seconds.](./quest-master-runs.webp)
+
+## GitHub Actions in five minutes
+
+A **workflow** is a YAML file in `.github/workflows/`. It says **when** to run (`on:`, the events) and **what** to run (`jobs:`). Each job gets a fresh virtual machine (the **runner**, `runs-on: ubuntu-latest`), runs its **steps** in order, and is destroyed afterwards. A step either `uses:` a published action or `run:`s a shell command. If a step fails, the job fails and the remaining steps don't run.
+
+This is the CI workflow that was in every student's fork for Level 7:
+
+```yaml title=".github/workflows/quest-ci.yml"
+name: 🛰️ Quest CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    if: github.event.repository.fork == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout your code
+        uses: actions/checkout@v5
+
+      - name: 🔍 Inspect your agent file
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: python3 .github/quest/ci_inspect.py "$OWNER"
+```
+
+Two events start it: a push to `main`, and `workflow_dispatch`, which adds a *Run workflow* button. The job only runs in forks (`if:`), and its token can only read the repository (`permissions:`). The script checks the student's agent file and exits with code 1 if a field is missing, which makes the step, the job and the run red. Level 7 asked students to make it fail on purpose, read the log, fix the file and push: the push triggers the run again.
+
+The viewer below plays both workflows of the quest: this CI in your fork, and the Quest Master in HQ. The Quest CI log lines are the ones the real script prints.
+
+<WorkflowRunViewer fig="02" />
+
+> [!note] Workflows in forks start disabled
+> GitHub disables the workflows of a fork until its owner enables them in the Actions tab. That was step 1 of Level 7, and the most common reason the bot said "no runs found".
+
+Level 9 (the bonus) used the same machinery for **deployment**: a workflow with a *build* job that turned the agent file into an HTML page and a *deploy* job that published it on GitHub Pages. Code in Git, a pipeline, a live site: CI/CD in miniature.
+
+## The architecture: issues are the interface
+
+The Quest Master is one workflow in HQ (`securinets-enit/git-quest`), with no server and no database:
+
+- **The issue is the user interface.** A student opens a *Start the Quest* issue (the title starts with `[QUEST]`) and comments `/check`. The bot answers in comments.
+- **Labels are the progress.** Each verified level adds a label (`level-0`, `level-1`…, `finished`). The bot reads them to know what's already done.
+- **The scoreboard is the public API.** The live scoreboard slide in the deck listed the issues through the public API and counted their labels. Anyone could compute it; that's how I made the funnel chart at the end.
+
+```yaml title=".github/workflows/quest-bot.yml (session 2)"
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: quest-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  quest:
+    if: >-
+      github.event.repository.fork == false && !github.event.issue.pull_request && (
+        (github.event_name == 'issues' && (startsWith(github.event.issue.title, '[QUEST]') || startsWith(github.event.issue.title, '[RAID]'))) ||
+        (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/check')) )
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout HQ (never a fork)
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run the Quest Master
+        env:
+          GITHUB_TOKEN: ${{ secrets.QUEST_TOKEN || secrets.GITHUB_TOKEN }}
+          QUEST_SALT: ${{ secrets.QUEST_SALT }}
+          FLAG_MODE: ${{ vars.FLAG_MODE }}
+        run: python3 .github/quest/bot.py
+```
+
+## The threat model: grading untrusted forks
+
+Every fork belongs to someone I don't control, and the bot holds a secret (the salt that makes flags, below) and a token that can write to HQ's issues. Anything a student puts in their fork, an issue title or a comment must not be able to reach either. The rules:
+
+**1. Never check out, never execute.** The bot clones each fork with `git clone --bare`: the objects and refs, but no working directory. Nothing in the fork is ever written to disk as a file, run, imported or built, and no hook can fire.
+
+```python title="bot.py"
+def bare_clone(full, dest, pulls=False):
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    p = subprocess.run(["git", "clone", "--bare", "--quiet", f"{GIT_BASE}/{full}.git", dest],
+                       capture_output=True, text=True, timeout=180, env=env)
+```
+
+**2. Checks only read Git objects.** Every level is a question Git can answer from the object database: `git show <ref>:<path>` to read a file at a commit, `merge-base --is-ancestor` for "is this branch merged?", `rev-list` for history, `patch-id` for "is this the same change?" (part 05), the raw commit headers for an `SSH SIGNATURE` (part 04), and `check-ignore --no-index` with the student's `.gitignore` copied into an empty temporary repository (part 04).
+
+**3. No untrusted text in a shell.** Issue titles, comment bodies and logins come from the event JSON, are read by Python, and are passed to `git` as list arguments, never through a shell string. The workflow's `if:` uses `${{ }}` expressions only for comparisons, never inside a `run:` script. Interpolating `${{ github.event.issue.title }}` into a `run:` line is the classic Actions injection: a title like `"; curl … | sh #` becomes code ([GitHub Docs, "Security hardening for GitHub Actions"](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)).
+
+**4. Only HQ's code runs, with the least privilege.** The checkout step checks out HQ, with `persist-credentials: false` so the token isn't left in `.git/config`. The workflow can read contents and write issues, nothing else. It only runs in HQ (`fork == false`), never in copies of it.
+
+**5. `pull_request_target`, carefully.** Session 1's last level was a pull request *to HQ*. Workflows triggered by `pull_request` from a fork get no secrets, so the bot used `pull_request_target`, which runs **in the context of the base repository, with its secrets**. That's exactly why it's dangerous: if such a workflow checks out the PR's head and runs anything from it (a build script, `npm install`, a test), the attacker's code runs with your secrets. GitHub Security Lab calls these "pwn requests" ([Keeping your GitHub Actions and workflows secure: Preventing pwn requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/)). The Quest Master's `pull_request_target` run checked out HQ only, and judged the PR through the API (its author and its list of changed files), never by running or even cloning its code.
+
+**6. Defaults that fail closed.** HQ's Actions settings required approval before running workflows on pull requests from first-time contributors, and gave the default token read-only access. (The approval gate applies to `pull_request` workflows; `pull_request_target` runs without it, one more reason it must never touch the PR's code.)
+
+![fig. 03 · HQ's Actions settings: "Require approval for first-time contributors" selected for fork pull request workflows, and "Read repository contents and packages permissions" selected as the default workflow permissions, with "Allow GitHub Actions to create and approve pull requests" unchecked.](./fork-approval-settings.webp)
+
+**7. Anti-tamper.** Level 7 lets a student's own CI decide green or red, and the student controls their fork. So the bot compares the CI files in the fork with HQ's, by blob hash (part 01: same content, same id):
+
+```python title="checks.py (session 1)"
+def check_machine(c: Ctx):
+    for p in (".github/workflows/quest-ci.yml", ".github/quest/ci_inspect.py"):
+        if c.g.blob(c.main, p) != c.up.blob(c.up_ref, p):
+            return fail(f"`{p}` was modified in your fork. Nice try 😏",
+                        f"Restore it: `git restore --source=upstream/main -- {p}` (after `git fetch upstream`), commit, push.")
+```
+
+It also checks that a fork is a real fork: its root commit must be HQ's root commit.
+
+## Personal flags
+
+A flag is a proof that *you* passed a level, so two players must never get the same one. Each flag is a hash of a secret, the level and the player:
+
+```python title="bot.py"
+def flag(level_id, who):
+    seed = f"{SALT}:{level_id}" if FLAG_MODE == "static" else f"{SALT}:{level_id}:{who.lower()}"
+    return f"{CFG['flag_prefix']}{{{hashlib.md5(seed.encode()).hexdigest()}}}"
+```
+
+which gives `SecurinetsENIT{` + 32 hex characters + `}`. The **salt** is a repository secret, `QUEST_SALT`, and it's the only thing that keeps flags unforgeable: the code is public, so without a secret anyone could compute every flag for every login. With it, the bot (and the organiser, offline) can still recompute any flag, which is how a shared one is traced: `tools/flags.py whose '<flag>' alice bob …` tries each login until one matches. Copying a friend's flag gets you *their* flag, which tells the organiser exactly who shared it.
+
+Why MD5? Here the hash is just an unguessable tag over a secret input, not password storage, and nobody gains anything from a collision. If I built it again I'd use the construction made for this job, an HMAC: `hmac.new(SALT, f"{level}:{login}".encode(), hashlib.sha256).hexdigest()`. Same idea, a keyed hash, but with a proof of security behind it rather than an argument.
+
+## Scale: tokens, rate limits, one run at a time
+
+Every check makes API calls: comment, react, add labels, list workflow runs, and for the team raid, list pull requests, reviews, files and rulesets. A raid `/check` makes about 20. The default `GITHUB_TOKEN` is limited to 1,000 REST requests per hour **per repository** ([GitHub Docs, "Rate limits for the REST API"](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)), shared by every run, and a room of people checking every few minutes can use that up. The fix was a fine-grained personal access token (`QUEST_TOKEN`), restricted to the HQ repository with only issue write and metadata read, which raises the budget to 5,000 per hour. The workflow prefers it and falls back to the default token: `secrets.QUEST_TOKEN || secrets.GITHUB_TOKEN`.
+
+`concurrency:` keeps one run per issue at a time and queues the rest (`cancel-in-progress: false`), so two quick `/check`s can't both award the same level and post two flags.
+
+## Testing before the room does
+
+A bug in a level check is found by fifty people at once. So before each session, an offline simulator (`test/simulate.py`, then `simulate2.py`) played the whole game against the **real** check code: a scripted student through every level, including the classic mistakes (the WIP `accent:` line typed on `main` in the stash level, `.env*` in the `.gitignore` level, a merge instead of a cherry-pick…), real SSH signing and a real `rebase -i`; and, for session 2, a scripted team of three through the raid. The run must end with `ALL GOOD`. Every mistake must produce the *right* hint, not just a failure, because the hint is the teaching.
+
+Then a dry run with my test account on the real, public repositories, to test what the simulator can't: GitHub itself (forks, Actions being enabled, signing keys, rulesets). The bot reply in part 05 is from one of those runs.
+
+## Results: who reached which level
+
+The labels are public, so here are the numbers, pulled from the GitHub API on 19 December 2026: aggregates only, with my own test accounts excluded (the live scoreboard in the session-2 deck showed 13 agents and 7 finishers because it counted one of them).
+
+<QuestFunnelChart fig="04" />
+
+What the numbers show, without guessing more than they say:
+
+- **Session 1:** 56 people opened a quest issue and 13 finished the core quest (Level 8). The biggest single drop is the first real level: 55 enlisted, 40 passed *Identity*, which is the first time you clone, configure Git, commit and push from your own terminal. The next big drop is right after: 28 passed *Ghost in the History*. From *Intel from HQ* (14) on, almost everyone finished (13).
+- **Session 2:** 12 agents, 6 finished. The drop is concentrated on *Keymaster* (10 → 7): SSH keys and signing, the level with the most moving parts outside Git (key types, two key lists on GitHub, Git ≥ 2.34, port 22 on campus Wi-Fi). Everyone who signed a commit went on to at least *Squash*.
+- **Raid:** 4 teams started, 2 completed stage 1 (template, members, ruleset), and 1 went all the way through stage 5 and the bonus.
+
+The funnel doesn't record *why* someone stopped: the end of the session, a blocker, or just enough Git for one day. The bot kept running after the workshop, so some of these were finished at home.
+
+{/* TODO(taha): add one honest sentence from your own memory of the room if you want (e.g. which level you were called over for most), and re-run `node scripts/quest-funnel.mjs` before publishing if the numbers may have moved. */}
+
+<Quiz>
+  <Q q="Why is pull_request_target dangerous if you check out the PR's code?" a="It runs with the base repository's secrets and token.">Checking out the head of a fork's PR and running anything from it hands those secrets to the PR's author.</Q>
+  <Q q="Why git clone --bare?" a="No working directory: nothing from the fork is written out as files, run or hooked.">The bot only needs objects and refs to answer its questions, so it never materialises the fork's files.</Q>
+  <Q q="What would you change to use HMAC?" a="flag = HMAC-SHA256(key = salt, message = level:login).">The same secret and inputs, in a construction designed to be a keyed hash.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 07">
+
+```yaml
+on: { push: { branches: [main] }, workflow_dispatch: {} }   # when
+permissions: { contents: read }                             # least privilege, per workflow
+concurrency: { group: quest-${{ github.event.issue.number }}, cancel-in-progress: false }
+jobs:
+  x:
+    if: github.event.repository.fork == false               # where
+    runs-on: ubuntu-latest                                  # a fresh VM
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - run: python3 script.py "$ARG"                       # untrusted values via env, never ${{ }} inline
+        env: { ARG: "${{ github.event.issue.title }}" }
+```
+
+Grading untrusted repos: bare clone · read objects only · no shell interpolation · secrets only in the base repo · compare blob hashes for anything the player must not change.
+
+</CheatSheet>
+
+## Further reading
+
+- GitHub Docs: ["Events that trigger workflows"](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows), ["Security hardening for GitHub Actions"](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions), ["Rate limits for the REST API"](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
+- GitHub Security Lab, ["Preventing pwn requests"](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/).
+- The quest repositories themselves: [git-quest](https://github.com/securinets-enit/git-quest) and [git-quest-2](https://github.com/securinets-enit/git-quest-2).
+
+That's the series. Fork a quest and play it.
+
+<Credits series="git-quest" />

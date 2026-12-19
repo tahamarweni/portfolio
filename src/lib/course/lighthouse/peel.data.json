@@ -1,0 +1,240 @@
+{
+  "layers": [
+    {
+      "file": "package.dat",
+      "fileOut": "package.dat: ASCII text",
+      "tries": {
+        "xxd": {
+          "cmd": "xxd -r package.dat > unhexed",
+          "out": "",
+          "code": 0,
+          "made": "unhexed",
+          "madeFile": "unhexed: bzip2 compressed data, block size = 900k",
+          "madeSize": 214
+        },
+        "bunzip2": {
+          "cmd": "bunzip2 package.dat",
+          "out": "bunzip2: Can't guess original name for package.dat -- using package.dat.out\nbunzip2: package.dat is not a bzip2 file.",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "tar": {
+          "cmd": "tar xvf package.dat",
+          "out": "tar: This does not look like a tar archive\ntar: Skipping to next header\ntar: Exiting with failure status due to previous errors",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "gunzip": {
+          "cmd": "gunzip package.dat",
+          "out": "gzip: package.dat: unknown suffix -- ignored",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "base64": {
+          "cmd": "base64 -d package.dat > decoded",
+          "out": "base64: invalid input",
+          "code": 1,
+          "made": "decoded",
+          "madeFile": "decoded: ISO-8859 text, with no line terminators",
+          "madeSize": 6
+        }
+      }
+    },
+    {
+      "file": "unhexed",
+      "fileOut": "unhexed: bzip2 compressed data, block size = 900k",
+      "tries": {
+        "xxd": {
+          "cmd": "xxd -r unhexed > unhexed",
+          "out": "",
+          "code": 0,
+          "made": "unhexed",
+          "madeFile": "unhexed: empty",
+          "madeSize": 0
+        },
+        "bunzip2": {
+          "cmd": "bunzip2 unhexed",
+          "out": "bunzip2: Can't guess original name for unhexed -- using unhexed.out",
+          "code": 0,
+          "made": "unhexed.out",
+          "madeFile": "unhexed.out: POSIX tar archive",
+          "madeSize": 10240
+        },
+        "tar": {
+          "cmd": "tar xvf unhexed",
+          "out": "payload.gz",
+          "code": 0,
+          "made": "payload.gz",
+          "madeFile": "payload.gz: gzip compressed data, max compression, original size modulo 2^32 65",
+          "madeSize": 85
+        },
+        "gunzip": {
+          "cmd": "gunzip unhexed",
+          "out": "gzip: unhexed: unknown suffix -- ignored",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "base64": {
+          "cmd": "base64 -d unhexed > decoded",
+          "out": "base64: invalid input",
+          "code": 1,
+          "made": "decoded",
+          "madeFile": "decoded: data",
+          "madeSize": 5
+        }
+      }
+    },
+    {
+      "file": "unhexed.out",
+      "fileOut": "unhexed.out: POSIX tar archive",
+      "tries": {
+        "xxd": {
+          "cmd": "xxd -r unhexed.out > unhexed",
+          "out": "",
+          "code": 0,
+          "made": "unhexed",
+          "madeFile": "unhexed: empty",
+          "madeSize": 0
+        },
+        "bunzip2": {
+          "cmd": "bunzip2 unhexed.out",
+          "out": "bunzip2: Can't guess original name for unhexed.out -- using unhexed.out.out\nbunzip2: unhexed.out is not a bzip2 file.",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "tar": {
+          "cmd": "tar xvf unhexed.out",
+          "out": "payload.gz",
+          "code": 0,
+          "made": "payload.gz",
+          "madeFile": "payload.gz: gzip compressed data, max compression, original size modulo 2^32 65",
+          "madeSize": 85
+        },
+        "gunzip": {
+          "cmd": "gunzip unhexed.out",
+          "out": "gzip: unhexed.out: unknown suffix -- ignored",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "base64": {
+          "cmd": "base64 -d unhexed.out > decoded",
+          "out": "base64: invalid input",
+          "code": 1,
+          "made": "decoded",
+          "madeFile": "decoded: ISO-8859 text, with no line terminators",
+          "madeSize": 5
+        }
+      }
+    },
+    {
+      "file": "payload.gz",
+      "fileOut": "payload.gz: gzip compressed data, max compression, original size modulo 2^32 65",
+      "tries": {
+        "xxd": {
+          "cmd": "xxd -r payload.gz > unhexed",
+          "out": "",
+          "code": 0,
+          "made": "unhexed",
+          "madeFile": "unhexed: empty",
+          "madeSize": 0
+        },
+        "bunzip2": {
+          "cmd": "bunzip2 payload.gz",
+          "out": "bunzip2: Can't guess original name for payload.gz -- using payload.gz.out\nbunzip2: payload.gz is not a bzip2 file.",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "tar": {
+          "cmd": "tar xvf payload.gz",
+          "out": "",
+          "code": 0,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "gunzip": {
+          "cmd": "gunzip payload.gz",
+          "out": "",
+          "code": 0,
+          "made": "payload",
+          "madeFile": "payload: ASCII text",
+          "madeSize": 65
+        },
+        "base64": {
+          "cmd": "base64 -d payload.gz > decoded",
+          "out": "base64: invalid input",
+          "code": 1,
+          "made": "decoded",
+          "madeFile": "decoded: empty",
+          "madeSize": 0
+        }
+      }
+    },
+    {
+      "file": "payload",
+      "fileOut": "payload: ASCII text",
+      "tries": {
+        "xxd": {
+          "cmd": "xxd -r payload > unhexed",
+          "out": "",
+          "code": 0,
+          "made": "unhexed",
+          "madeFile": "unhexed: empty",
+          "madeSize": 0
+        },
+        "bunzip2": {
+          "cmd": "bunzip2 payload",
+          "out": "bunzip2: Can't guess original name for payload -- using payload.out\nbunzip2: payload is not a bzip2 file.",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "tar": {
+          "cmd": "tar xvf payload",
+          "out": "tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "gunzip": {
+          "cmd": "gunzip payload",
+          "out": "gzip: payload: unknown suffix -- ignored",
+          "code": 2,
+          "made": null,
+          "madeFile": null,
+          "madeSize": null
+        },
+        "base64": {
+          "cmd": "base64 -d payload > decoded",
+          "out": "",
+          "code": 0,
+          "made": "decoded",
+          "madeFile": "decoded: ASCII text, with no line terminators",
+          "madeSize": 47
+        }
+      }
+    },
+    {
+      "file": "decoded",
+      "fileOut": "decoded: ASCII text, with no line terminators",
+      "tries": {},
+      "content": "SecurinetsENIT{not-a-real-flag-just-the-format}"
+    }
+  ]
+}

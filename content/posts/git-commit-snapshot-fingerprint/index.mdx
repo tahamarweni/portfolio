@@ -1,0 +1,229 @@
+---
+title: "A Commit Is a Snapshot With a Fingerprint"
+date: "2026-12-19T10:00:00.000Z"
+summary: "Git doesn't store diffs. It stores snapshots of your files, names each one by the hash of its content, and chains them together. Everything else follows from that."
+tags: ["git", "version-control", "workshop"]
+series: "git-quest"
+seriesOrder: 1
+---
+
+<Objective>
+- Open a commit with `git cat-file -p` and name every line in it.
+- Explain why changing one byte of an old commit changes the id of every commit after it.
+- Move a change through working directory → staging area → repository on purpose, and back.
+- Write a commit a reviewer can read in five seconds.
+</Objective>
+
+In the workshop, the demo that mattered most was a single character. I changed `login` to `Login` in the first commit of a three-commit history, and all three hashes on the screen changed at once. It is the same idea a blockchain uses, and Git has worked that way since 2005. This post is about that demo, and about the three areas, which explain the most common mistake of the whole quest.
+
+## A repository is a folder with a `.git` inside
+
+A Git repository is your project folder plus one hidden folder, `.git`, where Git keeps everything it knows. Delete `.git` and you're left with an ordinary folder: same files, no history.
+
+```terminal title="agent@laptop:~/git-quest"
+$ ls -1 .git
+config
+description
+HEAD
+hooks
+index
+info
+logs
+objects
+packed-refs
+refs
+```
+
+Two of these matter today. `objects/` is the database: every version of every file, every folder listing and every commit, stored as **objects**. `index` is the staging area, which we'll get to. The rest is bookkeeping: `HEAD` says where you are, `refs/` holds branch names (part 02), and `config` is this repository's settings.
+
+## A commit is a short text file
+
+Git has a command to print any object as it is stored. Here is the last commit of the quest repository:
+
+```terminal title="agent@laptop:~/git-quest"
+$ git cat-file -p HEAD
+tree ae4c0be64552636ac46a47e2c92ff9ba68897cdc
+parent 538cb8b82b6251344f3fcdbfec19dfc9f19c5c61
+author Securinets HQ <hq@securinets-enit.tn> 1792515600 +0100
+committer Securinets HQ <hq@securinets-enit.tn> 1792515600 +0100
+
+🤖 ci: wake up the Quest Master
+$ git cat-file -p 'HEAD^{tree}'
+040000 tree f3857435eb0ed34e91619bda7d8a5011b81bfb30	.github
+100644 blob 2c280e0ee1f9f96163d9e13f85fb2f0f34da3315	.gitignore
+100644 blob 47a08abdecddf46bf1d4e72a5ccbb3a83d53c2d1	README.md
+040000 tree aa6ed0e0fb49f8f68c0ea52ec6953170d6ded493	agents
+040000 tree b807e31d5f365ec0ff75c0f67d7b0f68df4ba95b	mission
+040000 tree 7a931ad6606e533043f44e71cd543ed096ba3062	team
+040000 tree ea776e976b9604489a1afb3e50304160fd20a756	vault
+```
+
+That's the whole commit: a few lines of text.
+
+- `tree` points to a **tree** object, a listing of the project's top folder. Each line of the tree names a **blob** (the content of one file) or another tree (a subfolder).
+- `parent` is the id of the previous commit. The first commit of a repository has none; a merge commit has two (part 02).
+- `author` and `committer` give a name, an email, a Unix timestamp and a timezone.
+- After the blank line comes the message.
+
+Notice what is *not* there: no diff, no "lines 12 to 14 changed". A commit points to a complete **snapshot** of the project. When `git show` displays a diff, it computes that diff on the spot by comparing two snapshots. Files that didn't change aren't copied: the new tree points to the same blob as before, because the blob's id is the same.
+
+## The id is the hash of the content
+
+Every object's id is the SHA-1 hash of its content, prefixed with a small header: the type, a space, the size in **bytes**, and a NUL byte. The same content always gets the same id, on every machine in the world, and different content gets a different one. That is what makes the id a fingerprint.
+
+Try it. The playground below builds the exact bytes Git hashes and computes the SHA-1 in your browser:
+
+<GitHashPlayground fig="01" />
+
+I checked it against `git hash-object --stdin` on Git 2.53 with `hello` plus a newline (`ce01362…`, the id every Git user on Earth gets for that file), with an empty file (`e69de29…`), and with `café au lait`, which is 13 characters but 14 bytes, because `é` takes two bytes in UTF-8. Count characters instead of bytes and you get a wrong id. The commit chain uses three commits from a real repository, and the ids are the ones Git printed.
+
+Now switch the playground to the chain. A commit contains its parent's id, so changing the first commit gives it a new id. That changes the `parent` line of the second commit, which gives the second commit a new id too, and so on to the end of the branch. Nobody can edit an old commit quietly: every later id would change, and every clone would notice.
+
+> [!warning] The trap
+> The hash proves the content wasn't changed. It doesn't prove who wrote it. The `author` line is whatever name and email were configured on the machine that made the commit. Part 04 shows how to fake it, and how signatures fix it.
+
+Git uses SHA-1 by default, with extra protection against the known collision attacks, and newer versions can also create SHA-256 repositories ([Git's hash function transition](https://git-scm.com/docs/hash-function-transition)). The idea is the same either way: the id is computed from the content.
+
+## The three areas
+
+This is the concept I spent most of the workshop on, because once it clicks, `git status` stops being noise.
+
+Your files exist in three places at once:
+
+1. The **working directory**: the files you see and edit.
+2. The **staging area** (also called the *index*, the `.git/index` file): the next commit, being prepared.
+3. The **repository**: the commits, the last one being `HEAD`.
+
+`git add <file>` copies the file's current content from the working directory into the staging area. `git commit` turns the whole staging area into a new commit. Nothing goes into a commit unless it was staged first.
+
+<ThreeAreasSandbox fig="02" />
+
+The case that surprises everyone: edit `app.js`, `git add app.js`, then edit it again. `git status` lists `app.js` twice, once under "Changes to be committed" and once under "Changes not staged for commit". Both are true. `git add` copied the file *as it was at that moment*. If you commit now, the commit contains the first edit only, and the second edit stays in your working directory. I generated the outputs above by running every sequence in a real repository with Git 2.53, and the sandbox is tested against them.
+
+Going backwards uses `git restore`:
+
+- `git restore --staged app.js` takes the file out of the staging area. Your edit stays in the working directory.
+- `git restore app.js` throws away the working directory's changes and goes back to the staged version (or to the last commit if nothing is staged). This one deletes work, and there is no undo.
+
+Why have a staging area at all? So you choose exactly what goes into each commit. You can change five files while fixing a bug and still commit the fix and the unrelated cleanup separately. That's Level 3 below.
+
+## Set up once, then commit like you mean it
+
+Git writes your name and email into every commit, so tell it who you are, once per computer:
+
+```bash
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"    # the email of your GitHub account
+git config --global init.defaultBranch main
+git config --global pull.rebase false                # pull = fetch + merge (part 03)
+git config --global core.editor "code --wait"        # or "nano": avoids getting stuck in vim
+```
+
+Then the loop is always the same: `git status`, `git add` what belongs together, `git status` again, `git commit`. Run `git status` before and after everything. It is free and it tells you exactly which area each change is in.
+
+A commit message is for the person reading the history later, usually you. The rules we used in the quest:
+
+- **One logical change per commit.** "Fix login and update styles and add tests" is three commits.
+- **A short subject in the imperative**, around 50 characters: `fix: validate password length`, not `fixed stuff`. Read it as "this commit will…".
+- **A prefix** from [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:` for a new feature, `fix:` for a bug fix, `docs:`, `chore:`, and so on.
+- **The why in the body**, after a blank line, when the subject isn't enough.
+
+## Reading the past
+
+The history is only useful if you can read it:
+
+```bash
+git log --oneline --graph     # one line per commit, with the branch structure
+git log --stat                # which files each commit touched
+git show <hash>               # one commit: its message and its diff
+git diff                      # working directory vs staging area (not staged yet)
+git diff --staged             # staging area vs last commit (what the next commit contains)
+```
+
+`git diff` and `git diff --staged` are the three areas again: the first compares area 1 with area 2, the second compares area 2 with area 3.
+
+<Lab title="Level 1 · Identity" quest="Git Quest, session 1">
+
+**The problem.** Clone your fork, create `agents/<your-login>.md` from the template with your `agent:` and `codename:`, and get it onto GitHub. The bot accepts the file only if it was committed **from your terminal**. How could it possibly tell?
+
+<Solution>
+
+```bash
+git clone https://github.com/<you>/git-quest.git && cd git-quest
+cp agents/TEMPLATE.md agents/<you>.md      # then fill agent: and codename:
+git add agents/<you>.md
+git commit -m "feat: enlist agent <you>"
+git push
+```
+
+**Why the bot can tell.** Look at the commit object again: it has a `committer` line. When you create a file in GitHub's web editor, GitHub makes the commit, and the committer is GitHub itself, with the email `noreply@github.com`. The bot reads the commits that touched your agent file and refuses if all of them were committed that way. The commit records who made it, not only who wrote it.
+
+</Solution>
+
+<Mistake>
+
+Pushing failed with `403` for people who had cloned **HQ** instead of their fork: you can't push to a repository you don't own. The fix is to point `origin` at your fork: `git remote set-url origin https://github.com/<you>/git-quest.git`. The other classic was forgetting `git push` entirely. A commit on your laptop is invisible to the bot.
+
+</Mistake>
+
+</Lab>
+
+<Lab title="Level 3 · Precision Strike" quest="Git Quest, session 1">
+
+**The problem.** Two files, `vault/alpha.txt` and `vault/beta.txt`, both say `STATUS: LOCKED`. Change both to `OPEN`, in **two separate commits**: alpha first, then beta.
+
+<Solution>
+
+```bash
+# edit both files: LOCKED -> OPEN
+git status                     # two modified files
+git add vault/alpha.txt        # stage ONLY alpha
+git diff --staged              # check what the next commit contains
+git commit -m "vault: open alpha"
+git add vault/beta.txt
+git commit -m "vault: open beta"
+git push
+```
+
+**Why it works.** The staging area decides what a commit contains, not your working directory. With both files edited, `git add vault/alpha.txt` puts only alpha in the next commit, and beta waits in the working directory. The bot checks for one commit touching *only* alpha, which is an ancestor of one touching *only* beta.
+
+</Solution>
+
+<Mistake>
+
+This was the most common failure of the session: `git add .` then one commit with both files. Don't rewrite history to fix it (that's part 05, and it's for later). Move forward instead: add a line `opened-by: <you>` to alpha, commit it alone, then the same for beta, and push. The bot finds the two single-file commits in the right order.
+
+</Mistake>
+
+</Lab>
+
+<Quiz>
+  <Q q="You run git add a.txt, then edit a.txt again. What is in the staging area?" a="The first version.">`git add` copied the file as it was when you ran it. The second edit exists only in the working directory, so `git status` shows `a.txt` as both staged and modified.</Q>
+  <Q q="Does git commit include that second edit?" a="No.">A commit is made from the staging area. Run `git add a.txt` again (or `git commit -a`) to include it.</Q>
+  <Q q="Why does git commit --amend change the commit's hash, even if you only fix a typo in the message?" a="The message is part of the content that gets hashed.">Amending creates a new commit object with a new message (and a new committer timestamp), so it gets a new id. The old commit still exists until Git cleans it up, which matters in part 05.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 01">
+
+```bash
+git config --global user.name "Your Name"   # once per computer (also user.email)
+git status                                  # which area is each change in?
+git add <file>                              # working directory -> staging area
+git restore --staged <file>                 # staging area -> back out (keeps your edit)
+git restore <file>                          # discard working-directory changes (no undo!)
+git commit -m "fix: short imperative subject"
+git diff                                    # not yet staged
+git diff --staged                           # what the next commit contains
+git log --oneline --graph                   # history, one line per commit
+git cat-file -p HEAD                        # look inside the last commit
+```
+
+</CheatSheet>
+
+## Further reading
+
+- [Pro Git, "Git Internals: Git Objects"](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects): blobs, trees and commits, built by hand.
+- [`git-hash-object(1)`](https://git-scm.com/docs/git-hash-object) and [`git-cat-file(1)`](https://git-scm.com/docs/git-cat-file).
+- [Pro Git, "Recording Changes to the Repository"](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository): the three areas in practice.
+
+Next: a branch is a 41-byte file, and what that means for merging.

@@ -1,0 +1,202 @@
+---
+title: "Shipping as a Team: Tags, Reviews and Protected Branches"
+date: "2026-12-19T15:00:00.000Z"
+summary: "A team ships through rules, not trust. Annotated tags and releases, semantic versions, branching strategies, the life of a pull request, and the rulesets that turn good habits into things GitHub enforces."
+tags: ["git", "github", "code-review", "workshop"]
+series: "git-quest"
+seriesOrder: 6
+---
+
+<Objective>
+- Release a version properly: a straight `main`, an annotated tag, a GitHub Release.
+- Pick the right part of a version number to bump, and say why.
+- Choose a branching strategy for a small team.
+- Review a pull request usefully, and take a review well.
+- Protect `main` with a ruleset, so nobody (you included) can skip review.
+</Objective>
+
+Every rule in this post is something a good team already does voluntarily: review before merging, run the tests, don't rewrite `main`. The difference between a team that does it and a team that *says* it does it is whether the platform refuses the shortcut. That's the theme: turning habits into rules.
+
+## Tags: a label that never moves
+
+Part 02 said a branch is a label that moves with every commit. A **tag** is a label that stays where you put it, which is what you want for "this is version 1.0.0". There are two kinds:
+
+- A **lightweight** tag is just a name pointing at a commit, like a branch that doesn't move.
+- An **annotated** tag (`git tag -a`) is an object of its own, with who tagged it, when, and a message, and it can be signed (part 04). Releases should use annotated tags.
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git tag v0.9-light
+$ git tag -a v1.0.0 -m "v1.0.0: clean repo, hotfix, login, XSS fix"
+$ git cat-file -t v0.9-light
+commit
+$ git cat-file -t v1.0.0
+tag
+$ git cat-file -p v1.0.0
+object 64a62c080fc83abf1b51ecfced6eef66a8055593
+type commit
+tag v1.0.0
+tagger agent <agent@example.com> 1762246800 +0100
+
+v1.0.0: clean repo, hotfix, login, XSS fix
+```
+
+The lightweight tag *is* the commit id; the annotated one is a fourth kind of object, next to the blob, tree and commit of part 01.
+
+`git push` doesn't send tags. Push them by name:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git push origin v1.0.0
+To https://github.com/agent/git-quest-2.git
+ * [new tag]         v1.0.0 -> v1.0.0
+```
+
+On GitHub, a **Release** sits on top of a tag: a page with notes and downloadable files. *Generate release notes* fills it in with the list of merged pull requests, the contributors, and a link to the full changelog ([GitHub Docs](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes)), one more reason to merge everything through PRs.
+
+## Semantic versioning: the number is a promise
+
+[Semantic Versioning](https://semver.org/) gives each part of `MAJOR.MINOR.PATCH` a meaning for the people who use your code:
+
+- **PATCH** (`1.4.2 → 1.4.3`): backward-compatible bug fixes only. Safe to upgrade without reading anything.
+- **MINOR** (`1.4.2 → 1.5.0`): new functionality, backward compatible. Existing code keeps working.
+- **MAJOR** (`1.4.2 → 2.0.0`): something backward-incompatible in the public API. Read the changelog before upgrading.
+
+When a part goes up, everything to its right goes back to 0. The hard part is deciding what counts as "breaking", so practise:
+
+<SemverBumper fig="01" />
+
+If your commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), `type(scope): summary`, release tools can pick the bump for you: `fix:` → PATCH, `feat:` → MINOR, and a `!` after the type (or a `BREAKING CHANGE:` footer) → MAJOR. That's why the quest kept asking for messages like `feat: add login form`.
+
+<Lab title="Level 6 · Ship v1.0.0" quest="Git Quest, session 2">
+
+**The problem.** Release `v1.0.0` of your fork. `main` must contain the login feature of part 05, **without a merge commit**. The tag must be annotated and contain the login and the XSS fix, and a published GitHub Release must exist for it. Since you made `feature/login`, `main` got the hotfix and the XSS fix.
+
+<Solution>
+
+```bash
+git switch feature/login
+git rebase main                    # replay the login commit on top of the new main
+git push --force-with-lease        # the branch was rewritten (part 05)
+git switch main
+git merge --ff-only feature/login  # the label slides forward; no merge commit
+git push
+git tag -a v1.0.0 -m "v1.0.0: clean repo, hotfix, login, XSS fix"
+git push origin v1.0.0
+# GitHub: Releases → Draft a new release → v1.0.0 → Generate release notes → Publish
+```
+
+**Why it works.** After the rebase, `feature/login` is `main` plus one commit, so `main` can simply move forward to it. `--ff-only` is the safety catch: if a fast-forward isn't possible, it refuses instead of creating a merge commit.
+
+</Solution>
+
+<Mistake>
+
+Skipping the rebase. `--ff-only` then refuses:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git merge --ff-only feature/login
+hint: Diverging branches can't be fast-forwarded, you need to either:
+hint:
+hint: 	git merge --no-ff
+hint:
+hint: or:
+hint:
+hint: 	git rebase
+hint:
+hint: Disable this message with "git config set advice.diverging false"
+fatal: Not possible to fast-forward, aborting.
+```
+
+That refusal is the point of the flag. The other classics: a plain `git merge` that made a merge commit (the bot checks `main`'s first-parent line), and a lightweight tag (`git tag v1.0.0` without `-a`): delete it locally and on GitHub (`git tag -d v1.0.0`, `git push origin :refs/tags/v1.0.0`) and recreate it with `-a`.
+
+</Mistake>
+
+</Lab>
+
+## Branching strategies
+
+How a team organises branches is a convention, not a Git feature. The three you'll hear about:
+
+- **GitHub flow**: `main` is always deployable. Every change is a short-lived branch and a pull request, merged after review. Simple, and what we used in the raid.
+- **Git flow**: a `develop` branch collects features; `release/*` branches stabilise a version; `hotfix/*` branches patch production. Made for products with versioned, scheduled releases. It's heavy for a web app, and its author added a note to the [original article](https://nvie.com/posts/a-successful-git-branching-model/) in 2020 recommending a simpler flow for continuously delivered software.
+- **Trunk-based development**: everyone merges tiny changes into `main` at least daily, and unfinished features hide behind feature flags. It needs strong automated tests, because `main` must never break.
+
+For a student team or a small project: GitHub flow, with branch names that say what the branch is for (`feature/login`, `fix/timeout`, `docs/readme`).
+
+## The life of a pull request
+
+A pull request (part 03) is where the rules meet the work. Step through one, from opening to merging. The ruleset is the one teams set up in raid stage 1: a pull request with 1 approval, plus the `validate` check from the bonus stage. At every step, try the two shortcuts.
+
+<PrLifecycleStepper fig="02" />
+
+Turn the ruleset off and the unreviewed, red PR merges with one click. That's the whole argument for rulesets: "please don't push to main" works until the day someone is in a hurry.
+
+### Reviewing like a professional
+
+What a useful review looks like, from both sides:
+
+- **Review the code, not the person.** "This function doesn't handle an empty list" rather than "you forgot…".
+- **Be specific and say why**, and suggest a fix when you can. `Request changes` with a reason is a gift; an approval without reading is not a review.
+- **Separate blocking issues from nits.** Prefix the small stuff (`nit:`) so the author knows what must change before merging.
+- **As the author: small PRs**, a description that says what and why, and an answer to every comment, even if it's "done".
+
+## Rulesets and CODEOWNERS
+
+On GitHub, Settings → Rules → Rulesets turns those habits into rules for a branch ([GitHub Docs, "Available rules for rulesets"](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)):
+
+- **Require a pull request before merging**, with a number of required approvals. Only approvals from people with write access to the repository count.
+- **Require status checks to pass**: name the checks (like `validate`) that must be green.
+- **Block force pushes** and **Restrict deletions**: nobody rewrites or deletes `main`.
+
+Push straight to a protected `main` and GitHub refuses the push itself:
+
+```terminal title="agent@laptop:~/raid-owls"
+$ git push origin main
+remote: error: GH013: Repository rule violations found for refs/heads/main.
+remote: - Changes must be made through a pull request.
+```
+
+A `CODEOWNERS` file (in `.github/`, the root or `docs/`) maps paths to people or teams; GitHub then requests their review automatically on every PR that touches those paths, and a ruleset can require it ([GitHub Docs, "About code owners"](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)).
+
+## The raid: one team, one repository, five stages
+
+After the solo quest, session 2 ended with a **team raid**: teams of 3 to 5, one captain, and a repository created from the `git-raid` template. The bot checked each stage by reading the team's repository and its pull requests through GitHub's public API, and gave team flags.
+
+![fig. 03 · The git-raid template repository on GitHub, with the "Use this template" button, the files TEAM.md, mission.md and members/, and the README listing the captain's setup steps: create the repository from the template, edit TEAM.md, add collaborators, and create the protect-main ruleset.](./raid-template.webp)
+
+1. **Assemble.** The captain creates the team repository with **Use this template** (not Fork), lists the members in `TEAM.md` (the last direct commit to `main` ever), invites them, and creates the `protect-main` ruleset.
+2. **Everyone ships.** Every member opens a PR adding `members/<login>.md`, and *another* member approves it.
+3. **Review for real.** One PR gets `Request changes`, then a new commit on the same branch, then an approval, in that order.
+4. **Collision course.** Two members change the same line of `mission.md` in two PRs. The first merges; the second now says *This branch has conflicts that must be resolved*. Its author updates the branch (`git pull origin main --no-rebase`), keeps both proposals, removes the markers and pushes (part 02, in a team).
+5. **Ship it.** An annotated `v1.0.0` and a Release with generated notes.
+6. **Bonus: Gatekeeper.** Make the `validate` workflow a required check, break a file on purpose, watch the merge button lock.
+
+The problems teams hit were mostly setup, not Git. The instructor guide lists the ones to check first: a ruleset left in *Evaluate* mode instead of **Active**, or not targeting the default branch; an approval from a member who hadn't accepted the invitation yet (no write access, so it doesn't count); and a team repository created by forking instead of **Use this template**.
+
+How far the four teams got is in [part 07](/blog/git-quest-ctf-bot-github-actions), with the rest of the numbers.
+
+<Quiz>
+  <Q q="Why git merge --ff-only before tagging a release?" a="It refuses unless main can simply move forward.">So `main` stays a straight line and the tag points at exactly the commits you tested, with no surprise merge commit.</Q>
+  <Q q="What does a ruleset stop that 'please don't push to main' doesn't?" a="The shortcut itself.">A direct push is rejected (`GH013`), and the merge button stays locked until the approvals and checks are there, for everyone, including admins unless they're on the bypass list.</Q>
+  <Q q="You remove a public function. Which part of the version changes?" a="MAJOR.">Code that calls it breaks. (Before 1.0.0, SemVer promises nothing, but bumping MINOR at least signals it.)</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 06">
+
+```bash
+git tag -a v1.0.0 -m "message"      # annotated tag (use this for releases)
+git push origin v1.0.0              # tags are not pushed by git push
+git tag -d v1.0.0 && git push origin :refs/tags/v1.0.0   # delete a tag, locally and remotely
+git merge --ff-only <branch>        # move main forward, or refuse
+git pull origin main --no-rebase    # update your PR branch with main
+```
+
+Ruleset for `main`: require a PR (≥ 1 approval) · require status checks · block force pushes · restrict deletions · **Active**.
+
+</CheatSheet>
+
+## Further reading
+
+- [semver.org](https://semver.org/) and [Conventional Commits](https://www.conventionalcommits.org/).
+- GitHub Docs: ["About rulesets"](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), ["About code owners"](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), ["About releases"](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
+
+Last part: how the bot behind all these `/check`s worked, and why it never ran a single line of the students' code.

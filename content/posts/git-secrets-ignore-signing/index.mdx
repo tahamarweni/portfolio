@@ -1,0 +1,293 @@
+---
+title: "Your Repo Remembers Everything, and Anyone Can Be Linus"
+date: "2026-12-19T13:00:00.000Z"
+summary: "Deleting a secret in a new commit doesn't remove it: snapshots are forever. And the author on a commit is just text. How to keep secrets out, what to do when one gets in, and how a signature proves a commit is yours."
+tags: ["git", "github", "security", "ssh", "workshop"]
+series: "git-quest"
+seriesOrder: 4
+---
+
+<Objective>
+- Explain why deleting a committed secret doesn't make it safe, and what the real fix is.
+- Write a `.gitignore` that does what you think, and debug it with `git check-ignore -v`.
+- Stop tracking a file that was committed by mistake, without deleting your copy.
+- Sign your commits with an SSH key, and say exactly what GitHub's **Verified** badge proves.
+</Objective>
+
+Session 2 opened with two uncomfortable facts. The first one is a consequence of part 01: every commit is a full snapshot, and a commit never changes. The second one is a consequence of the first line of every commit: `author agent <agent@example.com>` is text you typed in `git config`, and nobody checked it.
+
+## Ghost in the history
+
+In the session-1 quest, an intern committed `config/.env` with a deploy passphrase, then deleted it in the next commit:
+
+```terminal title="agent@laptop:~/git-quest"
+$ git log --oneline -- config/.env
+1e15872 fix: remove .env oops (nobody look at the history pls 🙈)
+4394819 chore: add deploy config
+```
+
+The file isn't in the latest snapshot any more, but `4394819` still points to a tree that contains it, and that tree points to the blob with the passphrase. Anyone who cloned the repository has all three objects. `git show 4394819` prints the secret in full.
+
+<Lab title="Level 2 · Ghost in the History" quest="Git Quest, session 1">
+
+**The problem.** Somewhere in the history of your fork, a passphrase was committed and then deleted. Find it and add `passphrase: <it>` to your agent file.
+
+<Solution>
+
+```bash
+git log --stat                   # which commits touched which files
+git log -p -- config/.env        # every version of this one file, with the diff
+git show 4394819                 # the commit that added it
+```
+
+`git show` prints the diff of `config/.env`, and the passphrase is on the `PASSPHRASE=` line, in plain text. I'm not printing it here so you can find it yourself.
+
+**Why it works.** The delete commit only made a new snapshot without the file. The old snapshot is untouched, and `git log -p -- <path>` walks back through every snapshot where the path changed.
+
+</Solution>
+
+</Lab>
+
+### When a real secret gets in
+
+The fix is **not** a new commit that deletes it, and not even rewriting history. The secret is already copied: in every clone, in forks, in CI caches, maybe in a search engine. The fix, in this order:
+
+1. **Revoke and rotate** the secret immediately: new API key, new password, new token. The old one must stop working. This is the step that actually makes you safe.
+2. Then, if you want the history clean, rewrite it with [`git filter-repo`](https://github.com/newren/git-filter-repo) and follow [GitHub's guide to removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). It changes every later commit hash (part 01 explains why) and doesn't remove the secret from copies that already exist.
+
+GitHub also scans pushes for known secret formats, and for many providers it notifies the provider so the key can be revoked ([GitHub Docs, "About secret scanning"](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning)). It catches leaks. It doesn't prevent them.
+
+The cheaper fix is to never commit the secret in the first place.
+
+## `.gitignore`: tell Git what not to see
+
+A `.gitignore` file lists patterns. Untracked files that match don't show up in `git status`, and `git add .` skips them. The rules that matter, from [`gitignore(5)`](https://git-scm.com/docs/gitignore):
+
+- `*` matches anything except `/`, so `*.log` matches `debug.log` in any folder.
+- A trailing `/` matches folders only: `build/` ignores the folder `build` and everything inside it.
+- A `/` at the start or in the middle **anchors** the pattern to the folder of the `.gitignore`: `/build` matches only the top-level `build`, and `app/*.js` only the files directly in `app/`. Without a slash, a pattern matches at any depth.
+- `**/` matches any number of folders: `**/__pycache__` matches it everywhere.
+- `!` re-includes a file a previous rule ignored. **The last matching rule wins**, so order matters.
+- You can't re-include a file whose folder is ignored: Git doesn't even look inside an ignored folder. `logs/` followed by `!logs/keep.log` keeps nothing; `logs/*` followed by `!logs/keep.log` works.
+
+The tester below uses the files of the session-2 quest. Its verdicts are checked against `git check-ignore` in a test suite (14 rule sets, 15 paths, including every trap in the list above).
+
+<GitignoreTester fig="01" />
+
+The deck's starting rules contain the classic mistake: `.env*` ignores `.env`, and also `.env.example`, the template your teammates need to know which variables to set. Add `!.env.example` *after* it, or just write `.env`.
+
+When a rule doesn't do what you expect, ask Git which rule decided:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git check-ignore -v .env debug.log build/app.bin
+.gitignore:1:.env	.env
+.gitignore:2:*.log	debug.log
+.gitignore:3:build/	build/app.bin
+$ git check-ignore -v .env.example
+$ git check-ignore -v server.log
+```
+
+No output means "not ignored". The last line is the surprise: `server.log` matches `*.log`, but `check-ignore` says nothing, because the file is already **tracked**.
+
+## Already committed? `git rm --cached`
+
+`.gitignore` only affects untracked files. A file Git already follows stays tracked whatever the rules say, and every change to it still shows up. To stop tracking it, remove it from the staging area only:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git rm --cached server.log
+rm 'server.log'
+$ git status
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   .gitignore
+	deleted:    server.log
+
+$ ls server.log
+server.log
+```
+
+The next commit no longer contains `server.log`, and your copy is still on disk. The file is still in every *older* commit. For a log, that's fine. For a secret, go back to "rotate".
+
+<Lab title="Level 1 · Clean Room" quest="Git Quest, session 2">
+
+**The problem.** After a day of work, your clone has a `.env`, a `debug.log`, a `build/` folder and `__pycache__/` folders, and an intern committed `server.log`. Write a root `.gitignore` that ignores `.env` (but not `.env.example`), every `*.log`, `build/` and every `__pycache__/`, and make `server.log` untracked without deleting it. The bot runs Git's own matcher on your file: `.env`, `debug.log`, `logs/app.log`, `build/app.bin` and the `__pycache__` files must be ignored; `.env.example`, `.gitignore`, `app/config.txt` and `app/greet.js` must not.
+
+<Solution>
+
+```gitignore
+.env
+*.log
+build/
+__pycache__/
+```
+
+```bash
+git check-ignore -v .env debug.log build/app.bin   # each prints the rule that matched
+git check-ignore -v .env.example                   # prints nothing: not ignored
+git rm --cached server.log
+git add .gitignore
+git commit -m "chore: ignore local and generated files"
+git push
+```
+
+**Why it works.** None of the four patterns contains a slash before its end, so each matches at any depth: `*.log` catches `logs/app.log`, and `__pycache__/` catches `app/__pycache__/`. `.env` is an exact name, so `.env.example` doesn't match. `git rm --cached` removes `server.log` from the index, and the commit records the deletion.
+
+</Solution>
+
+<Mistake>
+
+`.env*` instead of `.env`. It hides `.env.example` too, and the bot says so. Either write `.env`, or keep `.env*` and add `!.env.example` on the line after.
+
+</Mistake>
+
+</Lab>
+
+## Anyone can be Linus
+
+Part 01 showed the inside of a commit: `author` and `committer` are lines of text, copied from `user.name` and `user.email`. Git doesn't check them, because Git has no idea who you are. So this works, on any machine:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git -c user.name="Linus Torvalds" -c user.email="torvalds@linux-foundation.org" commit -m "fix: harmless typo"
+[main d2d7f5f] fix: harmless typo
+ 1 file changed, 1 insertion(+)
+ create mode 100644 README.md
+$ git log -1 --format='%an <%ae>'
+Linus Torvalds <torvalds@linux-foundation.org>
+```
+
+Push it, and GitHub shows the commit with Linus's avatar and a link to his profile. GitHub matches the email to an account; it has no way to know who actually typed it.
+
+So the name on a commit proves nothing. A **signature** does.
+
+<SpoofedCommitDemo fig="02" />
+
+## One key pair, two jobs
+
+An SSH key pair is two files. The **private key** (`~/.ssh/id_ed25519`) never leaves your laptop. The **public key** (`~/.ssh/id_ed25519.pub`) is safe to share: it can check a signature but can't make one. The same pair does two jobs on GitHub:
+
+- **Authentication**: when you push over SSH, GitHub sends a challenge, your laptop signs it with the private key, and GitHub checks the signature with the public key you uploaded. No password is sent.
+- **Signing**: when you commit, Git signs the commit's content with your private key and stores the signature *inside* the commit. Anyone with your public key can check it later, offline, forever.
+
+```bash
+ssh-keygen -t ed25519 -C "agent@example.com"   # Enter for the default path; a passphrase is a good idea
+cat ~/.ssh/id_ed25519.pub                       # the public half: paste this into GitHub
+ssh -T git@github.com                           # "Hi agent! You've successfully authenticated…"
+```
+
+On GitHub, Settings → SSH and GPG keys → New SSH key, **twice** with the same line: once as *Authentication Key*, once as *Signing Key*. They are separate lists, and a key in only one of them does only one job.
+
+> [!tip] Port 22 blocked?
+> Some networks, campus Wi-Fi often among them, block SSH's port 22. GitHub also listens on port 443. Add this to `~/.ssh/config`:
+> ```
+> Host github.com
+>   Hostname ssh.github.com
+>   Port 443
+>   User git
+> ```
+> Signing never needs the network. Only `ssh -T` and pushing over SSH do.
+
+## Sign every commit
+
+Three settings (Git 2.34 or newer):
+
+```bash
+git config --global gpg.format ssh                        # sign with SSH, not GPG
+git config --global user.signingkey ~/.ssh/id_ed25519.pub # the .pub path: Git finds the private half next to it
+git config --global commit.gpgsign true                   # every commit, without -S
+```
+
+The signature lives in the commit object, as an extra header. So it's part of the commit's content, and part of its hash:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git cat-file -p HEAD
+tree 4c6675b2fe3c00534a6a2a564304bd1824e1ea6f
+parent 0fcfea6cb63254291a28f9a6c6767c46221e57c2
+author agent <agent@example.com> 1762246800 +0100
+committer agent <agent@example.com> 1762246800 +0100
+gpgsig -----BEGIN SSH SIGNATURE-----
+ U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgzCnnI4GK4FRa+Lvaf/IiS/TIa
+ …
+ -----END SSH SIGNATURE-----
+
+feat: signed agent card
+```
+
+### What Verified proves, and what it doesn't
+
+GitHub shows **Verified** when the signature checks out against a key registered as a signing key on a GitHub account, and the committer email is a verified email of that same account. When something doesn't line up, the commit shows **Unverified**, and the API gives a reason ([GitHub Docs, REST "Commits"](https://docs.github.com/en/rest/commits/commits)). The ones you'll meet, and the fix the quest bot suggested:
+
+- `unknown_key`: the key isn't registered as a signing key with any account. You added it as an *Authentication* key only. Add it again as a *Signing* key.
+- `no_user`: no account has the committer email. Check `git config user.email`, then make a new commit.
+- `unverified_email`: the email is on your account but not verified. Verify it on GitHub, then make a new commit.
+- `unsigned`: no signature. Check `commit.gpgsign` and `gpg.format`.
+
+A new commit, because the email and the signature are part of the old commit's content, and that can't change (part 01).
+
+And Linus? Sign the spoofed commit with *your* key and it gets **Unverified**: the signature is valid, but the key belongs to you and the email claims Linus. Git itself shows the same split if you check locally: `git verify-commit` reports a good signature *for the key's owner*, not for the name written in the commit.
+
+So the badge proves one precise thing: **this commit was signed by someone holding the private key of the account the email points to**. It doesn't prove the code is good, or that the person wasn't phished. And unsigned commits show no badge at all, unless the author turns on *vigilant mode*, which marks their unsigned commits as Unverified ([GitHub Docs, "About commit signature verification"](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification)).
+
+<Lab title="Level 2 · Keymaster" quest="Git Quest, session 2">
+
+**The problem.** Make a commit that shows **Verified** on GitHub, and push it. The bot checks both that one of your commits carries an SSH signature and that GitHub's API says `verified: true`.
+
+<Solution>
+
+```bash
+ssh-keygen -t ed25519 -C "<your GitHub email>"
+# GitHub → Settings → SSH and GPG keys: add ~/.ssh/id_ed25519.pub as Authentication Key AND as Signing Key
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git config --global user.email                     # must print an email verified on your account
+printf "agent: <you>\nsigned: yes\n" > agents/<you>.md
+git add agents/<you>.md
+git commit -m "feat: signed agent card"
+git push
+```
+
+**Why it works.** The commit is signed with your private key; GitHub finds the public key in your signing keys, and the committer email is one of your verified emails. All three match, so the commit is Verified.
+
+</Solution>
+
+<Mistake>
+
+The usual problems, from the workshop's troubleshooting list: Git older than 2.34 (`error: unsupported value for gpg.format: ssh`; Ubuntu 20.04 ships 2.25), `user.signingkey` pointing at the private file instead of the `.pub`, the key added only as an Authentication key (`unknown_key`), and a laptop whose `user.email` isn't on the GitHub account (`no_user`).
+
+</Mistake>
+
+</Lab>
+
+{/* TODO(taha): add a screenshot of one of your own Verified commits on GitHub (your account, no participants visible) if you have one. */}
+
+<Quiz>
+  <Q q="You committed .env, then deleted it in the next commit. Is the secret safe?" a="No.">The earlier snapshot still contains it, in every clone. Rotate the secret; cleaning the history is optional and comes after.</Q>
+  <Q q="Which rules ignore .env but keep .env.example?" a="`.env` alone, or `.env*` followed by `!.env.example`.">The last matching rule wins, so the `!` line must come after the line it overrides.</Q>
+  <Q q="What exactly does the Verified badge prove?" a="That the commit was signed by a key registered on the account the committer email belongs to.">It proves who signed the commit, not that the code is good. The name and email alone prove nothing.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 04">
+
+```bash
+git log -p -- <path>                   # every version of a file, deleted ones included
+git check-ignore -v <path>             # which .gitignore rule matched (nothing = not ignored)
+git rm --cached <file>                 # stop tracking, keep the file on disk
+ssh-keygen -t ed25519 -C "<email>"     # new key pair; share only the .pub
+ssh -T git@github.com                  # test SSH authentication
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git log --show-signature -1            # check a signature locally (needs gpg.ssh.allowedSignersFile)
+```
+
+Leaked a secret? **Rotate it first.** Everything else comes after.
+
+</CheatSheet>
+
+## Further reading
+
+- [`gitignore(5)`](https://git-scm.com/docs/gitignore) and [`git-rm(1)`](https://git-scm.com/docs/git-rm).
+- [GitHub Docs, "About commit signature verification"](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification) and ["Removing sensitive data from a repository"](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
+Next: history you *can* change, and the one rule that keeps it from hurting your team.

@@ -1,0 +1,253 @@
+---
+title: "Who Are You, and What Can You Touch? Users, Permissions, Keys"
+date: "2026-12-19T17:50:00.000Z"
+summary: "Every file has an owner, a group and nine bits. Those nine bits, plus three special ones, are most of Linux security: users and password hashes, rwx on files and on folders, SUID and the sticky bit, sudo, and why ssh refuses a key that's too open."
+tags: ["linux", "permissions", "privilege-escalation", "ssh", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 5
+---
+
+<Objective>
+- Read who you are and which groups you're in, and what `/etc/passwd` and `/etc/shadow` hold.
+- Explain why passwords are stored as salted hashes.
+- Read and set permissions in symbolic and octal form, on files and on folders.
+- Explain SUID, SGID and the sticky bit, and why SUID is both necessary and dangerous.
+- Use `sudo` and SSH keys deliberately, and solve round 3.
+</Objective>
+
+Part 01 said the kernel checks permissions on every `open`. This is what it checks. Round 3 was built around the places where those checks get bent in real life: a password left in a shell history, a `sudo` rule that allows one command too many, a private key anyone can read.
+
+## Users and groups
+
+Linux doesn't think in names: it thinks in numbers. Every process runs as a **user ID** (UID) and a set of **group IDs**. **Root is UID 0**, and the kernel lets UID 0 do almost anything. `id` shows yours:
+
+```bash
+id            # e.g. uid=1000(agent) gid=1000(agent) groups=1000(agent)
+groups        # just the group names
+```
+
+Users are listed in `/etc/passwd`, one per line, seven fields separated by colons:
+
+```text
+root:x:0:0:root:/root:/bin/bash
+│    │ │ │ │    │     └ shell
+│    │ │ │ │    └ home folder
+│    │ │ │ └ description
+│    │ │ └ primary group ID
+│    │ └ user ID (0 = root)
+│    └ x = the password is in /etc/shadow
+└ name
+```
+
+Groups are in `/etc/group` (a line like `forensics:x:1001:nadia` means nadia is a member of `forensics`). Note what the kernel cares about: the number. A second line with UID 0 is a second root, whatever its name. Part 08's finale has one.
+
+To become someone else: `su nadia` asks for **nadia's** password and starts a shell as her. `sudo command` runs **one** command as another user (root by default) and asks for **your own** password, if a rule in `/etc/sudoers` allows it. `sudo -l` lists what you're allowed.
+
+## Passwords are never stored
+
+`/etc/passwd` is readable by everyone, so the passwords moved to `/etc/shadow`, readable only by root. And even there, the password itself isn't stored: a **hash** is. A hash is a one-way fingerprint: easy to compute from the password, practically impossible to reverse. To log you in, the system hashes what you type and compares.
+
+Each hash also gets a random **salt**, so the same password never gives the same hash twice:
+
+```terminal title="the same password, hashed twice (yescrypt)"
+$ echo 'password123' | mkpasswd -m yescrypt -s
+$y$j9T$ZvJdTrxNjsGlz9.i/k6MC.$1RVmeMpeK3Y7ZzQFgvHR49DMNMpOyDak4nHfeUShHd0
+$ echo 'password123' | mkpasswd -m yescrypt -s
+$y$j9T$TK4m85/pV/AacZdzh7zb/0$1sotAdnPCNHsUFTGmlN45Mh6Y7hw.3/V.KckBymYWd/
+```
+
+`$y$` names the algorithm (yescrypt, the default on recent Ubuntu and Debian), `j9T` its cost settings, then the salt, then the hash. Without salts, an attacker who steals `/etc/shadow` could hash a dictionary once and look up everyone; with them, each account must be attacked separately. yescrypt is also deliberately **slow**, so guessing millions of candidates takes real time. None of that saves `password123`: a cracker tries the common passwords first, and that one is near the top of every list. Length is what helps.
+
+## rwx on files
+
+Every file has an **owner**, a **group**, and three sets of three bits: what the **owner** (u) can do, what members of the **group** (g) can do, and what **others** (o) can do. On a file:
+
+- `r` read its content,
+- `w` change its content,
+- `x` run it as a program.
+
+Each set is also a digit: r = 4, w = 2, x = 1, added up. `rwx` = 7, `r-x` = 5, `r--` = 4. So `chmod 640 report.txt` means owner `rw-`, group `r--`, others `---`.
+
+<ChmodCalculator fig="01" />
+
+Only **one** set applies to you, checked in order: if you're the owner, the owner bits, full stop, even when "others" have more. Otherwise, if you're in the group, the group bits. Otherwise the others bits. Root skips the check.
+
+```bash
+chmod 640 report.txt      # octal: set everything at once
+chmod u+x script.sh       # symbolic: add x for the owner
+chmod go-w file           # remove w for group and others
+chmod -R o-rwx folder     # recursively
+chown nadia:forensics f   # change owner and group (root only for the owner)
+```
+
+## rwx on folders
+
+On a folder the same three letters mean something else, and this is where most surprises come from. A folder is a list of names (part 03):
+
+- `r` read the list of names (`ls`).
+- `w` change the list: create, delete and rename entries inside.
+- `x` go through it: `cd` into it and reach anything inside.
+
+<DirPermissionSim fig="02" />
+
+Two consequences:
+
+- **You can delete a file you can't write**, if you can write the folder. Deleting removes a *name* from the folder, it doesn't touch the file. That's why the sticky bit (below) exists.
+- **`x` without `r`** lets you open a file whose name you already know, without being able to list the folder. **`r` without `x`** gives you the names and nothing else.
+
+That's also why private folders are `700` and why the lab's home folders were `750`: the group can look, others can't even enter.
+
+## The three special bits
+
+- **SUID** (4000) on a program: it runs as the program's **owner**, not as you. `/usr/bin/passwd` is SUID root, which is how you can change your own password in `/etc/shadow`, a file you can't even read. `ls -l` shows an `s` in place of the owner's `x`.
+- **SGID** (2000) on a folder: new files inside inherit the folder's group. Handy for shared team folders.
+- **Sticky** (1000) on a folder: anyone may create files in it, but you may only delete or rename **your own**. `/tmp` is the classic, shown with a `t`.
+
+```terminal title="SUID and sticky, as ls shows them"
+$ ls -l /usr/bin/passwd
+-rwsr-xr-x 1 root root 93640 Dec  4 15:47 /usr/bin/passwd
+$ ls -ld /tmp
+drwxrwxrwt 2149 root root 45440 Dec 19 15:32 /tmp
+```
+
+From the defender's side, SUID is a loaded gun. A SUID-root program runs with root's rights for whoever starts it, so any way to make it run something else (a shell escape, a file it writes, an environment variable it trusts) is a way to become root. A SUID copy of `bash` is the most blatant backdoor there is, and part 08's finale has one. The same goes for `sudo` rules: allowing `vim`, `less`, `find` or `tar` as root effectively allows a root shell. The [GTFOBins](https://gtfobins.github.io/) project lists, for hundreds of ordinary programs, how each can be abused when it's SUID or allowed by `sudo`. Defenders use it to review their own rules. And the audit is one line:
+
+```bash
+find / -perm -4000 -type f 2>/dev/null     # every SUID file on the machine: know why each one is there
+```
+
+## SSH keys
+
+A key pair replaces the password. The **private** key stays with you; the **public** key goes into `~/.ssh/authorized_keys` on the server. To log in, the server sends a challenge that only the private key can answer, so nothing secret ever crosses the network.
+
+Since the private key *is* your identity, OpenSSH refuses to use one that other users can read. `ssh-keygen -y`, which loads a key the same way `ssh` does, shows the refusal without needing a server:
+
+```terminal title="a private key that's too open"
+$ ls -l ops_key
+-rw-r--r-- 1 agent agent 411 Dec 19 15:32 ops_key
+$ ssh-keygen -y -f ops_key
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@         WARNING: UNPROTECTED PRIVATE KEY FILE!          @
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+Permissions 0644 for 'ops_key' are too open.
+It is required that your private key files are NOT accessible by others.
+This private key will be ignored.
+Load key "ops_key": bad permissions
+$ chmod 600 ops_key
+$ ls -l ops_key
+-rw------- 1 agent agent 411 Dec 19 15:32 ops_key
+```
+
+The server side has a similar rule: if `~/.ssh` or `authorized_keys` can be written by anyone but you, `sshd` ignores them (`700` and `600` are the usual modes). And for the incident in part 08: one line added to root's `authorized_keys` is a way back in that survives any password change.
+
+## In the lab: round 3
+
+<Lab title="r3-chmod · Run me (100 pts)" quest="Operation Lighthouse, round 3">
+
+**The problem.** `~/tools/decrypt.sh` decodes the flag, but it refuses to run.
+
+<Solution>
+
+```bash
+ls -l ~/tools/decrypt.sh        # -rw-r--r--: nobody may execute it
+chmod +x ~/tools/decrypt.sh
+~/tools/decrypt.sh
+```
+
+`./decrypt.sh` failed with `Permission denied` because the file had no `x`. Worth knowing: `bash ~/tools/decrypt.sh` works even without `x`, because then the program being run is `bash`, and it only needs to *read* the script. The `x` bit is not a security barrier for scripts you can read.
+
+</Solution>
+</Lab>
+
+<Lab title="r3-group · Need to know (150 pts)" quest="Operation Lighthouse, round 3">
+
+**The problem.** `/srv/forensics/report.txt` is only readable by the group `forensics`. Find who is in that group, find their password (people leave things in their shell history), become them.
+
+<Solution>
+
+```bash
+ls -l /srv/forensics/report.txt     # -rw-r----- root forensics
+grep forensics /etc/group           # forensics:x:…:nadia
+cat ~/.bash_history                 # … mysql -u nadia -p'…' forensics_db …
+su nadia                            # type the password from the history
+cat /srv/forensics/report.txt
+```
+
+Someone had typed nadia's database password directly on a command line, `-p'…'`, and the shell saved the whole line in `~/.bash_history`. A `history -c` a few lines later shows someone tried to clean up: it clears the running shell's memory, not what's already in the file. The password was different for every participant. The habit to keep: never put secrets on a command line; let the program prompt for them.
+
+</Solution>
+</Lab>
+
+<Lab title="r3-sudo · Allowed (150 pts)" quest="Operation Lighthouse, round 3">
+
+**The problem.** You are allowed to run exactly one command as another user. Find out which one.
+
+<Solution>
+
+```bash
+sudo -l
+sudo -u keeper /usr/bin/cat /home/keeper/vault.txt
+```
+
+The rule in the lab's `/etc/sudoers.d/` file was:
+
+```text
+agent ALL=(keeper) NOPASSWD: /usr/bin/cat /home/keeper/vault.txt
+```
+
+agent may run, as keeper, without a password, exactly `cat` on exactly that file. `sudo -u keeper cat ~/../keeper/vault.txt` is refused: the rule compares the arguments as text. (`sudo -u keeper cat ~keeper/vault.txt` is accepted, because bash expands `~keeper` to `/home/keeper` before `sudo` sees it: part 02 again.) A rule this narrow is what least privilege looks like; `agent ALL=(keeper) NOPASSWD: /usr/bin/cat` would have let agent read every file keeper can.
+
+</Solution>
+</Lab>
+
+<Lab title="r3-key · Too open (150 pts)" quest="Operation Lighthouse, round 3">
+
+**The problem.** `~/evidence/ops_key` is the private SSH key of the user `ops`. Log in as ops on this machine (localhost) and read `~/flag.txt`.
+
+<Solution>
+
+```bash
+ssh -i ~/evidence/ops_key ops@localhost      # refused: UNPROTECTED PRIVATE KEY FILE
+chmod 600 ~/evidence/ops_key
+ssh -i ~/evidence/ops_key ops@localhost
+cat ~/flag.txt
+```
+
+The key was created with mode 644 on purpose. Once only you can read it, `ssh` uses it, and ops' `authorized_keys` holds the matching public key.
+
+</Solution>
+</Lab>
+
+<Mistake>
+
+`chmod 777` to "fix" a permission error. It works, in the sense that everything is now allowed to everyone: any user and any compromised service can now change that file. Find which of the three sets you fall into and give that set what it needs, nothing more.
+
+</Mistake>
+
+<Quiz>
+  <Q q="What does chmod 750 dir allow 'others' to do?" a="Nothing: they can't list it, enter it, or reach anything inside.">7 for the owner (rwx), 5 for the group (r-x: list and enter), 0 for others.</Q>
+  <Q q="Why is /tmp sticky?" a="Everyone can write there, so without it anyone could delete anyone's files.">`w` on a folder allows deleting any entry. The sticky bit restricts deleting and renaming to the file's owner (and the folder's owner, and root).</Q>
+  <Q q="Why does ssh refuse a key with mode 644?" a="Other users can read it, so it can no longer be trusted as yours alone.">The private key is the identity. If others can read it, it's effectively shared, and OpenSSH refuses it rather than silently using a compromised secret.</Q>
+  <Q q="Why is a SUID-root copy of bash a backdoor?" a="Anyone who runs it gets a root shell.">SUID makes the program run as its owner. (Modern bash drops the privilege unless started with `-p`, which is exactly what the backdoor's user types.)</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 05">
+
+```bash
+id; groups; whoami
+getent passwd USER; grep GROUP /etc/group
+su USER; sudo CMD; sudo -u USER CMD; sudo -l
+ls -l FILE; ls -ld DIR
+chmod 640 F; chmod u+x F; chmod go-rwx F; chown U:G F
+# r=4 w=2 x=1 · file: read/change/run · folder: list/create+delete/enter
+find / -perm -4000 -type f 2>/dev/null       # SUID audit
+ssh-keygen -t ed25519                         # new key pair
+chmod 600 ~/.ssh/id_ed25519; chmod 700 ~/.ssh
+ssh -i KEY user@host
+```
+
+</CheatSheet>
+
+Sources: [`chmod(1)`](https://man7.org/linux/man-pages/man1/chmod.1.html), [`passwd(5)`](https://man7.org/linux/man-pages/man5/passwd.5.html), [`shadow(5)`](https://man7.org/linux/man-pages/man5/shadow.5.html), [`crypt(5)`](https://manpages.ubuntu.com/manpages/noble/man5/crypt.5.html), [`sudo(8)`](https://www.sudo.ws/docs/man/sudo.man/), [GTFOBins](https://gtfobins.github.io/). The sudoers rule and the lab's users come from the workshop kit.
+
+Next: round 4. A crypto-miner, a beacon that only answers one signal, and a parent that brings its child back to life.

@@ -1,0 +1,199 @@
+---
+title: "The Shell Is Just a Program"
+date: "2026-12-19T17:20:00.000Z"
+summary: "The terminal draws text, the shell interprets it, the kernel runs it. Most beginner mistakes come from not knowing that the shell rewrites your command before any program sees it: wildcards, variables, quotes, and the file called -."
+tags: ["linux", "bash", "shell", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 2
+---
+
+<Objective>
+- Tell the terminal, the shell and the kernel apart, and read a prompt.
+- Say what bash does between Enter and the output: expand, find the program, fork, exec, wait.
+- Predict exactly which words a program receives after wildcards, variables and quotes, and control it.
+- Solve the first two missions of round 1: `Badge in` and `Weird names`.
+</Objective>
+
+Part 01 said that every program asks the kernel for things. You don't talk to the kernel, though; you type into a **shell**, and the shell is just another program in user space. It reads a line, rewrites it, and asks the kernel to run what's left. Most of the confusing moments on the command line, from "why did `rm` delete the wrong thing" to "why is `cat` frozen", come from not knowing about that rewrite.
+
+## Terminal, shell, kernel
+
+Three things people mix up:
+
+- The **terminal** is a window that shows text and sends your keystrokes: GNOME Terminal, iTerm, the Windows Terminal running PowerShell. It knows nothing about commands.
+- The **shell** is a program that reads what you type and interprets it: `bash` on most servers, `zsh` on macOS. It's a file, `/usr/bin/bash`, like any other.
+- The **kernel** runs the programs the shell asks for.
+
+In the workshop the terminal was on your laptop, and the shell ran on our server: `ssh` carried your keystrokes one way and the text back the other, encrypted.
+
+The prompt tells you where you are before you type anything:
+
+```text
+agent@lighthouse:~/evidence$
+└─┬─┘ └───┬────┘ └───┬────┘└ $ = normal user, # = root
+ user    host     current folder (~ = your home)
+```
+
+Then a command line is a **command**, **options** (they start with `-`), and **arguments** (what to act on): `ls -la /tmp`. Two habits from the first slide that save hours: Linux is case-sensitive (`Notes.txt` and `notes.txt` are two files), and **silence means success**. A command that prints nothing usually worked.
+
+## What happens when you press Enter
+
+1. **Read** the line.
+2. **Split** it into words at the spaces, respecting quotes.
+3. **Expand** each word: braces, `~`, `$VARIABLES`, wildcards, then remove the quotes. (That's the widget below.)
+4. **Find** the command. If it's a **builtin** like `cd`, bash runs it itself. Otherwise, it looks in each folder of `$PATH`, in order.
+5. **Fork**: bash asks the kernel for a copy of itself.
+6. **Exec**: the copy replaces itself with the program, passing it the expanded words.
+7. **Wait**: bash waits for it to exit and stores its **exit status** in `$?`: `0` for success, anything else for failure.
+
+`cd` has to be a builtin: a child process changing *its* folder would do nothing for bash, which is still where it was. `type` tells you which is which:
+
+```terminal title="builtins, $PATH and exit codes"
+$ type cd
+cd is a shell builtin
+$ type ls
+ls is /usr/bin/ls
+$ type -a echo
+echo is a shell builtin
+echo is /usr/bin/echo
+echo is /bin/echo
+$ lsx
+bash: lsx: command not found
+$ echo $?
+127
+$ ls /nope
+ls: cannot access '/nope': No such file or directory
+$ echo $?
+2
+```
+
+`127` is bash's own code for "not found in any folder of `$PATH`". `2` came from `ls` itself. The `&&` you'll chain commands with in later parts only runs the next command if `$?` was `0`.
+
+## Variables and the environment
+
+The shell has its own variables. Only the **exported** ones are copied into the programs it starts: that set is the **environment**.
+
+```terminal title="X=1 vs export X=1"
+$ X=1
+$ bash -c 'echo "child sees: [$X]"'
+child sees: []
+$ export X=1
+$ bash -c 'echo "child sees: [$X]"'
+child sees: [1]
+$ echo $PATH
+/usr/local/bin:/usr/bin:/bin
+```
+
+`$PATH` is the list of folders searched for commands, separated by `:`, first match wins. Put a folder you control at the front and your `ls` runs instead of the real one. Keep that in mind: backdoors love `PATH` and the files that set it.
+
+## The rewrite
+
+Here is the part that trips everyone. **The program never sees what you typed.** It receives a list of words, after bash has expanded and un-quoted them. `ls` never sees `*.log`; it gets `access.log` and `error.log`.
+
+Type any command below (the folder and the variables on the left are what the widget pretends you have), or try the presets:
+
+<ExpansionVisualizer fig="01" />
+
+What to take from it:
+
+- **Wildcards are bash's job, not the program's.** `*` matches any characters, `?` exactly one, `[12]` one of those. `*` doesn't match names starting with a dot: hidden files need a pattern that starts with `.`, as in `.*`.
+- **When nothing matches, bash passes the pattern as it is.** So `ls *.pdf` in a folder without PDFs gives `ls: cannot access '*.pdf': No such file or directory`: `ls` was literally asked for a file called `*.pdf`.
+- **Spaces separate arguments.** `rm my file.txt` asks `rm` to delete two files, `my` and `file.txt`. Quote it: `rm "my file.txt"`.
+- **Double quotes keep spaces but still expand `$VARIABLES`. Single quotes keep everything literally.** `echo "$USER"` prints `agent`; `echo '$USER'` prints `$USER`.
+- **Quote your variables.** `cat $NAME` with `NAME='my file.txt'` asks for two files again; `cat "$NAME"` asks for one. A variable holding `*.log` and used without quotes is even expanded as a wildcard.
+
+```terminal title="the space in a file name"
+$ rm my file.txt
+rm: cannot remove 'my': No such file or directory
+rm: cannot remove 'file.txt': No such file or directory
+$ rm "my file.txt"
+$ ls
+$
+```
+
+### The security side
+
+This rewrite is where **command injection** comes from. If a program builds a command line by gluing in text from someone else (a file name, a form field, a pull-request title) and hands it to a shell, the shell expands *their* text: their spaces become new arguments, their `;` starts a new command. The fix is never to build shell strings from untrusted text: pass arguments as a list, so no shell rewrites them. The Git Quest bots followed the same rule ([Git Quest part 07](/blog/git-quest-ctf-bot-github-actions)).
+
+## Names that look like options
+
+A file whose name starts with a dash looks like an option to the program. And a lone `-` is a convention almost every tool understands: "read standard input instead of a file". So `cat -` doesn't print a file called `-`: it waits for you to type. (`Ctrl+C` gets you out, `Ctrl+D` ends the input.)
+
+The fix is to give a **path** instead of a bare name: `./-` is the same file, but it no longer starts with a dash. Note that `cat -- -` doesn't help here: `--` means "no more options after this", but `-` alone still means standard input.
+
+## In the lab
+
+<Lab title="r1-welcome · Badge in (50 pts)" quest="Operation Lighthouse, round 1">
+
+**The problem.** You just joined the incident team. Your welcome note is in your home folder.
+
+<Solution>
+
+```bash
+ls
+cat welcome.txt
+```
+
+`ls` shows `evidence  tools  welcome.txt`, and `cat` prints the note with your first flag in it. The real point of this mission was the minute before it: connecting with SSH, reading the prompt, and seeing that a command that worked prints its result and gives you the prompt back.
+
+</Solution>
+</Lab>
+
+<Lab title="r1-dash · Weird names (100 pts)" quest="Operation Lighthouse, round 1">
+
+**The problem.** `~/evidence/weird` has files with nasty names. The flag is in the one called `-`.
+
+<Solution>
+
+```bash
+cd ~/evidence/weird
+ls
+cat ./-
+```
+
+`ls` shows three files: `-`, `--help` and `read me.txt`. `cat -` waits for the keyboard, because `-` means standard input; `./-` is a path to the file, which no longer starts with a dash. The other two are decoys that teach the rest of the lesson: `cat --help` prints `cat`'s own help instead of the file (`cat ./--help` says "Nope. Not here."), and `cat read me.txt` asks for two files called `read` and `me.txt`, while `cat "read me.txt"` gets you a note pointing back at the dash.
+
+</Solution>
+</Lab>
+
+<Mistake>
+
+Typing `cat -`, seeing nothing happen, and waiting. It isn't slow, it's reading your keyboard. Whenever a command seems frozen with no prompt, it's probably waiting for input: `Ctrl+C` stops it.
+
+</Mistake>
+
+## Help, and going faster
+
+Nobody remembers every option.
+
+- `man ls` opens the manual (`q` quits, `/word` searches). Sections matter: `man 1` is commands, `man 5` file formats (`man 5 passwd`), `man 8` admin commands. The workshop lab had its manual pages stripped to keep the image small, so `--help` was the way: `ls --help`.
+- **Tab** completes names (twice to list the choices). **↑** recalls the last command. **Ctrl+R** searches your history as you type: the biggest time saver of the lot. **Ctrl+C** stops the running command.
+
+<Quiz>
+  <Q q="What does echo *.txt print in a folder with no .txt files?" a="*.txt">Nothing matches, so bash passes the pattern unchanged and `echo` prints it. (Bash's `nullglob` option changes this, but it's off by default.)</Q>
+  <Q q="Why does cat - seem to hang?" a="- means 'read standard input', so cat is waiting for your keyboard.">`cat` received the argument `-` and, like most tools, treats it as "read from stdin". Use `./-` to name a file called `-`. `Ctrl+C` stops it.</Q>
+  <Q q="What's the difference between X=1 and export X=1?" a="Only an exported variable is passed to the programs the shell starts.">`X=1` sets a shell variable that only bash sees. `export` puts it in the environment, which is copied into every child process.</Q>
+  <Q q="Why does cd have to be a builtin?" a="A child process can't change its parent's current folder.">If `cd` were a program, bash would fork, the child would change *its own* folder, exit, and bash would still be where it was.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 02">
+
+```bash
+type CMD            # builtin, alias, or which file?
+which CMD           # first match in $PATH
+echo $?             # exit status of the last command (0 = ok, 127 = not found)
+X=1; export X       # shell variable; exported = passed to child programs
+env                 # the environment
+echo $PATH          # where commands are looked up, in order
+*  ?  [abc]         # wildcards, expanded by bash, not hidden files
+"..."  '...'  \     # keep spaces + expand $VARS / keep everything / escape one char
+cat ./-             # a file called -, or one starting with a dash
+man CMD; CMD --help # help
+Tab  ↑  Ctrl+R  Ctrl+C
+```
+
+</CheatSheet>
+
+Sources: `bash(1)`, sections EXPANSION and QUOTING; [`fork(2)`](https://man7.org/linux/man-pages/man2/fork.2.html) and [`execve(2)`](https://man7.org/linux/man-pages/man2/execve.2.html). Outputs above are from bash 5.3.
+
+Next: round 1 for real. One tree, everything is a file, and a maze of 300 folders.

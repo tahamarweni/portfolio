@@ -1,0 +1,272 @@
+---
+title: "Linux on the Network: Sockets, Services and Logs"
+date: "2026-12-19T18:10:00.000Z"
+summary: "A network service is a process listening on a port. With ss, nc and curl you can see every door on a machine and knock on each one yourself. One connection packet by packet, SSH from the inside, auth.log, and why a 4-digit PIN falls in a second."
+tags: ["linux", "networking", "ssh", "brute-force", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 7
+---
+
+<Objective>
+- Follow one connection from a name to bytes: DNS, the TCP handshake, an HTTP request and response.
+- List the doors open on a machine with `ss`, and know which process is behind each one.
+- Talk to services by hand with `nc` and `curl`, including custom headers.
+- Read `auth.log` to see who tried to log in, and count it with `awk`.
+- Write a loop, understand why a 4-digit PIN with no lockout falls in a second, and solve round 5.
+</Objective>
+
+So far the investigation stayed inside one machine. But the attacker didn't type at its keyboard: they came over the network and left services listening for themselves. Round 5 gave every participant four of those doors to find and open, and the log of everyone who had knocked.
+
+## One connection, packet by packet
+
+What happens between typing `curl http://lab.lighthouse.example.com/` and seeing a page:
+
+<ConnectionStepper fig="01" />
+
+Four layers, each one a small, separate job:
+
+- **DNS** turns the name into an IP address (`dig name`, `getent hosts name`).
+- **IP** carries packets from one address to another, hop by hop.
+- **TCP** turns those packets into a reliable two-way stream between two **ports**: it opens with the SYN / SYN-ACK / ACK handshake, numbers every byte, resends what's lost, and closes cleanly.
+- **HTTP** is just text written into that stream: a request, a response.
+
+`curl -v` shows most of it. Here against a test copy of round 5's web service, running on my machine:
+
+```terminal title="curl -v: name, connection, request, response"
+$ curl -v -H 'X-Agent: securinets' localhost:8080
+* Host localhost:8080 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8080...
+* connect to ::1 port 8080 from ::1 port 38178 failed: Connection refused
+*   Trying 127.0.0.1:8080...
+* Established connection to localhost (127.0.0.1 port 8080) from 127.0.0.1 port 60782
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: localhost:8080
+> User-Agent: curl/8.18.0
+> Accept: */*
+> X-Agent: securinets
+>
+* Request completely sent off
+* HTTP 1.0, assume close after body
+< HTTP/1.0 200 OK
+< Server: lighthouse-panel/0.3 Python/3.14.4
+< Date: Sat, 19 Dec 2026 14:41:15 GMT
+< Content-Type: text/plain
+< X-Hint: agents send X-Agent
+<
+Welcome, agent.
+SecurinetsENIT{not-a-real-flag-header}
+```
+
+Notice the first attempt: curl tried IPv6 (`::1`) first, nothing was listening there, so the kernel answered "Connection refused" and curl fell back to IPv4. Lines starting with `>` are what curl sent, `<` what came back. (The flag is a fake: this was a local copy with made-up secrets.)
+
+## The doors on a machine
+
+A **port** is a number from 1 to 65535 that, together with an IP address, names one end of a connection. A **service** is a process **listening** on a port, waiting for connections. Some are conventions: 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS. Ports below 1024 can only be opened by root.
+
+`ss` lists them. `-t` TCP, `-l` listening, `-n` numbers instead of names, `-p` the process behind each (yours only, unless you're root):
+
+```terminal title="three doors, on 127.0.0.1"
+$ ss -tln
+State  Recv-Q Send-Q                   Local Address:Port  Peer Address:Port
+LISTEN 0      5                            127.0.0.1:4000       0.0.0.0:*
+LISTEN 0      5                            127.0.0.1:8080       0.0.0.0:*
+LISTEN 0      5                            127.0.0.1:31337      0.0.0.0:*
+```
+
+The **local address** matters as much as the port. `127.0.0.1` (localhost) means only programs on this machine can connect. `0.0.0.0` (or `*`, or `[::]`) means every network interface: anyone who can reach the machine. A database listening on `0.0.0.0:5432` by mistake is one of the most common findings in any security review.
+
+## Knocking by hand
+
+Two tools cover almost every case:
+
+- **`nc host port`** (netcat) opens a raw TCP connection and connects it to your terminal: what the server sends appears on screen, what you type is sent. It speaks no protocol, which makes it perfect for unknown services.
+- **`curl`** speaks HTTP. `-i` shows the response headers, `-v` everything, `-H 'Name: value'` adds a request header, `-X POST -d 'data'` sends a body.
+
+```terminal title="round 5's services (test copy, fake flags)"
+$ nc localhost 31337
+LIGHTHOUSE BACKDOOR v0.3 · operator console
+SecurinetsENIT{not-a-real-flag-port}
+$ curl -i localhost:8080
+HTTP/1.0 403 Forbidden
+Server: lighthouse-panel/0.3 Python/3.14.4
+Date: Sat, 19 Dec 2026 14:41:13 GMT
+Content-Type: text/plain
+X-Hint: agents send X-Agent
+
+Agents only. Identify yourself with the header  X-Agent: securinets
+$ echo 1234 | nc localhost 4000
+VAULT v1 - send one 4-digit PIN per line
+Wrong PIN: 1234
+```
+
+## Inside SSH
+
+Every participant reached the lab through SSH, so it's worth knowing what that first "yes" was about:
+
+1. **TCP connection** to the server (port 22 normally; the workshop also listened on 443, because campus Wi-Fi often blocks 22).
+2. **The server proves who it is** with its **host key**. The first time, `ssh` shows the key's fingerprint and asks `Are you sure you want to continue connecting (yes/no/[fingerprint])?`. Saying yes stores it in `~/.ssh/known_hosts`.
+3. **Key exchange**: both sides compute shared session keys. From here on, everything is encrypted.
+4. **You prove who you are**: a password, or a key challenge (part 05).
+5. `sshd` starts your shell (or, in the workshop, the command that dropped you into your own container: part 09).
+
+If the host key ever changes, `ssh` refuses loudly with `WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!`. It might be a reinstalled server, or someone in the middle. Don't just delete the line from `known_hosts` without finding out which.
+
+## Who knocked: auth.log
+
+`sshd` logs every attempt to `/var/log/auth.log` (or the journal: `journalctl -u ssh`). Any server with port 22 open on the internet gets a steady rain of automated guesses. A sample in the workshop's format, generated by its own code (attacker addresses replaced with documentation ones):
+
+```terminal title="auth.log (sample)"
+$ head -4 auth.log
+Nov 25 02:00:02 lighthouse sshd[14151]: Invalid user nagios from 203.0.113.17 port 56389
+Nov 25 02:00:02 lighthouse sshd[14151]: Failed password for invalid user nagios from 203.0.113.17 port 56389 ssh2
+Nov 25 02:00:09 lighthouse sshd[11157]: Invalid user pi from 203.0.113.63 port 35461
+Nov 25 02:00:09 lighthouse sshd[11157]: Failed password for invalid user pi from 203.0.113.63 port 35461 ssh2
+$ grep 'Failed password' auth.log | awk '{print $11}' | sort | uniq -c | sort -n | tail -3
+     72 postgres
+     73 jenkins
+    105 hadoop
+$ grep 'Failed password' auth.log | awk '{print $13}' | sort | uniq -c | sort -rn | head -3
+    128 203.0.113.109
+    121 203.0.113.86
+    115 203.0.113.63
+```
+
+The same pipeline as part 04, with `awk` picking the field: on a `Failed password for invalid user X from IP` line, the user is word 11 and the IP word 13. The usernames tell you what attackers hope to find: service accounts with default passwords (`postgres`, `jenkins`, `hadoop`, `pi`). The defence is boring and effective: keys instead of passwords, no direct root login, and something like fail2ban to block an address after a few failures.
+
+## Loops, scripts and brute force
+
+A `for` loop repeats a command; `seq` prints numbers, `-w` pads them to the same width:
+
+```bash
+for ip in 203.0.113.17 203.0.113.63; do grep -c "$ip" auth.log; done
+seq -w 0 9999 | head -3            # 0000 0001 0002
+```
+
+Put commands in a file and it's a script. The first line, the **shebang**, says which program runs it; `chmod +x` makes it executable (part 05):
+
+```bash
+#!/bin/bash
+# top-ips.sh: the addresses with the most failed SSH logins
+log="${1:-/var/log/auth.log}"
+grep 'Failed password' "$log" | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head -5
+```
+
+(`$(NF-3)` counts from the end of the line, which works for both "invalid user" lines and failures on real accounts. `"${1:-…}"` takes the first argument, or a default.)
+
+Now the vault on port 4000: it wants a 4-digit PIN, one per line, and never locks you out. There are only 10,000 PINs, and the service reads them in batches. Against the workshop's own vault code running on my laptop, the whole thing took less than a hundredth of a second (0.007 to 0.010 s for all 10,000, over five runs with the PIN set to 9999):
+
+```terminal title="10,000 PINs into the vault (test copy, fake flag)"
+$ time (seq -w 0 9999 | nc localhost 4000 | grep -v Wrong)
+VAULT v1 - send one 4-digit PIN per line
+ACCESS GRANTED: SecurinetsENIT{not-a-real-flag-pin}
+
+real	0m0.007s
+user	0m0.000s
+sys	0m0.008s
+```
+
+How long a brute force takes is just arithmetic: the number of candidates divided by the guess rate. The chart starts at the rate the vault just showed:
+
+<BruteForceChart fig="02" />
+
+Two lessons, one for each side. Length and alphabet grow the keyspace multiplicatively: 8 lowercase letters is already 200 billion candidates. And for short secrets like PINs, **rate limiting is what protects you**, not length. A lockout after a few tries turns a hundredth of a second into weeks. That's why "the vault never locks you out" was the vulnerability in this mission.
+
+## In the lab: round 5
+
+<Lab title="r5-port · Open door (100 pts)" quest="Operation Lighthouse, round 5">
+
+**The problem.** The attacker left a service listening on this machine, on a port above 30000. Talk to it.
+
+<Solution>
+
+```bash
+ss -tln                       # a LISTEN line on 127.0.0.1:3xxxx
+nc localhost 3xxxx            # the port was different for every participant
+```
+
+The service prints a banner, `LIGHTHOUSE BACKDOOR v0.3 · operator console`, and the flag. A real backdoor would wait for commands; this one was polite.
+
+</Solution>
+</Lab>
+
+<Lab title="r5-header · Secret handshake (150 pts)" quest="Operation Lighthouse, round 5">
+
+**The problem.** A web service on localhost port 8080 only answers to agents who identify themselves properly.
+
+<Solution>
+
+```bash
+curl -i localhost:8080
+curl -H 'X-Agent: securinets' localhost:8080
+```
+
+Without the header: `403 Forbidden` and a body telling you which header to send, plus an `X-Hint` response header that only `-i` shows. Headers are part of the request like the path is; some APIs really do gate access on one (an API key in `Authorization:` or `X-API-Key:`), which is why they must be secret, unlike this one.
+
+</Solution>
+</Lab>
+
+<Lab title="r5-logins · Knock knock (150 pts)" quest="Operation Lighthouse, round 5">
+
+**The problem.** `/var/log/lighthouse/auth.log` recorded thousands of failed SSH logins. Which username did the attacker try the most? (An answer for the scoreboard, different for everyone.)
+
+<Solution>
+
+```bash
+grep 'Failed password' /var/log/lighthouse/auth.log | awk '{print $11}' | sort | uniq -c | sort -n | tail -1
+```
+
+Each log was generated with one username tried 12 to 40 more times than the next one, so the top of the list was clear once the counting was right. Counting the `Invalid user` lines instead gives the same answer; counting all lines that mention a name doesn't.
+
+</Solution>
+</Lab>
+
+<Lab title="r5-pin · The vault (200 pts)" quest="Operation Lighthouse, round 5">
+
+**The problem.** A vault listens on localhost port 4000. It wants a 4-digit PIN, one per line, and never locks you out.
+
+<Solution>
+
+```bash
+seq -w 0 9999 | nc localhost 4000 | grep -v Wrong
+```
+
+`seq -w` pads with zeros, so `7` becomes `0007`, the format the vault expects. All 10,000 PINs go down one connection, the vault answers `Wrong PIN: …` for each until the right one, then prints `ACCESS GRANTED:` and the flag. `grep -v Wrong` hides the failures, up to 9,999 of them. A `for` loop opening one connection per PIN also works; it's just much slower.
+
+</Solution>
+</Lab>
+
+<Mistake>
+
+Scanning or brute-forcing machines you don't own because "it's just practice". `nc`, `curl` and `seq` are harmless; pointing them at someone else's server without permission is not, legally or ethically. Practise on your own machines, on labs like this one, and on platforms built for it.
+
+</Mistake>
+
+<Quiz>
+  <Q q="How do you find which process listens on port 8080?" a="sudo ss -tlnp | grep :8080">`-p` adds the process name and PID. Without root you only see your own processes; `sudo lsof -i :8080` works too.</Q>
+  <Q q="What does curl -H change?" a="It adds (or replaces) an HTTP request header.">The server sees it like any other header: `curl -H 'X-Agent: securinets'` sends `X-Agent: securinets` with the request.</Q>
+  <Q q="How many tries for a 4-digit PIN in the worst case?" a="10,000 (0000 to 9999).">On average half that. Without a lockout, at the vault's speed, a fraction of a second.</Q>
+  <Q q="What's the difference between listening on 127.0.0.1 and 0.0.0.0?" a="127.0.0.1 accepts connections only from this machine; 0.0.0.0 from every interface.">Same service, very different exposure.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 07">
+
+```bash
+dig NAME; getent hosts NAME            # DNS
+ss -tln; sudo ss -tlnp                 # listening TCP ports (+ process)
+nc HOST PORT                           # raw connection
+curl -i URL; curl -v URL; curl -H 'K: v' URL; curl -X POST -d 'x=1' URL
+ssh -p PORT user@host; ~/.ssh/known_hosts
+grep 'Failed password' /var/log/auth.log | awk '{print $(NF-3)}' | sort | uniq -c | sort -rn | head
+journalctl -u ssh --since today
+for x in A B C; do echo "$x"; done; seq -w 0 9999
+#!/bin/bash  +  chmod +x script.sh  +  ./script.sh
+```
+
+</CheatSheet>
+
+Sources: [`ss(8)`](https://man7.org/linux/man-pages/man8/ss.8.html), [`nc(1)`](https://manpages.ubuntu.com/manpages/noble/man1/nc_openbsd.1.html), [`curl(1)`](https://curl.se/docs/manpage.html), [RFC 9293](https://www.rfc-editor.org/rfc/rfc9293) (TCP), [`sshd(8)`](https://man.openbsd.org/sshd.8). The service outputs come from running the workshop's service code locally with fake secrets; the auth.log sample from its generator.
+
+Next: the finale. You are root on the breached production server, and there are five backdoors to find.

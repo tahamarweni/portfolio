@@ -1,0 +1,187 @@
+---
+title: "Four Places, Five Commands: Remotes, Forks and Pull Requests"
+date: "2026-12-19T12:00:00.000Z"
+summary: "Your work lives in four places: working directory, staging area, local repository, remote. Five commands move it between them. A rejected push is Git protecting someone else's work, not an error."
+tags: ["git", "github", "version-control", "workshop"]
+series: "git-quest"
+seriesOrder: 3
+---
+
+<Objective>
+- Say which of the four places each of `add`, `commit`, `push`, `fetch` and `pull` changes, and which it leaves alone.
+- Read `git status` against a remote, including "ahead 1, behind 1".
+- Recover from a rejected push without losing anyone's work.
+- Work from a fork with an `upstream`, and open a pull request that contains exactly what you meant.
+</Objective>
+
+Level 4 of the quest is a trap, on purpose. You play your own teammate: you edit a file on github.com and commit it there. Then you go back to your laptop and, *without pulling*, change the same file, commit and push. Git refuses, with a long error message that is worth reading slowly. This post is about why Git refuses, and why that refusal protects your teammate's work.
+
+## Four places, five commands
+
+Part 01 had three areas on your machine. Add the copy on GitHub and you get the full map:
+
+1. **Working directory**: the files you edit.
+2. **Staging area**: the next commit.
+3. **Local repository**: your commits, in `.git`.
+4. **Remote repository**: the copy on GitHub, which your clone calls `origin`.
+
+- `git add`: working directory → staging area.
+- `git commit`: staging area → local repository.
+- `git push`: local repository → remote.
+- `git fetch`: remote → local repository, stored as `origin/main`. Your branch and your files **don't change**.
+- `git pull`: remote → local repository → your branch and files. It's `git fetch` followed by `git merge`.
+
+`git clone` is the sixth, used once: it copies the whole remote into a new folder and sets `origin` to point back at it.
+
+The line people get wrong is `fetch`. It downloads the new commits and moves **remote-tracking branches** like `origin/main`. Those are your clone's record of where the remote's branches were *the last time you asked*. Fetch doesn't touch your `main` or your files. That's why `git fetch` is always safe: run it whenever you like, then look before you merge.
+
+`git status` compares your branch with `origin/main`, not with GitHub. If you haven't fetched for a week, "Your branch is up to date with 'origin/main'" means "up to date with what you knew a week ago".
+
+## Try the rejection yourself
+
+The simulator has three rows: GitHub's `main`, your `origin/main` and your `main`. Every button prints exactly what Git 2.53 prints. I generated its outputs from a real shared repository, with one clone playing me and another playing the teammate.
+
+<FetchPullSimulator fig="01" />
+
+Things to notice:
+
+- **Teammate pushes**: only the GitHub row changes. Your clone doesn't know yet.
+- **`git fetch`**: `origin/main` catches up and `git status -sb` says `[behind 1]`, but your `main` and your working directory don't move.
+- **`git commit` + teammate pushes + `git push`**: rejected. GitHub's `main` has a commit (`t1`) that isn't in your history. If GitHub accepted your push, its `main` would point to your commit, and `t1` would no longer be part of the branch. Your teammate's work would be thrown away without anyone deciding to.
+- **`git pull`, then `git push`**: the pull creates a merge commit with two parents (your commit and theirs), which contains both. Now your history includes GitHub's, so the push is a fast-forward for GitHub, and it's accepted.
+
+There are two versions of the rejection. `(fetch first)` means GitHub has commits your clone has never seen. `(non-fast-forward)` means you fetched them but haven't merged them yet. The fix is the same: integrate, then push.
+
+> [!danger] The trap
+> `git push --force` makes the rejection go away by overwriting GitHub's branch with yours. On a shared branch, that deletes your teammates' commits from it. Part 05 covers the one safe variant, `--force-with-lease`, and when it's acceptable to use it at all.
+
+## `pull` is fetch + merge, and you choose how it merges
+
+`git pull` runs `git fetch`, then integrates `origin/main` into your branch. How it integrates is a setting:
+
+- `git config --global pull.rebase false`: **merge**. If both sides have new commits, you get a merge commit. It's the honest history, and it's what we used in the quest.
+- `git config --global pull.rebase true`: **rebase**. Your local commits are replayed on top of `origin/main`, so the history stays linear. Part 05 explains what replaying means and why it changes their hashes.
+
+If neither is set and the branches have diverged, recent Git versions stop and ask you to choose (`fatal: Need to specify how to reconcile divergent branches.`). That's why `pull.rebase false` was in the setup commands of part 01.
+
+When a merge needs a message, Git opens your editor. In the workshop, an editor popping up in the middle of a pull was one of the common blockers. `git pull --no-edit` keeps the default message and skips the editor.
+
+## Fork vs clone, origin vs upstream
+
+A **clone** is a copy on your machine. A **fork** is a copy on GitHub, under your account. In the quest you needed both: you can't push to HQ, so you forked it, cloned *your fork*, and pushed there.
+
+```terminal title="agent@laptop:~/git-quest"
+$ git remote -v
+origin	https://github.com/agent/git-quest.git (fetch)
+origin	https://github.com/agent/git-quest.git (push)
+$ git remote add upstream https://github.com/securinets-enit/git-quest.git
+$ git remote -v
+origin	https://github.com/agent/git-quest.git (fetch)
+origin	https://github.com/agent/git-quest.git (push)
+upstream	https://github.com/securinets-enit/git-quest.git (fetch)
+upstream	https://github.com/securinets-enit/git-quest.git (push)
+```
+
+`origin` and `upstream` are only conventions. `origin` is the repository you cloned from (your fork), and `upstream` is the original you forked from. Git doesn't treat them differently. `git fetch upstream` gives you `upstream/main` and every other HQ branch, so you can merge HQ's new work into yours (that was Level 6 in part 02).
+
+## A pull request is a request, not a command
+
+You can't push to a repository you don't have write access to. A **pull request** (PR) is how you propose changes anyway: "here is a branch of mine, please pull its commits into your repository". It's a page on GitHub around a set of commits. Reviewers comment line by line, automated checks run, and someone with write access decides whether to merge. GitLab calls the same thing a *merge request*.
+
+Two rules make PRs pleasant for everyone:
+
+- **Open them from a branch, not from your `main`.** A PR shows every commit that's in your branch and not in the target. If your `main` contains all your experiments, the PR contains them too.
+- **One purpose per PR.** A reviewer can read a small PR carefully. A big one gets skimmed and approved.
+
+## Who are you, to GitHub?
+
+The first push is where many people got stuck in the workshop: GitHub asks who you are, and your account password doesn't work. GitHub stopped accepting passwords for Git operations in 2021 ([GitHub Docs, "About authentication to GitHub"](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github)). Two ways that work:
+
+- **HTTPS with [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager)** (bundled with Git for Windows; installable on macOS and Linux): on the first push a browser window opens, you log in to GitHub, and the credential is stored for next time. This is what we recommended in the room.
+- **SSH keys**: you generate a key pair, give GitHub the public half, and use `git@github.com:agent/git-quest.git` URLs. Part 04 sets one up, because the same key can sign your commits.
+
+<Lab title="Level 4 · Teammate in the Cloud" quest="Git Quest, session 1">
+
+**The problem.** On github.com, edit `team/roster.md` in your fork and add `- cloud-twin-of-<you>` under *Cloud crew*. Then on your laptop, **without pulling**, add `- <you>` at the end of the file under *Field agents*, commit and push. Your push is rejected. Get both lines onto GitHub.
+
+<Solution>
+
+```bash
+git add team/roster.md
+git commit -m "team: add myself to the field agents"
+git push                          # rejected (fetch first): GitHub has a commit you don't have
+git pull --no-rebase --no-edit    # fetch + merge: both lines, one merge commit
+git log --oneline --graph -5      # the two histories joining
+git push                          # now a fast-forward for GitHub: accepted
+```
+
+**Why it works.** The web commit and your commit both have the same parent, so the histories diverged. The merge commit has both as parents and contains both lines. The two edits are in different parts of the file, so the merge is automatic. Once GitHub's commit is part of your history, your push no longer removes anything, and GitHub accepts it.
+
+</Solution>
+
+<Mistake>
+
+Putting your line right next to the cloud twin's line. Then both sides changed the same region of the file and the pull stops with `CONFLICT`. The fix is part 02's recipe: keep both lines, delete the markers, `git add`, `git commit --no-edit`, `git push`.
+
+</Mistake>
+
+</Lab>
+
+<Lab title="Level 8 · Report to HQ" quest="Git Quest, session 1">
+
+**The problem.** Send HQ your agent file through a pull request. HQ will merge it, but only if the PR changes **exactly one file**: `agents/<you>.md`. Your `main` contains all your quest work (vaults, roster, briefing). How do you open a PR that contains none of it?
+
+<Solution>
+
+```bash
+git fetch upstream
+git switch -c report upstream/main                # a new branch starting from HQ's main
+git restore --source=main -- agents/<you>.md      # take just this file from your main
+git add agents/<you>.md
+git status                                        # exactly one new file, staged
+git commit -m "agent: <you> reporting for duty"
+git push -u origin report
+# on GitHub: Compare & pull request, base: securinets-enit/git-quest main <- compare: <you>:report
+```
+
+**Why it works.** The PR contains the commits in `report` that aren't in HQ's `main`. The branch starts *at* HQ's `main`, so the only new commit is the one with your file. `git restore --source=main -- <path>` copies a file as it is in another commit (here, your `main`) without switching branches.
+
+</Solution>
+
+<Mistake>
+
+Opening the PR from your `main`. GitHub then shows every quest commit you made, vaults and roster included, and the bot listed each extra file in its answer. Close that PR and use a clean branch like above.
+
+</Mistake>
+
+</Lab>
+
+<Quiz>
+  <Q q="What does origin/main contain right after git fetch?" a="Exactly what GitHub's main pointed to at that moment.">Fetch moves the remote-tracking branch and nothing else. Your `main` and your files are unchanged until you merge.</Q>
+  <Q q="Your push was rejected. Why?" a="GitHub's branch has commits that aren't in yours.">Accepting your push would remove them from the branch. Integrate them first (`git pull`, or `fetch` + `merge`), then push.</Q>
+  <Q q="Why open a pull request from a branch rather than from main?" a="A PR contains every commit of the branch that the target doesn't have.">A dedicated branch started from the target's `main` contains only the change you mean to propose. Your `main` usually contains much more.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 03">
+
+```bash
+git remote -v                          # where origin (and upstream) point
+git remote add upstream <url>          # the repository you forked from
+git fetch                              # download; moves origin/* only (always safe)
+git status -sb                         # ahead / behind origin/main (as of your last fetch)
+git merge origin/main                  # integrate what you fetched
+git pull --no-edit                     # fetch + merge, default merge message
+git push -u origin <branch>            # publish a branch and track it
+git switch -c report upstream/main     # a clean branch for a PR
+git restore --source=main -- <file>    # copy one file from another commit
+```
+
+</CheatSheet>
+
+## Further reading
+
+- [Pro Git, "Working with Remotes"](https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes) and ["Remote Branches"](https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches).
+- [`git-push(1)`](https://git-scm.com/docs/git-push), section "Note about fast-forwards", the one the rejection points to.
+- [GitHub Docs, "About pull requests"](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests).
+
+That was session 1. Next, session 2 starts with the uncomfortable part: your repository remembers everything, and the author on a commit is just text.

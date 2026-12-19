@@ -1,0 +1,190 @@
+---
+title: "A Branch Is Just a Label"
+date: "2026-12-19T11:00:00.000Z"
+summary: "A branch is a 41-byte file holding a commit hash. Creating one is free, switching moves HEAD, merging joins two histories."
+tags: ["git", "version-control", "workshop"]
+series: "git-quest"
+seriesOrder: 2
+---
+
+<Objective>
+- Say what a branch and `HEAD` are, by reading the files Git keeps for them.
+- Predict, before running it, whether a merge will fast-forward or create a merge commit.
+- Read a conflict block and resolve it, or back out with `git merge --abort`.
+</Objective>
+
+Level 5 of the quest has a moment I asked everyone helping in the room to point out. You create a branch, add a line to a file, commit, and run `git switch main`. Your editor reloads and the line is gone. Then you run `git merge`, and the line comes back. Nothing was lost at any point. Git just shows you the files of the commit you're on, and that becomes obvious once you see what a branch really is.
+
+## A branch is a file with one hash in it
+
+The most common wrong idea about branches is that a branch is a copy of the code. It isn't. A branch is a name pointing to one commit, stored as a tiny file:
+
+```terminal title="agent@laptop:~/git-quest"
+$ git switch -c feature/gadget
+Switched to a new branch 'feature/gadget'
+$ cat .git/HEAD
+ref: refs/heads/feature/gadget
+$ cat .git/refs/heads/feature/gadget
+25f9e24f721c488d2d1dc8109497012c8b80d500
+$ wc -c .git/refs/heads/main
+41 .git/refs/heads/main
+```
+
+Forty hexadecimal characters and a newline: 41 bytes. That's the whole branch. Creating one costs nothing, which is why Git users create them all the time.
+
+`HEAD` is how Git knows where you are. Usually it doesn't hold a hash: it names a branch (`ref: refs/heads/…`). When you commit, Git creates the new commit with the current tip as its parent, then writes the new commit's hash into the branch file `HEAD` points to. The commit goes into history and the label moves forward with it. The other branches don't move.
+
+`git switch <branch>` changes what `HEAD` points to, then updates your working directory to match that branch's commit. That's the Level 5 moment: on `main`, the commit with your new line isn't part of the history yet, so the file shows the version without it.
+
+> [!note]
+> In a freshly cloned repository you may not find a file for every branch: Git can pack many refs into one file, `.git/packed-refs`. The idea is the same. `git rev-parse main` always prints the hash, wherever it's stored.
+
+## Merging: slide the label, or tie two histories together
+
+`git merge feature` means "bring the commits of `feature` into the branch I'm on". Depending on the shape of the history, Git does one of two very different things.
+
+**Fast-forward.** If your branch hasn't moved since `feature` was created, every commit of `feature` sits directly on top of yours. There is nothing to combine: Git moves your label forward to `feature`'s commit. No new commit is created, and the output says `Fast-forward`.
+
+**Three-way merge.** If both branches have new commits, the histories have diverged. Git finds their common ancestor, combines the changes of both sides, and creates a **merge commit** with **two parents**: the tip of your branch and the tip of the other one. The output says `Merge made by the 'ort' strategy.` (ort is the name of Git's default merge algorithm.)
+
+Drive it yourself. Each button runs one real command, and the terminal shows what Git 2.53 prints:
+
+<BranchPlayground fig="01" />
+
+The playground is tested against real Git: the same sequences of commands, run in a real repository, give the same outputs and the same graph. For example, `branch f`, `switch f`, `commit`, `switch main`, `merge f` gives a fast-forward and two commits in total. Add one commit on `main` before the merge and you get a merge commit with two parents.
+
+You can predict which one you'll get before merging. Ask: is the tip of my branch an ancestor of the branch I'm merging? If yes, fast-forward. If no, merge commit. In a command, `git merge-base --is-ancestor main feature && echo fast-forward`.
+
+When you're done with a branch, `git branch -d feature` deletes the label (the commits stay, they're in `main` now). If its commits are not merged anywhere, Git refuses with `error: the branch 'feature' is not fully merged`. It's protecting the only label that leads to that work.
+
+## Conflicts are normal
+
+A merge combines changes automatically as long as the two sides changed different lines. When both sides changed **the same lines** differently, Git can't know which version is right, so it stops and asks you. That's a conflict. It isn't an error: it's Git refusing to guess.
+
+This is the real conflict from Level 6, reproduced with Git 2.53 on the quest repository. The student had set their codename; HQ's branch replaced it with `REDACTED-BY-HQ` and added a `clearance` line:
+
+```terminal title="agent@laptop:~/git-quest"
+$ git merge upstream/intel-update
+Auto-merging mission/briefing.txt
+CONFLICT (content): Merge conflict in mission/briefing.txt
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   mission/briefing.txt
+…
+```
+
+Inside the file, Git wrote both versions between markers:
+
+```text
+<<<<<<< HEAD
+codename: NightOwl
+=======
+codename: REDACTED-BY-HQ
+>>>>>>> upstream/intel-update
+status:   STANDBY
+clearance: LEVEL-5
+```
+
+- From `<<<<<<< HEAD` to `=======`: your version (the branch you're on).
+- From `=======` to `>>>>>>>`: the version from the branch you're merging, named after the marker.
+- Everything outside the markers merged cleanly. HQ's `clearance` line is already there: it didn't conflict with anything.
+
+Resolving takes three steps: **edit** the file until it's what you want, with no markers left; `git add` it, which tells Git "resolved"; `git commit` to finish the merge. If you're lost, `git merge --abort` puts everything back the way it was before the merge.
+
+<ConflictResolver fig="02" />
+
+> [!warning] The trap
+> Git does not check your resolution. `git add` on a file that still contains `<<<<<<<` succeeds without a word (I checked: exit code 0), and the markers go into the commit. The quest bot searched every file for them, using the same pattern as the resolver above. Your reviewers will too, so search before you commit: `git diff --check` lists every leftover marker with its line number, and `git diff --cached --check` does the same once the file is staged.
+
+<Lab title="Level 5 · Branch Out" quest="Git Quest, session 1">
+
+**The problem.** Create a branch `feature/gadget`, add a `gadget:` line to your agent file on it, publish the branch to your fork, then merge it into `main` and push. The bot checks that the branch exists on GitHub *and* is merged.
+
+<Solution>
+
+```bash
+git switch -c feature/gadget
+# add a line "gadget: <something>" to agents/<you>.md
+git commit -am "feat: add gadget"
+git push -u origin feature/gadget       # publish the branch; -u links it to origin/feature/gadget
+git switch main                         # the gadget line disappears from your editor: normal
+git merge feature/gadget                # fast-forward: the label slides, the line is back
+git push
+```
+
+**Why it works.** `main` hadn't moved since you created the branch, so the merge is a fast-forward: `main` now points to the same commit as `feature/gadget`. `-u` (`--set-upstream`) records which remote branch your local branch tracks, so later a plain `git push` or `git pull` knows where to go.
+
+</Solution>
+
+<Mistake>
+
+Merging the wrong way round: running `git merge main` while still on `feature/gadget`. It says `Already up to date.` and `main` doesn't change. A merge always brings the *other* branch into the one you're on. Check with `git status` (first line: `On branch …`) before merging.
+
+</Mistake>
+
+</Lab>
+
+<Lab title="Level 6 · Intel from HQ" quest="Git Quest, session 1">
+
+**The problem.** Set your codename in `mission/briefing.txt` and commit it. HQ has published a branch `intel-update` that changes the same line. Bring HQ's intel into your `main`, keeping **your** codename **and** HQ's new `clearance` line.
+
+<Solution>
+
+```bash
+git remote add upstream https://github.com/securinets-enit/git-quest.git
+git fetch upstream                      # download HQ's branches (part 03)
+git merge upstream/intel-update         # CONFLICT on the codename line
+# edit mission/briefing.txt: keep "codename: <yours>", delete the 3 marker lines
+git add mission/briefing.txt            # = "resolved"
+git commit --no-edit                    # finishes the merge commit
+git push
+```
+
+**Why it works.** The resulting merge commit has two parents: your `main` and HQ's `intel-update`, which is why the bot can check that HQ's commit is an ancestor of your `main`. Only the conflicting line needed you. The `clearance` line came in automatically.
+
+</Solution>
+
+<Mistake>
+
+Three kinds, in the order the bot checked them: markers committed into the file; "keep theirs", so HQ's `REDACTED-BY-HQ` codename won; and deleting the whole block, including HQ's `clearance` line, which was never part of the conflict. When you're not sure, read the file from top to bottom once before `git add`.
+
+</Mistake>
+
+</Lab>
+
+<Quiz>
+  <Q q="After git switch -c feat and two commits on it, what does main point to?" a="The same commit as before.">Committing only moves the branch `HEAD` points to. `main` still holds the hash it had when you created `feat`.</Q>
+  <Q q="When is a merge a fast-forward?" a="When the branch you're on hasn't moved since the other one left it.">That is, when your tip is an ancestor of the other branch's tip. Git then only moves your label; no merge commit is created.</Q>
+  <Q q="What happens if you commit with conflict markers still in the file?" a="Git commits them.">`git add` marks the file resolved whatever it contains. The markers end up in history, and in the quest the bot rejected the level until a new commit removed them.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 02">
+
+```bash
+git branch                       # list branches, * = current
+git switch -c <name>             # create a branch and move HEAD to it
+git switch <name>                # move HEAD to an existing branch
+git merge <name>                 # bring <name> into the current branch
+git merge --abort                # back out of a conflicted merge
+git diff --check                 # leftover conflict markers (--cached once staged)
+git branch -d <name>             # delete a merged branch (-D forces: careful)
+git log --oneline --graph --all  # see every branch and how they join
+cat .git/HEAD                    # where you are
+```
+
+</CheatSheet>
+
+## Further reading
+
+- [Pro Git, "Branches in a Nutshell"](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell).
+- [Pro Git, "Basic Branching and Merging"](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging): fast-forward, merge commits and conflicts.
+- [`git-merge(1)`](https://git-scm.com/docs/git-merge), including "How conflicts are presented".
+
+Next: your work lives in four places. Five commands move it between them, and a rejected push is Git protecting someone else's work.

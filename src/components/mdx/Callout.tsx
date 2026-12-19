@@ -9,8 +9,9 @@ const tones = {
   mint: 'text-mint-hi border-mint/40 bg-mint/[0.06]',
   red: 'text-signal-hi border-signal/40 bg-signal/[0.06]',
   amber: 'text-amber border-amber/40 bg-amber/[0.06]',
-  blue: 'text-sky-300 border-sky-400/40 bg-sky-400/[0.06]',
-  violet: 'text-violet-300 border-violet-400/40 bg-violet-400/[0.06]',
+  // sky/violet are fixed palette colours, not theme tokens: give them a dark ink in the light theme
+  blue: 'text-sky-300 [.light_&]:text-sky-800 border-sky-400/40 bg-sky-400/[0.06]',
+  violet: 'text-violet-300 [.light_&]:text-violet-800 border-violet-400/40 bg-violet-400/[0.06]',
   gray: 'text-mute border-line-2 bg-ink-2',
 }
 const variants: Record<string, Variant> = {

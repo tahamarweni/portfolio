@@ -1,0 +1,256 @@
+---
+title: "Rewriting History Without Hurting Anyone"
+date: "2026-12-19T14:00:00.000Z"
+summary: "Stash, rebase, squash, cherry-pick, reset: the commands that change history. They all create new commits, which makes them powerful on your own branch and dangerous on a shared one. Plus an undo map, from safe to destructive."
+tags: ["git", "version-control", "rebase", "workshop"]
+series: "git-quest"
+seriesOrder: 5
+---
+
+<Objective>
+- Put unfinished work aside with `git stash` and get it back.
+- Choose between merge and rebase, and explain why a rebased commit gets a new hash.
+- Turn a messy branch into one clean commit with `git rebase -i`.
+- Copy a single fix from another branch with `git cherry-pick`.
+- Undo a mistake with the least dangerous command, and get a "lost" commit back with the reflog.
+</Objective>
+
+One sentence from part 01 explains this whole post: a commit's hash covers its content, its parent and its message, so a commit can never change. Every command here that seems to "edit" a commit actually makes a **new** commit and moves a branch label to it. On your own branch, that's a superpower. On a branch someone else already has, it's how you break their day.
+
+## `stash`: the shelf
+
+You're halfway through a feature, nothing is ready to commit, and production breaks. You try to switch to `main`:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git switch main
+error: Your local changes to the following files would be overwritten by checkout:
+	app/config.txt
+Please commit your changes or stash them before you switch branches.
+Aborting
+```
+
+Git refuses because `app/config.txt` is different on `main`, and switching would overwrite your uncommitted edit. (If the file were the same on both branches, the edit would simply come with you.) `git stash` saves your uncommitted changes, staged and not, and gives you back a clean working directory:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git stash
+Saved working directory and index state WIP on feature/dark-mode: 34879fe feat: dark theme
+$ git stash list
+stash@{0}: WIP on feature/dark-mode: 34879fe feat: dark theme
+$ git switch main
+Switched to branch 'main'
+```
+
+Fix, commit, push, switch back, and take your work off the shelf with `git stash pop`. `pop` applies the stash and deletes it; `apply` applies it and keeps it, in case you want it on another branch too. `git stash push -m "dark mode, half done"` gives the entry a name you'll recognise in `git stash list` a week later.
+
+<Lab title="Level 3 · Hotfix" quest="Git Quest, session 2">
+
+**The problem.** On `feature/dark-mode` you committed `theme: dark`, then added `accent: purple` to `app/config.txt` without committing. Production is down because `main` has `timeout: 0`. Fix `main` (`timeout: 30`), then get back to your feature with the accent line intact, and push both branches. The bot checks that `main` has `timeout: 30`, `theme: light` and *no* accent line, and that the feature branch has both of its changes.
+
+<Solution>
+
+```bash
+git switch main                       # refused: config.txt would be overwritten
+git stash                             # the accent line goes on the shelf
+git switch main
+# edit app/config.txt: timeout: 30
+git commit -am "fix: restore request timeout"
+git push
+git switch feature/dark-mode
+git stash pop                         # the accent line is back
+git commit -am "feat: purple accent"
+git push -u origin feature/dark-mode
+```
+
+**Why it works.** The stash holds the edit outside of any branch, so `main` gets only the timeout fix.
+
+</Solution>
+
+<Mistake>
+
+Making the accent edit on `main` too (the bot sees an `accent:` line on `main`), and forgetting to push the feature branch at all.
+
+</Mistake>
+
+</Lab>
+
+## Merge or rebase: same content, different history
+
+You branched off `main` and made commits `C` and `D`. Meanwhile, `main` got `F`. Two ways to bring them together:
+
+```text
+merge:                              rebase:
+A──B──F──────M   main               A──B──F──C'──D'   feature
+    \       /                       (C and D are abandoned)
+     C─────D     feature
+```
+
+- **Merge** keeps both lines as they happened and adds a merge commit `M` with two parents. Nothing existing changes.
+- **Rebase** *replays* `C` and `D` on top of `F`. The results, `C'` and `D'`, have the same changes but a different parent, and the parent is part of the hash, so they are **new commits**. The originals are no longer on any branch.
+
+The final files are the same either way. The history is different: merge is the true story, rebase is a straight line that's easier to read. Teams pick one convention (part 06 covers the common ones). Both are fine; what's not fine is rebasing commits someone else has.
+
+## `rebase -i`: an editor for your history
+
+`git rebase -i main` opens a text file, the *todo list*, with one line per commit of your branch, oldest first. You edit the commands, save, and Git replays the list from top to bottom:
+
+- `pick`: keep the commit as is.
+- `reword`: keep it, but edit the message.
+- `squash`: melt it into the commit above, and combine both messages.
+- `fixup`: melt it into the commit above, and throw its message away.
+- `drop` (or delete the line): leave it out.
+- Reordering the lines reorders the commits.
+
+The list below is the quest's real `messy/login` branch: five commits by a developer in a hurry. The editor runs the same model I tested against real `git rebase -i` on that branch for 16 different todo lists, including where Git refuses and where it stops with a conflict.
+
+<RebaseTodoEditor fig="01" />
+
+Two things to try. Put `squash` on the first line: Git refuses straight away, because there's no previous commit to melt into. Then move `remove console.log` above `fix again`: the rebase stops with a conflict, because that commit edits `app/login.js`, and at that point in the new order the file doesn't exist yet. Reordering is only free when the commits don't depend on each other.
+
+If the rebase stops and you're lost, `git rebase --abort` puts everything back exactly as it was.
+
+<Lab title="Level 4 · Squash" quest="Git Quest, session 2">
+
+**The problem.** HQ's branch `messy/login` has five commits: `wip`, `add login form`, `fix`, `fix again`, `remove console.log`. Turn them into **one** commit called exactly `feat: add login form`, on top of *your* `main`, on a branch `feature/login` in your fork.
+
+<Solution>
+
+```bash
+git remote add upstream https://github.com/securinets-enit/git-quest-2.git
+git fetch upstream
+git switch -c feature/login upstream/messy/login
+git rebase -i main
+#   pick   … wip
+#   squash … add login form
+#   squash … fix
+#   squash … fix again
+#   squash … remove console.log
+# second editor: delete everything, write: feat: add login form
+git log --oneline main..feature/login     # exactly 1 commit
+git push -u origin feature/login
+```
+
+**Why it works.** `rebase -i main` replays the branch onto your `main` (it was based on an older one), and the four `squash` lines fold everything into the first commit. The second editor sets the message of the result.
+
+</Solution>
+
+<Mistake>
+
+Saving the second editor without changing it. Git's default message for a squash is all the messages one after another, so the first line, the one `git log --oneline` shows, is still `wip`. The quest bot caught exactly that on my test run:
+
+![fig. 02 · The quest bot answering /check on my test account: "Level 4, Squash: not yet. What I see: the squashed commit is called wip. It should be exactly feat: add login form", with a hint to amend the commit and push with --force-with-lease.](./bot-level4-not-yet.webp)
+
+The fix is the bot's hint: `git commit --amend -m "feat: add login form"`, then `git push --force-with-lease`, because the branch was already pushed with the old commit.
+
+</Mistake>
+
+</Lab>
+
+## The golden rule, and `--force-with-lease`
+
+> [!danger] The golden rule
+> Never rewrite commits that someone else may already have. Your own branch that nobody else uses: rewrite freely, it's your draft. `main`, or any branch a teammate pulled: only add commits.
+
+After you rewrite a branch you had already pushed, a normal `git push` is rejected: GitHub's branch has commits (the old ones) that yours doesn't, exactly the situation of part 03. You have to tell Git you mean to replace them:
+
+- `git push --force` replaces the remote branch with yours, whatever is on it. If a teammate pushed a commit in the meantime, it's gone from the branch, silently.
+- `git push --force-with-lease` replaces it **only if it's still where you last saw it** (your `origin/<branch>`). If someone pushed since your last fetch, the push is rejected with `(stale info)`. Then you fetch, look at what they pushed, rebase onto it, and try again.
+
+Make `--force-with-lease` the only force you type.
+
+## `cherry-pick`: copy one commit
+
+HQ's `release/experimental` has three commits. Two are experiments nobody approved, and one is an urgent security fix. `git merge` would bring all three. `git cherry-pick` copies **one** commit's change onto your current branch, as a new commit:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git log --oneline main..upstream/release/experimental
+094e35f experiment: confetti on login
+06ca24e fix(security): escape username in greeting (XSS)
+64b87cd experiment: comic sans everywhere
+$ git cherry-pick 06ca24e
+[main ae3b147] fix(security): escape username in greeting (XSS)
+ Date: Tue Nov 4 10:00:00 2025 +0100
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+```
+
+New hash (`ae3b147`), because the parent is different, but the same change. Git can recognise "the same change" with a **patch-id**, a hash of the diff only:
+
+```terminal title="agent@laptop:~/git-quest-2"
+$ git show 06ca24e | git patch-id --stable
+293d214fe5ac6a5c8de75c32001032b43009d51b 06ca24ed1655366ffa97863b763ff8deebc34419
+$ git show HEAD | git patch-id --stable
+293d214fe5ac6a5c8de75c32001032b43009d51b ae3b1471132939276f6240f74e1b58288ef416d7
+```
+
+Two different commits, one patch-id. That's how the quest bot checked Level 5: it didn't look for the hash of HQ's fix in your `main` (it can't be there), it looked for a commit with the same patch-id.
+
+<Lab title="Level 5 · Surgical Pick" quest="Git Quest, session 2">
+
+**The problem.** Bring only the XSS fix from `upstream/release/experimental` into your `main`. No Comic Sans, no `app/confetti.js`.
+
+<Solution>
+
+```bash
+git fetch upstream
+git log --oneline main..upstream/release/experimental
+git show <hash>                       # read each one: which is the fix?
+git switch main
+git cherry-pick <hash of the fix>
+git push
+```
+
+**Why it works.** `cherry-pick` applies the diff of one commit, so the other two never touch your branch.
+
+</Solution>
+
+<Mistake>
+
+`git merge upstream/release/experimental`. It brings all three commits. Recovery, before or after pushing it to your fork: `git reset --hard HEAD~1` (main goes back to before the merge), `git push --force-with-lease` if you had pushed it, then the cherry-pick. That force push is fine here because it's your fork's `main` and nobody else uses it.
+
+</Mistake>
+
+</Lab>
+
+## The undo map
+
+Every "undo" in Git touches some of the same four places (working directory, staging area, branch, remote), and they range from harmless to destructive. Pick what went wrong:
+
+<UndoMap fig="03" />
+
+The one safety net under all of them is the **reflog**. Every time `HEAD` moves (commit, reset, rebase, switch, merge), Git writes a line in `.git/logs/HEAD`. `git reflog` lists those lines, newest first, as `HEAD@{0}`, `HEAD@{1}`… A commit you "lost" with `reset --hard` or a bad rebase is still in the object store, and still in the reflog:
+
+```bash
+git reflog                            # find the line just before the accident
+git branch rescue HEAD@{1}            # put a label on it; it's safe again
+```
+
+Reflog entries expire (by default after 90 days, and after 30 for commits no branch points to any more, like the one you just reset away; [`git-gc(1)`](https://git-scm.com/docs/git-gc), `gc.reflogExpire`), and the reflog is local: it's your clone's diary, nobody else's. The one thing it can't bring back is what was never committed, which is why `reset --hard` and `restore` sit in the "careful" and "destructive" corners of the map.
+
+<Quiz>
+  <Q q="Why does a rebased commit get a new hash?" a="Its parent changed, and the parent is part of the commit's content.">The hash covers tree, parent, author, committer and message. A different parent means a different commit, even with the same changes.</Q>
+  <Q q="When is git push --force-with-lease rejected?" a="When the remote branch moved since your last fetch.">Someone pushed something you haven't seen. `--force` would delete it; `--force-with-lease` refuses (`stale info`) so you can fetch and look first.</Q>
+  <Q q="You ran reset --hard and lost a commit. How do you get it back?" a="git reflog, then put a branch on the entry before the reset.">The commit object still exists; it just had no label. `git branch rescue HEAD@{1}` (or its hash) gives it one.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 05">
+
+```bash
+git stash push -m "msg"         # shelve uncommitted work      git stash list / pop / apply
+git rebase main                 # replay my branch on top of main (new hashes)
+git rebase -i main              # edit the todo: pick reword squash fixup drop, reorder
+git rebase --abort              # back to before the rebase
+git push --force-with-lease     # replace the remote branch, only if nobody pushed since my fetch
+git cherry-pick <hash>          # copy one commit here (new hash, same patch)
+git restore <file>              # discard uncommitted edits (gone for good)
+git revert <hash>               # a new commit that undoes an old one: safe after pushing
+git reset --soft|--mixed|--hard HEAD~1   # move the branch back; keep staged / keep edits / destroy
+git reflog                      # every position HEAD had: the safety net
+```
+
+</CheatSheet>
+
+## Further reading
+
+- [Pro Git, "Rewriting History"](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History) and ["Rebasing"](https://git-scm.com/book/en/v2/Git-Branching-Rebasing) (which has the golden rule as "The Perils of Rebasing").
+- [`git-rebase(1)`](https://git-scm.com/docs/git-rebase), [`git-cherry-pick(1)`](https://git-scm.com/docs/git-cherry-pick), [`git-reflog(1)`](https://git-scm.com/docs/git-reflog), [`git-patch-id(1)`](https://git-scm.com/docs/git-patch-id).
+
+Next: tags, versions, reviews and protected branches, everything that turns a repository into a team's.
