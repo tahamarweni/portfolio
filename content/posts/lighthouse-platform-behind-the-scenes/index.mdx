@@ -1,0 +1,208 @@
+---
+title: "Behind the Scenes: One Hacked Server per Student, on AWS"
+date: "2026-12-19T18:30:00.000Z"
+summary: "Each participant got two private containers behind a forced SSH command, graded from outside, on servers built by Terraform and Ansible. The interesting part is what failed when fifty people logged in at once."
+tags: ["linux", "docker", "ssh", "aws", "terraform", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 9
+---
+
+<Objective>
+- See how to give dozens of people their own root-level lab, safely and cheaply.
+- Understand the pieces: container isolation, SSH routing with `ForceCommand`, grading from outside, infrastructure as code.
+- Read real load-test numbers, and the five bugs they and the workshop itself uncovered, each as symptom → cause → fix.
+- Know the limits of this design, and what would make it stronger.
+</Objective>
+
+Parts 00 to 08 were the participant's view: one hacked server, all to yourself. This part is the organiser's view. Twenty-nine people registered, the platform was load-tested for fifty, and every one of them needed a machine they could break without breaking anyone else's.
+
+## What it had to do
+
+- **Isolation.** Nobody sees or touches anyone else's machine, files or processes.
+- **Root in the finale, without root on the host.** Participants become root on *their* breached server, and that must stop at its walls.
+- **No internet from the labs.** A lab full of beginners with root and a reverse-shell cron job must not become someone's launch pad.
+- **Personal flags.** Every participant's flags are different, so copying a friend's doesn't work.
+- **Cheap, and rebuildable.** Up for a few hours, torn down after, rebuilt from scratch with one command if anything goes wrong.
+
+## The shape of it
+
+<ArchitectureDiagram fig="01" />
+
+One small **scoreboard** server, and **lab servers** that do the heavy lifting. Each participant is a plain Linux account on one lab server. They never get a shell *on* that server: every login is forced into a tiny script that drops them into their own containers, `lab-<user>` (rounds 1 to 6, as `agent`) and `box-<user>` (the finale, as root). Measured during the tests: about 90 MB of RAM and 2.5 % of a CPU per working participant.
+
+## Isolation: what a container gives you, and what it doesn't
+
+A container is an ordinary Linux process that the kernel shows a different view of the system (namespaces) and limits in what it can use (cgroups); I went through the mechanics in [Containers](/blog/containers). Here is how each participant's lab was started (trimmed from the kit's `lh` script, `alice` as the example):
+
+```bash
+docker run -d --init --name lab-alice --hostname lighthouse \
+  --network none \
+  --memory 256m --memory-swap 256m --cpus 0.5 --pids-limit 200 \
+  --cap-drop ALL --cap-add CHOWN --cap-add DAC_OVERRIDE --cap-add FOWNER \
+  --cap-add SETUID --cap-add SETGID --cap-add KILL --cap-add AUDIT_WRITE \
+  --cap-add SYS_CHROOT --cap-add NET_BIND_SERVICE \
+  --restart unless-stopped \
+  -v …/alice.json:/run/lighthouse/secret.json:ro \
+  lighthouse-lab
+```
+
+Line by line:
+
+- `--network none`: the container has only a loopback interface. Round 5's services listen on `127.0.0.1` inside it, and nothing can leave.
+- `--memory`, `--cpus`, `--pids-limit`: one participant's fork bomb or runaway loop hits their own ceiling, not their neighbours'. The finale box was smaller still: 128 MB, a quarter of a CPU, 100 processes.
+- `--cap-drop ALL` and a short list back: root's powers are split into **capabilities**, and the container keeps only the ones the challenges need (changing file owners, switching users for `su` and `sudo`, killing processes). No mounting filesystems, no loading kernel modules, no raw network access, no changing the clock.
+- `--init`: a tiny PID 1 that forwards signals and reaps orphaned processes (the `docker-init` seen in part 08).
+- `-v …:ro`: the participant's own derived secrets, read-only. The salt that derives them never leaves the scoreboard.
+
+So "root in the finale" means UID 0 inside a namespace, with no network, few capabilities and tight limits. That's a much smaller thing than root on the host. But **it's still the host's kernel**: every container shares it, and a kernel vulnerability reachable from inside a container can break out of all of them. For a workshop with participants who signed up to learn, that trade-off was acceptable. For strangers on the internet, it wouldn't be (see the end of this post).
+
+## SSH routing: one door per person
+
+Participants only ever typed `ssh alice@… -p 443` (and `ssh -t alice@… -p 443 incident` for the finale). What happened next is three small pieces of configuration. First, `sshd` treats everyone in the `lhstudents` group differently (from the kit's `sshd-students.conf`, trimmed):
+
+```text
+Match Group lhstudents
+    ForceCommand sudo -n /usr/local/sbin/lh-enter "$SSH_ORIGINAL_COMMAND"
+    PubkeyAuthentication no
+    PasswordAuthentication yes
+    MaxAuthTries 10
+    AllowTcpForwarding no
+    AllowAgentForwarding no
+    X11Forwarding no
+    PermitTunnel no
+```
+
+`ForceCommand` means: whatever the client asked to run, run this instead. Forwarding and tunnels are off, so the SSH connection can't be used to reach anything else. Then one `sudo` rule lets that group run exactly one program as root:
+
+```text
+%lhstudents ALL=(root) NOPASSWD: /usr/local/sbin/lh-enter
+```
+
+And `lh-enter`, a short bash script, checks who you are from `SUDO_USER`, which `sudo` sets and the user can't fake, picks your container, and replaces itself with `docker exec`:
+
+```bash
+case "$what" in
+  ""|lab)   c="lab-$u"; opts=(-u agent -w /home/agent …) ;;
+  incident) c="box-$u"; opts=(-u root  -w /root …) ;;
+esac
+exec docker exec -it … "${opts[@]}" "$c" bash -l
+```
+
+The container name comes from your own login name, so there's no way to ask for someone else's. SSH listened on port 443 as well as 22, because campus Wi-Fi often blocks 22.
+
+## Grading without trusting the box
+
+Part 08 covered why: a machine the participant controls as root can lie. When a participant pressed *Scan*, the scoreboard asked their lab server over SSH to run the scanner there, *outside* the containers, reading files with `docker cp` and listening sockets from `/proc/<pid>/net/tcp`, and never executed anything inside a box. The scoreboard drove the lab servers over SSH on the private network, with a key they accepted only from the scoreboard's private address.
+
+## Infrastructure as code
+
+The whole thing was built by one script, `lighthouse-aws.sh`, wrapping **Terraform** (the cloud resources) and **Ansible** (what runs on them). A trimmed Terraform resource for the lab servers:
+
+```hcl
+resource "aws_instance" "node" {
+  count                  = var.node_count        # 2
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = var.node_type         # "m7i-flex.large"
+  subnet_id              = aws_subnet.public.id
+  vpc_security_group_ids = [aws_security_group.node.id]
+  metadata_options {
+    http_tokens = "required"                     # IMDSv2 only
+  }
+  tags = { Name = "${var.name}-lab${count.index + 1}" }
+}
+```
+
+Plus its own VPC, security groups (the scoreboard's SSH open only to the admin's IP), Elastic IPs, and a generated Ansible inventory. Every resource also gets `Project = "lighthouse"` through the provider's `default_tags`, which turned out to matter (bug 4 below).
+
+Two constraints shaped it, neither of them technical choices:
+
+- **Region: eu-north-1 (Stockholm).** The AWS organisation's service control policy blocked every other region: EC2 calls elsewhere returned "explicit deny in a service control policy".
+- **The AWS Free plan** only allows free-tier-eligible instance types. So the lab servers are 2 × `m7i-flex.large` (2 vCPU, 8 GB each) and the scoreboard a `t3.small`. About **$0.24 an hour** while running.
+
+The domain is on Cloudflare: the scoreboard behind its proxy (Cloudflare provides HTTPS), the lab servers DNS-only, because the proxy doesn't carry SSH.
+
+## Load testing
+
+The kit has a load-test script that runs on the scoreboard. It creates throw-away participants, and each one does what a real one would: logs in over SSH on port 443, runs a burst of real commands in their lab (`ls -laR`, `grep -r`, `find`, pipes, a small number-crunching loop), logs in to their finale box and runs `ps` and `ss`, all while the scoreboard API is hammered in parallel. Then it removes them and restores everything as it was. Two runs on the real AWS setup, fifty participants, 25 per lab server:
+
+<LoadTestChart fig="02" />
+
+All fifty in the same second is the worst case on purpose: a median of 14 seconds to get a prompt is slow but survivable, and every login succeeded. Spread over 30 seconds, which is what a room typing passwords actually looks like, logins take about a second. The website stayed in single-digit milliseconds in both (3 ms / 9 ms and 2 ms / 6 ms at p50 / p95), too small to show on this axis.
+
+## Five bugs
+
+### 1. A whole room, reset
+
+- **Symptom.** In an earlier local test (25 participants on 2 vCPUs), several logins failed outright with `kex_exchange_identification: Connection reset by peer`.
+- **Cause.** `sshd`'s `MaxStartups`, default `10:30:100`: once 10 connections are waiting to authenticate, it starts refusing new ones at random (30 % of them), more and more until 100. A room connecting at once is exactly that pattern. It's a good default against bots; it's a bad one for a classroom.
+- **Fix.** `MaxStartups 200:30:400`. After it: 25/25 logins OK, p95 5.4 s, under a deliberately heavy workload.
+
+The same file also turns off `PerSourcePenalties` when the server's OpenSSH has it (9.8 and later), for the same reason as bug 3: it penalises an address after failed logins, and a classroom shares one.
+
+### 2. "Too many authentication failures"
+
+- **Symptom.** Some participants got this before even seeing a password prompt.
+- **Cause.** Their `ssh-agent` held several keys, and `ssh` offers every one of them first. Each refused key counts as a failed attempt, and `sshd` gives up after `MaxAuthTries` (6 by default).
+- **Fix.** `PubkeyAuthentication no` for the participants' group: the server never asks for keys, so the client goes straight to the password.
+
+### 3. One NAT, one lockout
+
+- **Symptom (caught before it happened).** The scoreboard's login rate limit was per IP address.
+- **Cause.** A whole classroom behind one campus NAT, and every visitor behind Cloudflare, shares a few addresses. A handful of typos would have locked everyone out.
+- **Fix.** Limit per *account* (10 failures in 5 minutes), keep only a loose per-IP ceiling, and read the real client address from Cloudflare's `CF-Connecting-IP` header.
+
+### 4. The state that wasn't there
+
+- **Symptom.** After the kit folder was deleted, the servers it had created were orphaned: still running, still billed, and unknown to Terraform.
+- **Cause.** Terraform's memory of what it created, `terraform.tfstate`, lived in that folder.
+- **Fix.** A `cleanup` command that deletes everything tagged `Project=lighthouse`, whether Terraform remembers it or not, and an automatic backup of the state outside the folder.
+
+### 5. The top 15
+
+- **Symptom.** The scoreboard on the projector showed only the top 15, and didn't scroll.
+- **Cause.** A layout that never expected more.
+- **Fix.** Two lines of CSS and JavaScript, hot-patched live during the workshop.
+
+## What I'd do differently
+
+- **Stronger isolation.** Containers share the host kernel. A sandbox with its own kernel boundary, such as [gVisor](https://gvisor.dev/) (a user-space kernel that intercepts system calls) or [Firecracker](https://firecracker-microvm.github.io/) microVMs (a minimal virtual machine per participant), would make "root in the finale" safe even for strangers.
+- **HMAC flags.** Flags are built as `md5(salt:challenge:user)`. That works here because the salt never leaves the scoreboard, but [HMAC](https://www.rfc-editor.org/rfc/rfc2104) (with SHA-256) is the standard construction for "a value only the server can compute", and switching costs nothing.
+- **Elastic capacity.** Two fixed lab servers for 29 people was fine. For a few hundred, the platform should add lab servers as registrations come in instead of being sized by hand.
+
+TODO(taha): add anything that went wrong on the day that isn't above, and whether the kit will be published.
+
+<Quiz>
+  <Q q="Why --network none for the labs?" a="So nothing in them can reach the network.">Beginners with root, attacker tooling and a reverse-shell cron job: the safest network is none. Round 5's services still work on the container's own loopback.</Q>
+  <Q q="Why did 25 simultaneous SSH logins fail before the fix?" a="MaxStartups 10:30:100 refuses new connections at random once 10 are waiting to authenticate.">Raising it to 200:30:400 fixed it.</Q>
+  <Q q="Why rate-limit per account instead of per IP behind a campus NAT?" a="Because the whole room shares one address.">Per IP, a few typos lock everyone out; per account, only the person mistyping waits.</Q>
+  <Q q="Is root in one of these containers root on the host?" a="No, but it shares the host's kernel.">No network, few capabilities and tight limits keep it small. A kernel bug would still be a way out, which is what microVMs fix.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 09">
+
+```bash
+# one isolated lab per person
+docker run -d --init --network none --memory 256m --cpus 0.5 --pids-limit 200 \
+  --cap-drop ALL --cap-add SETUID --cap-add SETGID … IMAGE
+docker exec -it -u agent CONTAINER bash -l        # what lh-enter ends with
+docker cp CONTAINER:/etc/passwd -                 # read a file without running anything inside
+
+# sshd_config: one door per person
+Match Group lhstudents
+    ForceCommand sudo -n /usr/local/sbin/lh-enter "$SSH_ORIGINAL_COMMAND"
+    PubkeyAuthentication no
+    AllowTcpForwarding no
+MaxStartups 200:30:400                            # a whole room at once
+sshd -t                                           # test the config before reloading
+
+# infrastructure
+terraform plan; terraform apply; terraform destroy
+```
+
+</CheatSheet>
+
+Sources: [`docker run` reference](https://docs.docker.com/reference/cli/docker/container/run/), [Docker security](https://docs.docker.com/engine/security/) (capabilities), [`sshd_config(5)`](https://man.openbsd.org/sshd_config) (`MaxStartups`, `MaxAuthTries`, `ForceCommand`, `Match`), [Terraform AWS provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs) (`aws_instance`, `default_tags`), [AWS service control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html), [AWS Free Tier](https://aws.amazon.com/free/). Numbers from the kit's load-test runs; code trimmed from the kit, with no addresses, account IDs or secrets.
+
+That's the end of Operation Lighthouse. If you followed all ten parts, you went from `ls` to cleaning a breached server as root, and saw how the whole thing was built.
+
+<Credits series="operation-lighthouse" />

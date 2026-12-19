@@ -1,0 +1,256 @@
+---
+title: "Pipes: Small Tools, One Big Answer"
+date: "2026-12-19T17:40:00.000Z"
+summary: "Every program reads one stream and writes two. The pipe connects them, which is how ten tiny tools answer questions no single tool can: who attacked the admin pages, how many people work in ops, which flag appears only once."
+tags: ["linux", "pipes", "grep", "log-analysis", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 4
+---
+
+<Objective>
+- Use stdin, stdout and stderr on purpose, with `>`, `>>`, `2>`, `2>&1`, `<` and `/dev/null`.
+- Build a pipeline one stage at a time, checking the output after each one, to answer a real question from a log.
+- Read and write basic regular expressions, and avoid the classic `grep` traps.
+- Solve round 2: five missions on a web log, a staff list, a file of fake flags and a noisy program.
+</Objective>
+
+Round 2 handed participants the server's web log: between 40,000 and 60,000 lines, different for everyone. Nobody reads that. The question was "who attacked the admin pages?", and the answer came from six tiny tools chained together, none of which knows anything about web logs. That's the Unix philosophy from part 01, in practice.
+
+## Three streams
+
+Every process starts with three file descriptors already open (part 01 showed `cat` using them):
+
+- **0, stdin**: where it reads input. By default, your keyboard.
+- **1, stdout**: normal output. By default, your screen.
+- **2, stderr**: errors and diagnostics. Also your screen, by default.
+
+Because 1 and 2 both go to the screen, results and errors arrive mixed. But they are two separate streams, and the shell lets you send each one somewhere else before the program starts:
+
+```terminal title="one result, one error, two streams"
+$ ls /etc/hostname /nope
+ls: cannot access '/nope': No such file or directory
+/etc/hostname
+$ ls /etc/hostname /nope > out.txt
+ls: cannot access '/nope': No such file or directory
+$ cat out.txt
+/etc/hostname
+$ ls /etc/hostname /nope 2>/dev/null
+/etc/hostname
+```
+
+<StreamsDiagram fig="01" />
+
+- `> file` sends stdout to a file, **emptying it first**. `>> file` appends.
+- `2> file` sends stderr. `2>/dev/null` throws it away: `/dev/null` is the device that swallows everything.
+- `2>&1` makes stderr go wherever stdout goes *at that moment*. So `> out.txt 2>&1` puts both in the file, and `2>&1 > out.txt` doesn't.
+- `< file` makes a file the program's stdin.
+- `a | b` connects a's stdout to b's stdin. Only stdout: errors still land on your screen.
+
+The program doesn't know any of this happened: it writes to 1 and 2 as always. That's why `grep` doesn't need a "save to file" option: the shell already has one for every program.
+
+## Building a pipeline
+
+Here's the question from mission `r2-top`: *which IP made the most requests to paths starting with `/admin`?* Every line of the log starts with the client's IP:
+
+```terminal title="the log (synthetic, documentation IPs)"
+$ wc -l access.log
+512 access.log
+$ head -2 access.log
+192.0.2.10 - - [25/Nov/2026:22:00:01 +0100] "GET /static/style.css HTTP/1.1" 200 3730 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/129.0"
+198.51.100.23 - - [25/Nov/2026:22:00:03 +0100] "GET /favicon.ico HTTP/1.1" 304 6702 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0"
+```
+
+The method is the important part: **add one stage, look at the output, add the next.** Never type the whole pipeline at once and hope.
+
+1. `grep ' /admin'` keeps only the admin requests. The leading space stops it matching `/admin` inside some other path.
+2. `cut -d' ' -f1` keeps field 1, split on spaces: the IP.
+3. `sort` puts identical IPs next to each other.
+4. `uniq -c` collapses neighbouring duplicates and counts them.
+5. `sort -n` orders by that count, numerically.
+6. `tail -1` keeps the last line: the largest.
+
+Try it, stage by stage. Then press **busiest overall**, the same pipeline without the `grep`:
+
+<PipelineBuilder fig="02" />
+
+```terminal title="the trap"
+$ grep " /admin" access.log | cut -d" " -f1 | sort | uniq -c | sort -n | tail -3
+     20 198.51.100.7
+     20 203.0.113.200
+     41 203.0.113.66
+$ cut -d" " -f1 access.log | sort | uniq -c | sort -n | tail -3
+     50 203.0.113.66
+     53 203.0.113.200
+    150 198.51.100.23
+```
+
+The busiest client overall is not the attacker. It's someone browsing a lot (here a legitimate client with 150 requests). The attacker made fewer requests in total, but most of them were to `/admin`. The workshop's generator built every participant's log this way on purpose, so skipping the `grep` gave a confident, wrong answer.
+
+### Why `sort` comes before `uniq`
+
+`uniq` only merges **neighbouring** identical lines. On unsorted input it gives counts that look plausible and are wrong:
+
+```terminal title="uniq without sort"
+$ cat ips.txt | uniq -c
+      1 b
+      1 a
+      2 b
+      1 a
+$ sort ips.txt | uniq -c
+      2 a
+      3 b
+```
+
+Same goes for `sort -n` versus `sort`: plain `sort` compares text, so `150` comes before `20`. With `-n` it compares numbers.
+
+## Regular expressions
+
+`grep` searches with patterns called **regular expressions**:
+
+- `.` any one character; `\.` a real dot.
+- `*` the previous thing, zero or more times.
+- `^` start of the line, `$` end of the line.
+- `[0-9]` one digit, `[abc]` one of those, `[^a]` anything but `a`.
+- With `grep -E`: `+` (one or more), `{3}` (exactly three), `a|b` (either), and groups `( )`.
+
+A few on the same log:
+
+```bash
+grep -c 'sqlmap' access.log                 # 15: requests from a known attack tool's user agent
+grep -E '" (401|403) ' access.log | wc -l   # 49: refused requests
+grep -E '^203\.0\.113\.66 ' access.log      # one IP exactly: anchored, dots escaped, space after
+```
+
+The flags that save you from traps: `-v` (lines that *don't* match), `-c` (count instead of print), `-i` (ignore case), `-w` (whole words), and `-x` (the whole line must match).
+
+## The toolbox
+
+- `wc -l` counts lines (`-w` words, `-c` bytes).
+- `head -5` / `tail -5`: first / last lines. `tail -f` follows a log as it grows.
+- `sort` (`-n` numeric, `-r` reverse, `-k3` by the third field, `-t,` with commas as separators), `uniq` (`-c` count, `-u` only the lines that appear once, `-d` only the repeated ones).
+- `cut -d, -f3` field 3 of comma-separated lines. `tr 'a-z' 'A-Z'` replaces characters.
+- `awk '{print $1}'` prints field 1, splitting on any run of spaces (where `cut -d' '` splits on every single space).
+
+For an incident responder this is daily work: which IPs scanned you, which paths they tried, which user agents they used, at what time. A SIEM does it on a bigger scale, but the questions, and very often the first answers, come from a pipeline like this one.
+
+## In the lab: round 2
+
+<Lab title="r2-count · How big is it? (100 pts)" quest="Operation Lighthouse, round 2">
+
+**The problem.** How many lines are in `/var/log/lighthouse/access.log`? (An answer for the scoreboard, different for everyone.)
+
+<Solution>
+
+```bash
+wc -l /var/log/lighthouse/access.log
+wc -l < /var/log/lighthouse/access.log     # just the number, no file name
+```
+
+With `<`, `wc` reads stdin and doesn't know the file's name, so it prints only the count. Same answer, easier to copy.
+
+</Solution>
+</Lab>
+
+<Lab title="r2-top · Top attacker (150 pts)" quest="Operation Lighthouse, round 2">
+
+**The problem.** Someone hammered the admin pages. Which IP made the most requests to paths starting with `/admin`?
+
+<Solution>
+
+```bash
+grep ' /admin' /var/log/lighthouse/access.log | cut -d' ' -f1 | sort | uniq -c | sort -n | tail -1
+```
+
+Each participant's log had a "busy" client with far more requests overall, and the attacker browsing a little too. Without the `grep`, you got the busy one, and the scoreboard said no.
+
+</Solution>
+</Lab>
+
+<Lab title="r2-ops · Head count (100 pts)" quest="Operation Lighthouse, round 2">
+
+**The problem.** `~/evidence/staff.csv` lists every employee as `id,name,department,hired`. How many work in the department **ops** (exactly `ops`)?
+
+<Solution>
+
+```bash
+cut -d, -f3 ~/evidence/staff.csv | grep -x ops | wc -l
+grep -c ',ops,' ~/evidence/staff.csv          # same result: the commas fence the word in
+```
+
+`grep ops | wc -l` is the trap: it also counts every line with `devops`. On a four-line sample:
+
+```terminal title="the devops trap (sample data)"
+$ grep ops staff.csv | wc -l
+3
+$ cut -d, -f3 staff.csv | grep -x ops | wc -l
+2
+```
+
+</Solution>
+</Lab>
+
+<Lab title="r2-needle · Needle (150 pts)" quest="Operation Lighthouse, round 2">
+
+**The problem.** `~/evidence/needles.txt` is full of flags. All of them are fakes repeated several times, except one that appears only once.
+
+<Solution>
+
+```bash
+sort ~/evidence/needles.txt | uniq -u
+```
+
+The file has 2,500 fake flags, each repeated 2 to 4 times, shuffled, plus the real one once. `uniq -u` keeps the lines that appear exactly once, but only among neighbours. Without `sort`, almost every line is "unique" next to its neighbours, and you get thousands of answers.
+
+</Solution>
+</Lab>
+
+<Lab title="r2-stderr · Noise (150 pts)" quest="Operation Lighthouse, round 2">
+
+**The problem.** `~/tools/transmit` floods the screen. Somewhere in the flood it whispers the flag on a different stream.
+
+<Solution>
+
+```bash
+~/tools/transmit > /dev/null
+```
+
+`transmit` prints 3,000 `[relay] packet …` lines on stdout and, at a random moment, one `[whisper]` line with the flag on **stderr**. Throw stdout away and only the whisper reaches your screen. (`~/tools/transmit 2>&1 >/dev/null | grep whisper` also works, and is a good test of whether the order of redirections makes sense to you.)
+
+</Solution>
+</Lab>
+
+<Mistake>
+
+`sort file > file`. The shell empties `file` for the `>` before `sort` reads it, so you sort an empty file and keep an empty file. Write to a new name (`sort file > sorted.txt`), or use `sort -o file file`, which is built to handle it.
+
+</Mistake>
+
+<Quiz>
+  <Q q="Why does uniq -c give wrong counts on unsorted input?" a="uniq only merges neighbouring identical lines.">The same IP on lines 1 and 3 is counted as two separate runs. `sort` first puts all identical lines next to each other.</Q>
+  <Q q="What does 2>/dev/null hide?" a="Everything the program writes to stderr: errors and warnings.">stdout still reaches you. Handy for `find`'s "Permission denied" noise; risky when the error was the thing you needed to see.</Q>
+  <Q q="What's the difference between > and >>?" a="> empties the file first, >> appends to it.">Both create the file if it doesn't exist.</Q>
+  <Q q="Why does grep ops also count devops?" a="grep matches the pattern anywhere in the line.">Use `-x` on the extracted field, `-w` for whole words, or include the separators (`,ops,`).</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 04">
+
+```bash
+cmd > f; cmd >> f       # stdout to a file (overwrite / append)
+cmd 2> f; cmd 2>/dev/null
+cmd > f 2>&1            # both into f (order matters); bash: cmd &> f
+cmd < f                 # f as stdin
+a | b                   # a's stdout into b's stdin
+grep -v -c -i -w -x -E 'PAT' f
+cut -d' ' -f1; cut -d, -f3; awk '{print $1}'
+sort; sort -n; sort -rn; sort -k3 -t,
+uniq -c; uniq -u; uniq -d     # always after sort
+wc -l; head -5; tail -5; tail -f
+# the shape of most answers:
+grep PATTERN log | cut -d' ' -f1 | sort | uniq -c | sort -n | tail
+```
+
+</CheatSheet>
+
+Sources: `bash(1)` section REDIRECTION, [`grep(1)`](https://man7.org/linux/man-pages/man1/grep.1.html), [`sort(1)`](https://man7.org/linux/man-pages/man1/sort.1.html), [`uniq(1)`](https://man7.org/linux/man-pages/man1/uniq.1.html), [`regex(7)`](https://man7.org/linux/man-pages/man7/regex.7.html). Mission details come from the workshop's generator and the source of `transmit`.
+
+Next: round 3. Who you are, what you're allowed to touch, and a password left in a shell history.

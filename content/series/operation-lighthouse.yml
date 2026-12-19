@@ -1,0 +1,12 @@
+title: "Operation Lighthouse"
+summary: "Linux from the kernel up, taught by investigating a hacked server: what Linux really is, the shell, files, pipes, permissions, processes and the network, then a root-level incident response, and how I built the CTF platform that gave every student their own compromised machine."
+stance: defense
+topic: defensive-security
+credit: "Operation Lighthouse is the Linux workshop I designed and ran for Securinets ENIT in collaboration with Jeunes Ingénieurs de Djerba (JID). Thank you to every participant, and to both clubs' teams."
+orgs:
+  # TODO(taha): replace href with the official Securinets ENIT Facebook page once confirmed
+  - { name: "Securinets ENIT", href: "https://github.com/securinets-enit", logo: "/img/orgs/securinets-enit-full.webp", w: 407, h: 420 }
+  - { name: "Jeunes Ingénieurs de Djerba (JID)", href: "https://www.facebook.com/jid.officiel/", logo: "/img/orgs/jid-logo.webp", w: 400, h: 400 }
+links:
+  - { label: "Workshop slides", href: "/workshops/linux.html", note: "the original deck, works offline" }
+note: "The lab servers were temporary and are switched off. TODO(taha): say whether the platform kit will be public; if yes, link it."

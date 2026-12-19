@@ -1,0 +1,184 @@
+---
+title: "What Linux Actually Is: the Kernel and Everything Around It"
+date: "2026-12-19T17:10:00.000Z"
+summary: "Linux is a kernel: the one program that touches the hardware. Everything you think of as 'Linux' asks it for things through system calls. Layers, user and kernel space, a real strace of cat, the scheduler, virtual memory, and how a kernel becomes Ubuntu."
+tags: ["linux", "kernel", "syscalls", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 1
+---
+
+<Objective>
+- Tell the kernel, the operating system and the distribution apart, and say which one "Linux" names.
+- Explain what a system call is, and read a real `strace` of a two-word command.
+- Explain how the kernel shares a few CPU cores and one RAM between hundreds of processes.
+- Inspect the kernel of any machine you land on.
+</Objective>
+
+Before the first mission, the workshop spent its longest theory chapter on something you never type: the kernel. Every round after it leans on this one. Permissions in part 05 are checked *here*. Signals in part 06 are delivered *from here*. The isolation that gave every participant a private machine (part 09) is a feature *of this*.
+
+## Life without an operating system
+
+Imagine a computer with no operating system at all. Every program would have to drive the disk, the screen and the network card by itself: thousands of lines of hardware code in every app. Only one program could run at a time. Any program could read anyone's data. One bug, and the whole machine freezes.
+
+An operating system fixes those four problems. Its core, the one part with full power over the hardware, is the **kernel**. Strictly speaking, **Linux is a kernel**. Everything else you think of as "Linux" is ordinary programs around it.
+
+<LinuxLayers fig="01" />
+
+## User space and kernel space
+
+The separation is enforced by the CPU itself, not by good manners. An x86 or ARM processor runs in (at least) two modes:
+
+- **Kernel mode:** everything is allowed: any memory address, any hardware instruction.
+- **User mode:** no direct hardware access, and only the memory the kernel gave you.
+
+Every program you run, including `bash`, `sudo` and programs run as root, lives in user mode. If one of them tries to talk to the disk controller directly, the CPU stops it and hands control to the kernel, which usually ends the program. The only legitimate door between the two worlds is the **system call**: the program puts a request in its registers ("open this file", "read 4096 bytes", "start this program") and executes a special instruction that switches the CPU to kernel mode, running kernel code that checks the request and does it.
+
+That's why a bug in your program normally can't crash the machine: the worst it can do is crash itself. And it's why, from a security point of view, the kernel is **the** trust boundary. Root is still a user-space program; it's just one the kernel says yes to more often. A *privilege escalation* is any way of getting code to run with more rights than it should: as root, or worse, inside the kernel itself.
+
+## What `cat` really does
+
+`strace` shows every system call a program makes, with its arguments and return value. Here is GNU `cat` printing an 11-byte file, from the moment it opens it (the hundred calls before that are the program loading its libraries):
+
+<SyscallTrace fig="02" />
+
+```terminal title="strace, filtered to four calls"
+$ strace -e trace=openat,read,write,close gnucat hostname.txt
+# (the program's start-up calls are cut here)
+openat(AT_FDCWD, "hostname.txt", O_RDONLY) = 3
+read(3, "lighthouse\n", 262144)         = 11
+write(1, "lighthouse\n", 11lighthouse
+)            = 11
+read(3, "", 262144)                     = 0
+close(3)                                = 0
+close(1)                                = 0
+close(2)                                = 0
++++ exited with 0 +++
+```
+
+(The `lighthouse` in the middle of the `write` line is the real output landing on the terminal while `strace` is still printing that line.)
+
+Three things to take from it:
+
+- **File descriptors.** The kernel answered `openat` with `3`: from now on, "the file" is just the number 3 for this process. `0`, `1` and `2` were already open when the program started: standard input, standard output, standard error. Part 04 builds pipes and redirections on exactly these numbers.
+- **`cat` never touches the disk.** It asks the kernel to read, and the kernel copies bytes into its memory. Whether they came from an SSD, the kernel's cache, or a network filesystem, `cat` can't tell.
+- **Permissions are enforced in the kernel.** Switch to `/etc/shadow` in the widget: `openat` returns `-1 EACCES`, `cat` prints the error on fd 2 and exits with status 1. `cat` didn't decide anything; the kernel refused.
+
+(On Ubuntu 26.04, plain `cat` is the Rust rewrite from uutils, which makes a few extra calls and uses `splice` instead of `read`/`write`. That's why the trace above uses `gnucat`, the GNU version, which Ubuntu still ships. The kernel's side of the story is identical.)
+
+## Many processes, few cores
+
+A laptop runs a few hundred processes; it has a handful of cores. Each core runs exactly one thing at any instant. The **scheduler** gives each runnable process a slice of a few milliseconds, then switches to another, so fast that it looks parallel.
+
+Two things make it feel fair. A process that sleeps most of the time, like your shell waiting for a key, gets the CPU almost immediately when it wakes, which is why your terminal stays responsive even while a miner eats the CPU. And priorities: `nice 19` tells the scheduler to give a process a much smaller share.
+
+<SchedulerTimeline fig="03" />
+
+Two commands give you the picture on any machine:
+
+```terminal title="how busy is this machine?"
+$ nproc
+14
+$ uptime
+ 15:12:04 up 1 day,  3:31,  1 user,  load average: 2.19, 2.35, 1.75
+```
+
+The three load-average numbers are the average count of processes running or waiting to run over the last 1, 5 and 15 minutes (on Linux, also those stuck waiting for the disk). Compare them to `nproc`: 2.19 on 14 cores is a quiet machine; 2.19 on 1 core means things are queuing.
+
+## Every process in its own memory
+
+Every process believes it has the whole memory to itself, starting at address 0. That's **virtual memory**: the kernel keeps a page table per process that maps its addresses to real RAM, page by page. The same address in two processes lands in two different places in RAM, so they can't read each other's memory. Shared libraries like libc are mapped once, read-only, into everyone. And an address that maps to nothing gives the famous `Segmentation fault`: the kernel kills that program, not the machine.
+
+You can look at one process's map. `/proc/self` is whichever process is reading it, here `head` itself:
+
+```terminal title="a process's own memory map"
+$ head -3 /proc/self/maps
+60b294bcf000-60b294cc3000 r--p 00000000 103:02 24121828                  /usr/lib/cargo/bin/coreutils/head
+60b294cc3000-60b295193000 r-xp 000f4000 103:02 24121828                  /usr/lib/cargo/bin/coreutils/head
+60b295193000-60b2955a5000 r--p 005c4000 103:02 24121828                  /usr/lib/cargo/bin/coreutils/head
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            45Gi        15Gi       7.9Gi       2.5Gi        24Gi        29Gi
+Swap:          8.0Gi          0B       8.0Gi
+```
+
+Read the permissions column: `r-xp` is the program's code (readable and executable, never writable), `r--p` is constant data. In `free`, don't panic at "free 7.9Gi": the kernel uses idle RAM as a disk cache (`buff/cache`) and gives it back on demand. **available** is the number that matters.
+
+The last thing the kernel does that matters for this series: **namespaces** and **cgroups**. Namespaces let a group of processes see only their own process list, files and network; cgroups cap their CPU and memory. Together they're what a container is. Your lab in the workshop was a container: it had its own processes and files, but shared the server's kernel. Part 09 shows how that kept participants out of each other's machines.
+
+## Meet your kernel
+
+These are the first commands to run on any box you land on, in a CTF, in a lab, or during an incident:
+
+```terminal title="which kernel is this?"
+$ uname -r
+7.0.0-48-generic
+$ cat /proc/version
+Linux version 7.0.0-48-generic (buildd@lcy02-amd64-070) (x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #48-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 13:12:37 UTC 2026
+$ lsmod | head -3
+Module                  Size  Used by
+tcp_diag               20480  0
+inet_diag              24576  1 tcp_diag
+```
+
+`7.0.0` is the upstream version (major, minor, patch), `-48` is Ubuntu's own build number, `generic` the flavour. `lsmod` lists the drivers and features loaded as **modules**: Linux is one big ("monolithic") kernel for speed, but parts of it can be loaded and unloaded while it runs. `sudo dmesg | tail` shows the kernel's own log: a USB stick being plugged in, a disk error, or a process killed for using too much memory.
+
+Inside a container, `uname -r` prints the *host's* kernel, because there is no other one. In the workshop that was a small clue that your "server" was a container.
+
+From a defender's side, the version matters because kernel bugs are the most valuable privilege escalations: one in the kernel turns any user into root on every machine running that version. That's why kernel updates (and the reboot after them) are not optional.
+
+## From a kernel to Ubuntu
+
+A kernel alone can't do anything useful for a human: no shell, no `ls`, no compiler. Those came from the **GNU** project (started in 1983): bash, coreutils (`ls`, `cp`, `cat`), the C library and compiler. Add an **init system** to start everything (systemd on most distributions today), a **package manager** to install software, maybe a desktop, and someone to choose, test and package it all together: that's a **distribution**.
+
+- **Debian** family: Ubuntu, Kali, Mint, Raspberry Pi OS. Packages are `.deb`, installed with `apt`.
+- **Red Hat** family: Fedora, RHEL, Rocky, Amazon Linux. Packages are `.rpm`, installed with `dnf`.
+- **Arch** family: rolling releases, `pacman`.
+- **Alpine**: tiny, common in containers.
+- **Android**: the Linux kernel with Google's own userland instead of GNU. Linux, but not GNU/Linux.
+
+What differs between them is the package manager, the release rhythm and the defaults. `ls`, `grep` and `ps` are the same everywhere, so everything in this series works on all of them.
+
+Two ideas explain why Linux looks the way it does. **Open source**, under the GPL: you may use, study, change and share it, and if you distribute a modified kernel you must publish your changes under the same licence (that's why Android phone makers publish their kernel sources). And the **Unix philosophy**: small programs that each do one thing well, connected by text. That's why the command line is a box of tiny tools instead of one big application, and it's the whole subject of part 04.
+
+### From the power button to the prompt
+
+1. **Firmware** (UEFI) tests the hardware and finds a disk to boot from.
+2. The **bootloader** (GRUB) loads the kernel and a small initial filesystem, the `initramfs`.
+3. The **kernel** detects the hardware, loads drivers, and mounts the real root filesystem `/`.
+4. It starts exactly **one** program: **init**, process ID 1. On Ubuntu that's systemd (`ps -p 1` says `systemd`).
+5. systemd starts every service, many in parallel: networking, logging, `sshd`, cron.
+6. Finally a **login**: a text console, a desktop, or `sshd` waiting for you to connect.
+
+Every process on the machine descends from PID 1. Part 06 walks that tree, and the finale hunts the backdoors hidden in it.
+
+## In the lab
+
+This chapter had no round of its own. But the habit it gave participants was the first thing worth doing on the breached server: `uname -r`, `cat /etc/os-release`, `nproc`, `free -h`. Know what you're standing on before you start digging.
+
+<Quiz>
+  <Q q="Is Ubuntu 'Linux'?" a="Ubuntu is a distribution built on the Linux kernel.">Strictly, Linux is the kernel. Ubuntu is that kernel plus GNU tools, systemd, apt, defaults and a release schedule, chosen and packaged by Canonical. Saying "Linux" for the whole system is normal; knowing the difference tells you where to look when something breaks.</Q>
+  <Q q="What happens when a program calls read()?" a="The CPU switches to kernel mode and the kernel does the read on the program's behalf.">The C library puts the arguments in registers and executes the system-call instruction. The kernel checks that the file descriptor is open for reading, copies the bytes (from its cache or the disk) into the program's memory, and returns how many it copied, or -1 with an error.</Q>
+  <Q q="Why can't two processes read each other's memory?" a="Each has its own page table; the same address maps to different RAM.">A process can only name virtual addresses, and the kernel translates them through that process's own page table. Unless the kernel deliberately maps the same page into both (shared libraries, shared memory), there is no address in A that leads to B's data.</Q>
+  <Q q="Your lab's uname -r prints the same version as the server it runs on. Why?" a="A container has no kernel of its own; it shares the host's.">Namespaces give it its own view of processes, files and network, but every system call still goes to the one kernel on the machine.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 01">
+
+```bash
+uname -r                    # kernel version
+cat /proc/version           # version + how it was built
+cat /etc/os-release         # which distribution
+nproc                       # number of CPU cores
+uptime                      # load average over 1, 5, 15 min
+free -h                     # memory: read the "available" column
+lsmod | head                # loaded kernel modules
+sudo dmesg | tail           # the kernel's own log
+ps -p 1 -o pid,comm         # PID 1, the init system
+strace -e trace=openat,read,write CMD   # watch a command's system calls
+```
+
+</CheatSheet>
+
+Sources: [The Linux kernel documentation](https://docs.kernel.org/), and the man pages [`syscalls(2)`](https://man7.org/linux/man-pages/man2/syscalls.2.html), [`strace(1)`](https://man7.org/linux/man-pages/man1/strace.1.html) and [`proc(5)`](https://man7.org/linux/man-pages/man5/proc.5.html). Outputs above are from an Ubuntu 26.04 laptop on 19 December 2026.
+
+Next: the shell. It's just another program, and before it runs anything it rewrites your command.

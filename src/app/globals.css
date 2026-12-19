@@ -75,6 +75,12 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
 
 /* "both edges" items (e.g. the Projects jump): greige, which reads on either theme */
 .accent-greige { --accent: #d6cfc8; --accent-hi: #f7f2ee; }
+/* the terminal replay keeps a dark screen in both themes, so its text keeps the dark palette too */
+html.light .term {
+  --color-paper: #f7f2ee; --color-mute: #9c968f; --color-dim: #aaa39c; --color-line: #26262a; --color-line-2: #34343a;
+  --color-ink-2: #141416; --color-mint: #7f9fce; --color-mint-hi: #a9c3e8; --color-signal: #d4925e; --color-signal-hi: #ecb487; --color-amber: #f2b33d;
+  --accent: var(--color-mint); --accent-hi: var(--color-mint-hi);
+}
 html.light .accent-greige { --accent: #8c8173; --accent-hi: #4e463e; }
 
 /* light theme glows: soft graphite and warm umber, quiet like the dark theme's */

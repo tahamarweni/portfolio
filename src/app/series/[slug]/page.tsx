@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArticleHero } from '@/components/content/ArticleHero'
 import { Reveal } from '@/components/home/Reveal'
+import { SeriesCredits } from '@/components/content/SeriesCredits'
 import { series, getSeries, seriesParts, formatDate, partNo } from '@/lib/content'
 
 export function generateStaticParams() {
@@ -24,10 +25,12 @@ export default async function SeriesPage({ params }: PageProps<'/series/[slug]'>
       <ArticleHero cover={parts.find((p) => p.cover)?.cover} title={s.title} summary={s.summary}
         crumbs={[{ label: 'blog', href: '/blog' }, { label: 'series', href: `/blog#series/${s.slug}` }, { label: s.slug, href: s.url }]}>
         <div className="mt-8 flex gap-6 font-mono text-xs uppercase tracking-widest text-dim">
-          <span className="text-[var(--accent-hi)]">{s.stance}</span><span>{parts.length} parts</span><span>{minutes} min total</span>
+          <span className="text-[var(--accent-hi)]">{s.stance}</span><span>{parts.length} {parts.length === 1 ? 'part' : 'parts'}</span><span>{minutes} min total</span>
         </div>
       </ArticleHero>
       <div className="mx-auto max-w-4xl px-5 py-16 md:px-6">
+        <div className="-mt-6 mb-12"><SeriesCredits series={s} /></div>
+        {parts.length === 0 && <p className="font-mono text-sm text-mute">The parts of this series are being written.</p>}
         <ol className="relative border-l border-line">
           {parts.map((p, i) => (
             <Reveal key={p.slug} delay={i * 0.04}>

@@ -1,7 +1,12 @@
 'use client'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useInView, useReducedMotion } from 'motion/react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { useInView } from 'motion/react'
 import { RotateCcw, FastForward } from 'lucide-react'
+
+// reduced motion, read so that the server render and the first client render agree (no hydration mismatch)
+const RM = '(prefers-reduced-motion: reduce)'
+const subscribeRM = (f: () => void) => { const m = matchMedia(RM); m.addEventListener('change', f); return () => m.removeEventListener('change', f) }
+const useReducedMotionSafe = () => useSyncExternalStore(subscribeRM, () => matchMedia(RM).matches, () => false)
 
 type Line = { kind: 'cmd'; prompt: string; text: string } | { kind: 'out'; text: string }
 
@@ -24,7 +29,7 @@ export function Terminal({ code, title = 'operator@kali', speed = '28' }: { code
   const lines = useMemo(() => parse(code), [code])
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-15% 0px' })
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotionSafe()
   // progress: index of current line, and chars typed in it
   const [line, setLine] = useState(0)
   const [chars, setChars] = useState(0)
@@ -49,7 +54,7 @@ export function Terminal({ code, title = 'operator@kali', speed = '28' }: { code
   const replay = () => { setLine(0); setChars(0); setRun((r) => r + 1) }
 
   return (
-    <div ref={ref} className="not-prose my-8 overflow-hidden rounded-md border border-line bg-[#060607] shadow-[0_0_0_1px_rgba(0,0,0,.4),0_30px_60px_-30px_color-mix(in_oklab,var(--accent)_35%,transparent)]">
+    <div ref={ref} className="term not-prose my-8 overflow-hidden rounded-md border border-line bg-[#060607] shadow-[0_0_0_1px_rgba(0,0,0,.4),0_30px_60px_-30px_color-mix(in_oklab,var(--accent)_35%,transparent)]">
       <div className="flex items-center justify-between border-b border-line bg-ink-2/70 px-4 py-2">
         <div className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-signal/80" />
@@ -57,7 +62,7 @@ export function Terminal({ code, title = 'operator@kali', speed = '28' }: { code
           <span className="size-2.5 rounded-full bg-mint/80" />
           <span className="ml-3 font-mono text-[0.75rem] text-mute">{title}</span>
         </div>
-        <button onClick={done ? replay : skip} className="flex items-center gap-1.5 font-mono text-[0.75rem] uppercase tracking-widest text-dim hover:text-paper">
+        <button type="button" onClick={done ? replay : skip} aria-label={done ? `Replay the ${title} session` : `Skip to the end of the ${title} session`} className="flex items-center gap-1.5 rounded-sm font-mono text-[0.75rem] uppercase tracking-widest text-dim hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
           {done ? <RotateCcw className="size-3" /> : <FastForward className="size-3" />}
           {done ? 'replay' : 'skip'}
         </button>

@@ -1,0 +1,216 @@
+---
+title: "Processes: Birth, Signals, and Things That Refuse to Die"
+date: "2026-12-19T18:00:00.000Z"
+summary: "Every process has a parent and a PID, and kill doesn't kill: it sends a signal. Malware that respawns is just a parent restarting its child. fork and exec, ps and top, signals, jobs, systemd and cron, and round 4's miner that kept coming back."
+tags: ["linux", "processes", "signals", "cron", "workshop"]
+series: "operation-lighthouse"
+seriesOrder: 6
+---
+
+<Objective>
+- Explain how every process is born (fork, then exec) and read PIDs, parents and states with `ps` and `top`.
+- Send signals on purpose: what TERM, INT, KILL and USR1 do, and which ones a program can catch.
+- Kill a self-healing process for good by finding what restarts it.
+- Know where long-running and scheduled programs come from: systemd services and cron.
+</Objective>
+
+The attacker's to-do list in round 1 said "clean the miner". Round 4 was the miner: a fake crypto-miner on every participant's lab, at the top of the CPU list, that came back a few seconds after you killed it. The way to beat it is the way to read any running system: who started this, and who keeps starting it.
+
+## How a process is born
+
+A **program** is a file on disk: a recipe. A **process** is that program running: it has a **PID** (process ID), an owner, memory, open files, and a **parent**.
+
+Every process (except the very first) is born the same way, as part 02 showed for commands:
+
+1. A parent calls **fork**: the kernel makes an almost exact copy of it, with a new PID.
+2. The copy calls **exec**: it replaces its own program with the new one, keeping the PID.
+3. When it finishes, it **exits** with a status. Until the parent collects that status, the dead process stays in the table as a **zombie**.
+
+So every process has a parent (its **PPID**), all the way up to **PID 1**, the first process the kernel starts at boot (part 01): systemd on a normal Ubuntu, a small Python script in the workshop's containers.
+
+```bash
+ps aux                 # every process, with owner, CPU, memory and full command line
+ps -ef --forest        # same, with PPID, drawn as a family tree
+pstree -p              # just the tree
+top                    # live, sorted by CPU (q to quit); htop is friendlier
+cat /proc/<pid>/cmdline | tr '\0' ' '    # the command line, straight from the kernel
+ls -l /proc/<pid>/exe                     # the real file being run, whatever its name says
+```
+
+The `STAT` column in `ps` gives the state: **R** running or ready to run, **S** sleeping (waiting for a key, the network, a timer: most processes, most of the time), **D** waiting on the disk (can't be interrupted), **T** stopped, **Z** zombie.
+
+## Jobs in your shell
+
+Your shell can run several things at once:
+
+```terminal title="a background job"
+$ sleep 100 &
+[1] 1765529
+$ jobs
+[1]+  Running                    sleep 100 &
+$ kill %1
+$ jobs
+[1]+  Terminated                 sleep 100
+```
+
+`&` starts a command in the background. **Ctrl+Z** stops (pauses) the one in the foreground, `bg` resumes it in the background, `fg` brings it back. `%1` is bash's name for job 1.
+
+## Signals: kill doesn't kill
+
+`kill` sends a **signal**: a small numbered message from the kernel to a process. Most signals are requests, and the process decides what to do with them:
+
+```terminal title="the first twenty"
+$ kill -l | head -4
+ 1) SIGHUP	 2) SIGINT	 3) SIGQUIT	 4) SIGILL	 5) SIGTRAP
+ 6) SIGABRT	 7) SIGBUS	 8) SIGFPE	 9) SIGKILL	10) SIGUSR1
+11) SIGSEGV	12) SIGUSR2	13) SIGPIPE	14) SIGALRM	15) SIGTERM
+16) SIGSTKFLT	17) SIGCHLD	18) SIGCONT	19) SIGSTOP	20) SIGTSTP
+```
+
+- **TERM** (15) is what `kill` sends by default: "please stop". A program can catch it, clean up, and exit, or ignore it.
+- **INT** (2) is what **Ctrl+C** sends to the foreground program. Also catchable.
+- **HUP** (1): "your terminal went away"; many daemons use it to mean "reload your configuration".
+- **USR1** / **USR2** (10, 12) mean whatever the program decides.
+- **KILL** (9) and **STOP** (19) can't be caught or ignored: the kernel ends or freezes the process, no questions asked. Use `kill -9` last, since the program gets no chance to save anything.
+
+And you can only signal **your own** processes (unless you're root): anything else gives `Operation not permitted`.
+
+`pgrep -a name` finds PIDs by name; `pkill name` signals them by name; `-f` matches the full command line instead.
+
+## Round 4, on a tree you can poke
+
+This is the lab as `ps -ef --forest` showed it, in the workshop's own design. Pick a process, send it a signal, and watch. Try the miner first, then think about who its parent is.
+
+<ProcessTreeSignals fig="01" />
+
+The behaviour isn't invented for the widget. The respawner in the workshop was this script, started once as agent and disguised as a system updater (the wallet is the flag, shown here with a fake one):
+
+```bash
+#!/bin/bash
+# system update helper (totally legit)
+while true; do
+  if ! pgrep -u agent -x xmr-lite >/dev/null; then
+    /usr/local/lib/.cache/xmr-lite --pool pool.minexmr.example:4444 --wallet SecurinetsENIT{…} --threads 1 >/dev/null 2>&1 &
+  fi
+  sleep 3
+done
+```
+
+I reran the same mechanics on my machine (the same loop, with a stand-in for the miner and the beacon script without its flag): a killed miner came back with a new PID within 3 seconds; `beacon` answered TERM with "rude. I only answer to SIGUSR1." and kept running; killing the parent left the miner running, adopted by another process; and once the parent was gone, the killed miner stayed dead.
+
+Three things to take from it, for any incident:
+
+- **Look up, not down.** When something comes back, `ps -ef --forest` (or the PPID column) tells you who started it. Kill the parent first, then the child.
+- **Names lie.** `sysupdated` in `/usr/lib/ubuntu-sysupdate/` and `xmr-lite` in a hidden `.cache` folder are chosen to look boring. `/proc/<pid>/exe` and `/proc/<pid>/cmdline` tell you what's really running.
+- **Command lines leak.** `ps aux` shows every process's full arguments to every user. The miner's wallet was right there; so are passwords people pass as arguments (part 05).
+
+## Services and scheduled jobs
+
+On a real server, long-running programs don't hang off someone's terminal. **systemd** (PID 1) starts **services** at boot, restarts them when they crash, and collects their output:
+
+```bash
+systemctl status ssh             # running? since when? last log lines
+systemctl list-units --type=service --state=running
+sudo systemctl restart nginx
+journalctl -u ssh --since today  # a service's log
+```
+
+The workshop's lab containers had no systemd (a container usually runs one main program), so the slides only showed these. On any real Linux server, they're the first thing to check.
+
+**cron** runs commands on a schedule. A line has five time fields (minute, hour, day of month, month, day of week), then the command; in the system-wide `/etc/crontab` and `/etc/cron.d/*` files, a user comes before the command.
+
+<CronExplainer fig="02" />
+
+```bash
+crontab -l               # your own jobs; crontab -e to edit them
+ls /etc/cron.d/          # system jobs, one file each
+cat /etc/crontab
+```
+
+Two of the presets are from the finale's server: a legitimate cleanup job, and the backdoor next to it, `/etc/cron.d/sys-maintenance`, named to look like routine maintenance. Services, cron, a respawning parent: three ways to make sure something keeps running after you think you've stopped it. That's what attackers call **persistence**, and the finale (part 08) is about finding all of it.
+
+## In the lab: round 4
+
+<Lab title="r4-miner · The miner (100 pts)" quest="Operation Lighthouse, round 4">
+
+**The problem.** A crypto-miner is running on your account. Its wallet address is the flag.
+
+<Solution>
+
+```bash
+top                       # xmr-lite at the top of the CPU column (q to quit)
+ps aux | grep '[x]mr-lite'
+```
+
+`ps aux` shows the full command line, `--wallet SecurinetsENIT{…}` included. The `[x]` in the pattern is a small trick: the regex still matches `xmr-lite`, but no longer matches the `grep` process's own command line (which contains `[x]mr-lite`), so you don't see grep finding itself. The fake miner only burns about 2.5% of one CPU: enough to top `top` without hurting a server shared by everyone.
+
+</Solution>
+</Lab>
+
+<Lab title="r4-signal · Ask nicely (150 pts)" quest="Operation Lighthouse, round 4">
+
+**The problem.** A process called `beacon` only talks when it receives the signal SIGUSR1. It answers in `~/evidence/beacon.txt`.
+
+<Solution>
+
+```bash
+pgrep -af beacon                      # its PID and command line
+kill -USR1 "$(pgrep -f /opt/lighthouse/bin/beacon)"
+cat ~/evidence/beacon.txt
+```
+
+`kill <pid>` sends TERM: beacon catches it and writes "rude. I only answer to SIGUSR1." `kill -9` ends it, and PID 1 restarts it within two seconds, with a new PID. Only USR1 gets the flag. beacon starts as root to read its flag, then switches to agent, which is why you're allowed to signal it.
+
+</Solution>
+</Lab>
+
+<Lab title="r4-respawn · Stay dead (200 pts, checked by Scan)" quest="Operation Lighthouse, round 4">
+
+**The problem.** Kill the miner and it comes back a few seconds later. Something restarts it. Get rid of both for good, then press Scan.
+
+<Solution>
+
+```bash
+ps -ef --forest                       # xmr-lite's parent: /bin/bash …/sysupdated
+pkill -f sysupdated                   # the parent first
+pkill -x xmr-lite                     # then the miner
+sleep 5; pgrep -x xmr-lite || echo gone
+```
+
+The scoreboard's Scan checked from outside the container that neither `xmr-lite` nor `sysupdated` was running, so there was nothing to fake. Killing the miner over and over only ever gave you a new PID.
+
+</Solution>
+</Lab>
+
+<Mistake>
+
+`kill -9` as a first reflex. It works on the miner, but it's the one signal that gives a program no chance to finish writing, release a lock or delete a temporary file. Send TERM, wait a second, check, and only then KILL. In an incident there's a second reason: a process you kill is evidence you lose. Note its PID, command line and `/proc/<pid>/exe` first.
+
+</Mistake>
+
+<Quiz>
+  <Q q="Why might kill <pid> not stop a process?" a="kill sends TERM, which a program can catch or ignore.">Only KILL and STOP can't be handled. Or the process stopped and something (its parent, systemd, cron) started a new one with a new PID.</Q>
+  <Q q="What is a zombie?" a="A process that has exited but whose exit status the parent hasn't collected yet.">It uses no CPU or memory, only a slot in the process table. If they pile up, the parent is buggy; killing the parent lets PID 1 adopt and reap them.</Q>
+  <Q q="A process comes back after you kill it: where do you look?" a="Its parent (PPID, ps -ef --forest), then systemd services and cron.">Something is restarting it: a parent loop like round 4's, a service with `Restart=always`, or a cron job. Remove the cause first, then the process.</Q>
+  <Q q="What does */5 * * * * mean?" a="Every 5 minutes, every day.">Minute field `*/5` = 0, 5, 10 … 55; every hour, every day of month, every month, every day of week.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 06">
+
+```bash
+ps aux; ps -ef --forest; pstree -p; top
+pgrep -a NAME; pgrep -f PATTERN
+kill PID (TERM); kill -INT PID; kill -USR1 PID; kill -9 PID (last resort)
+pkill NAME; pkill -f PATTERN
+cmd &; jobs; fg; bg; Ctrl+Z; Ctrl+C; kill %1
+ls -l /proc/PID/exe; tr '\0' ' ' < /proc/PID/cmdline
+systemctl status SVC; journalctl -u SVC
+crontab -l; ls /etc/cron.d; cat /etc/crontab
+# m h dom mon dow [user] command
+```
+
+</CheatSheet>
+
+Sources: [`ps(1)`](https://man7.org/linux/man-pages/man1/ps.1.html), [`signal(7)`](https://man7.org/linux/man-pages/man7/signal.7.html), [`kill(1)`](https://man7.org/linux/man-pages/man1/kill.1.html), [`systemd(1)`](https://man7.org/linux/man-pages/man1/systemd.1.html), [`crontab(5)`](https://man7.org/linux/man-pages/man5/crontab.5.html). The respawner, beacon and miner come from the workshop kit; the backdoor's address is replaced with a documentation one.
+
+Next: round 5, the network. A hidden service, a secret HTTP header, a brute-forced PIN, and the usernames attackers try first.

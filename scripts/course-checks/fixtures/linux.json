@@ -1,0 +1,579 @@
+{
+  "mission": {
+    "list": "\nOPERATION LIGHTHOUSE  ·  mission <id> to read one, add --hint if stuck\n\nGET AROUND  ls · cd · find · cat · file\n  r1-welcome  Badge in                  50 pts · find the flag\n  r1-hidden   Hidden in plain sight    100 pts · find the flag\n  r1-dash     Weird names              100 pts · find the flag\n  r1-maze     The maze                 150 pts · find the flag\n  r1-text     Which one is text?       100 pts · find the flag\n\nPIPES & GREP  | · grep · cut · sort · uniq · wc · > 2>\n  r2-count    How big is it?           100 pts · answer on the scoreboard\n  r2-top      Top attacker             150 pts · answer on the scoreboard\n  r2-ops      Head count               100 pts · answer on the scoreboard\n  r2-needle   Needle                   150 pts · find the flag\n  r2-stderr   Noise                    150 pts · find the flag\n\nPERMISSIONS & USERS  chmod · su · sudo · groups · ssh keys\n  r3-chmod    Run me                   100 pts · find the flag\n  r3-group    Need to know             150 pts · find the flag\n  r3-sudo     Allowed                  150 pts · find the flag\n  r3-key      Too open                 150 pts · find the flag\n\nPROCESSES  ps · top · kill · signals\n  r4-miner    The miner                100 pts · find the flag\n  r4-signal   Ask nicely               150 pts · find the flag\n  r4-respawn  Stay dead                200 pts · press Scan on the scoreboard\n\nNETWORK & SERVICES  ss · nc · curl · logs · loops\n  r5-port     Open door                100 pts · find the flag\n  r5-header   Secret handshake         150 pts · find the flag\n  r5-logins   Knock knock              150 pts · answer on the scoreboard\n  r5-pin      The vault                200 pts · find the flag\n\nARCHIVES  file · xxd · bzip2 · tar · gzip · base64\n  r6-layers   Matryoshka               200 pts · find the flag\n\nINCIDENT  ssh -t … incident · you are root\n  fx-cron     Scheduled return         150 pts · press Scan on the scoreboard\n  fx-key      Spare key                150 pts · press Scan on the scoreboard\n  fx-user     Second root              150 pts · press Scan on the scoreboard\n  fx-suid     Magic shell              150 pts · press Scan on the scoreboard\n  fx-proc     Listener                 150 pts · press Scan on the scoreboard\n  fx-clean    Surgeon                  250 pts · press Scan on the scoreboard\n\nFlags look like SecurinetsENIT{...}. Paste them on the scoreboard.\nThe incident server: from YOUR computer, ssh -t <you>@<server> -p 443 incident\n\n",
+    "welcomeBrief": "\nBadge in  r1-welcome · 50 pts · find the flag\n\nYou just joined the incident team. Your welcome note is in your home folder.\n\n"
+  },
+  "strace": {
+    "ok": [
+      "openat(AT_FDCWD, \"hostname.txt\", O_RDONLY) = 3",
+      "fstat(3, {st_mode=S_IFREG|0664, st_size=11, ...}) = 0",
+      "read(3, \"lighthouse\\n\", 262144)         = 11",
+      "write(1, \"lighthouse\\n\", 11)            = 11",
+      "read(3, \"\", 262144)                     = 0",
+      "close(3)                                = 0",
+      "close(1)                                = 0",
+      "close(2)                                = 0",
+      "exit_group(0)                           = ?"
+    ],
+    "denied": [
+      "openat(AT_FDCWD, \"/etc/shadow\", O_RDONLY) = -1 EACCES (Permission denied)",
+      "fcntl(1, F_GETFL)                       = 0x… (flags O_RDWR)",
+      "write(2, \"cat: \", 5) = 5",
+      "write(2, \"/etc/shadow\", 11)             = 11",
+      "write(2, \": Permission denied\", 19)     = 19",
+      "write(2, \"\\n\", 1)                       = 1",
+      "close(1)                                = 0",
+      "close(2)                                = 0",
+      "exit_group(1)                           = ?"
+    ]
+  },
+  "expand": {
+    "ls": [
+      "ls"
+    ],
+    "ls -la": [
+      "ls",
+      "-la"
+    ],
+    "cat welcome.txt": [
+      "cat",
+      "welcome.txt"
+    ],
+    "ls *.txt": [
+      "ls",
+      "my file.txt",
+      "notes.txt",
+      "report-1.txt",
+      "report-10.txt",
+      "report-2.txt",
+      "welcome.txt"
+    ],
+    "ls *.log": [
+      "ls",
+      "access.log",
+      "error.log"
+    ],
+    "echo *": [
+      "echo",
+      "-",
+      "access.log",
+      "error.log",
+      "evidence",
+      "my file.txt",
+      "notes.txt",
+      "report-1.txt",
+      "report-10.txt",
+      "report-2.txt",
+      "welcome.txt"
+    ],
+    "echo .*": [
+      "echo",
+      ".bash_history",
+      ".hidden"
+    ],
+    "echo *.pdf": [
+      "echo",
+      "*.pdf"
+    ],
+    "echo report-?.txt": [
+      "echo",
+      "report-1.txt",
+      "report-2.txt"
+    ],
+    "echo report-*.txt": [
+      "echo",
+      "report-1.txt",
+      "report-10.txt",
+      "report-2.txt"
+    ],
+    "echo report-[12].txt": [
+      "echo",
+      "report-1.txt",
+      "report-2.txt"
+    ],
+    "echo [!a-m]*": [
+      "echo",
+      "-",
+      "notes.txt",
+      "report-1.txt",
+      "report-10.txt",
+      "report-2.txt",
+      "welcome.txt"
+    ],
+    "echo [a-e]*.log": [
+      "echo",
+      "access.log",
+      "error.log"
+    ],
+    "echo evidence/*": [
+      "echo",
+      "evidence/dump.bin",
+      "evidence/staff.csv"
+    ],
+    "echo evidence/.*": [
+      "echo",
+      "evidence/.notes"
+    ],
+    "echo */": [
+      "echo",
+      "evidence/"
+    ],
+    "echo e*/*.csv": [
+      "echo",
+      "evidence/staff.csv"
+    ],
+    "cat my file.txt": [
+      "cat",
+      "my",
+      "file.txt"
+    ],
+    "cat \"my file.txt\"": [
+      "cat",
+      "my file.txt"
+    ],
+    "cat 'my file.txt'": [
+      "cat",
+      "my file.txt"
+    ],
+    "cat my\\ file.txt": [
+      "cat",
+      "my file.txt"
+    ],
+    "echo $USER": [
+      "echo",
+      "agent"
+    ],
+    "echo \"$USER\"": [
+      "echo",
+      "agent"
+    ],
+    "echo '$USER'": [
+      "echo",
+      "$USER"
+    ],
+    "echo $HOME": [
+      "echo",
+      "/home/agent"
+    ],
+    "echo ~": [
+      "echo",
+      "/home/agent"
+    ],
+    "echo ~/notes.txt": [
+      "echo",
+      "/home/agent/notes.txt"
+    ],
+    "echo \"~\"": [
+      "echo",
+      "~"
+    ],
+    "cat $NAME": [
+      "cat",
+      "my",
+      "file.txt"
+    ],
+    "cat \"$NAME\"": [
+      "cat",
+      "my file.txt"
+    ],
+    "echo $P": [
+      "echo",
+      "access.log",
+      "error.log"
+    ],
+    "echo \"$P\"": [
+      "echo",
+      "*.log"
+    ],
+    "echo $NOPE": [
+      "echo"
+    ],
+    "echo \"$NOPE\"": [
+      "echo",
+      ""
+    ],
+    "echo a$EMPTY b": [
+      "echo",
+      "a",
+      "b"
+    ],
+    "echo \"$EMPTY\"": [
+      "echo",
+      ""
+    ],
+    "echo ''": [
+      "echo",
+      ""
+    ],
+    "echo ${USER}s": [
+      "echo",
+      "agents"
+    ],
+    "echo $USERs": [
+      "echo"
+    ],
+    "echo hi-$USER-!": [
+      "echo",
+      "hi-agent-!"
+    ],
+    "cat -": [
+      "cat",
+      "-"
+    ],
+    "cat ./-": [
+      "cat",
+      "./-"
+    ],
+    "cat -- -": [
+      "cat",
+      "--",
+      "-"
+    ],
+    "echo \"*.log\"": [
+      "echo",
+      "*.log"
+    ],
+    "echo \\*.log": [
+      "echo",
+      "*.log"
+    ],
+    "echo {a,b,c}.txt": [
+      "echo",
+      "a.txt",
+      "b.txt",
+      "c.txt"
+    ],
+    "echo report-{1..3}.txt": [
+      "echo",
+      "report-1.txt",
+      "report-2.txt",
+      "report-3.txt"
+    ],
+    "echo {x,y}{1,2}": [
+      "echo",
+      "x1",
+      "x2",
+      "y1",
+      "y2"
+    ],
+    "echo \"{a,b}\"": [
+      "echo",
+      "{a,b}"
+    ],
+    "echo {a}": [
+      "echo",
+      "{a}"
+    ],
+    "mkdir -p logs/{2024,2025}": [
+      "mkdir",
+      "-p",
+      "logs/2024",
+      "logs/2025"
+    ],
+    "echo \"a   b\"   c": [
+      "echo",
+      "a   b",
+      "c"
+    ],
+    "echo a\"b\"c": [
+      "echo",
+      "abc"
+    ],
+    "echo 'it'\\''s'": [
+      "echo",
+      "it's"
+    ],
+    "echo \"say \\\"hi\\\"\"": [
+      "echo",
+      "say \"hi\""
+    ],
+    "echo \\$USER": [
+      "echo",
+      "$USER"
+    ],
+    "echo [ab": [
+      "echo",
+      "[ab"
+    ],
+    "echo a*b*c": [
+      "echo",
+      "a*b*c"
+    ],
+    "echo $HOME/*.log": [
+      "echo",
+      "/home/agent/access.log",
+      "/home/agent/error.log"
+    ],
+    "echo /home/agent/report-1*": [
+      "echo",
+      "/home/agent/report-1.txt",
+      "/home/agent/report-10.txt"
+    ],
+    "echo *.{txt,log}": [
+      "echo",
+      "my file.txt",
+      "notes.txt",
+      "report-1.txt",
+      "report-10.txt",
+      "report-2.txt",
+      "welcome.txt",
+      "access.log",
+      "error.log"
+    ],
+    "echo x$P": [
+      "echo",
+      "x*.log"
+    ],
+    "echo $P$P": [
+      "echo",
+      "*.log*.log"
+    ]
+  },
+  "peel": {
+    "right": [
+      "xxd",
+      "bunzip2",
+      "tar",
+      "gunzip",
+      "base64"
+    ],
+    "layers": [
+      {
+        "file": "package.dat",
+        "fileOut": "package.dat: ASCII text",
+        "tries": {
+          "xxd": {
+            "cmd": "xxd -r package.dat > unhexed",
+            "out": "",
+            "code": 0,
+            "made": "unhexed",
+            "madeFile": "unhexed: bzip2 compressed data, block size = 900k",
+            "madeSize": 214
+          },
+          "bunzip2": {
+            "cmd": "bunzip2 package.dat",
+            "out": "bunzip2: Can't guess original name for package.dat -- using package.dat.out\nbunzip2: package.dat is not a bzip2 file.",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "tar": {
+            "cmd": "tar xvf package.dat",
+            "out": "tar: This does not look like a tar archive\ntar: Skipping to next header\ntar: Exiting with failure status due to previous errors",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "gunzip": {
+            "cmd": "gunzip package.dat",
+            "out": "gzip: package.dat: unknown suffix -- ignored",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "base64": {
+            "cmd": "base64 -d package.dat > decoded",
+            "out": "base64: invalid input",
+            "code": 1,
+            "made": "decoded",
+            "madeFile": "decoded: ISO-8859 text, with no line terminators",
+            "madeSize": 6
+          }
+        }
+      },
+      {
+        "file": "unhexed",
+        "fileOut": "unhexed: bzip2 compressed data, block size = 900k",
+        "tries": {
+          "xxd": {
+            "cmd": "xxd -r unhexed > unhexed",
+            "out": "",
+            "code": 0,
+            "made": "unhexed",
+            "madeFile": "unhexed: empty",
+            "madeSize": 0
+          },
+          "bunzip2": {
+            "cmd": "bunzip2 unhexed",
+            "out": "bunzip2: Can't guess original name for unhexed -- using unhexed.out",
+            "code": 0,
+            "made": "unhexed.out",
+            "madeFile": "unhexed.out: POSIX tar archive",
+            "madeSize": 10240
+          },
+          "tar": {
+            "cmd": "tar xvf unhexed",
+            "out": "payload.gz",
+            "code": 0,
+            "made": "payload.gz",
+            "madeFile": "payload.gz: gzip compressed data, max compression, original size modulo 2^32 65",
+            "madeSize": 85
+          },
+          "gunzip": {
+            "cmd": "gunzip unhexed",
+            "out": "gzip: unhexed: unknown suffix -- ignored",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "base64": {
+            "cmd": "base64 -d unhexed > decoded",
+            "out": "base64: invalid input",
+            "code": 1,
+            "made": "decoded",
+            "madeFile": "decoded: data",
+            "madeSize": 5
+          }
+        }
+      },
+      {
+        "file": "unhexed.out",
+        "fileOut": "unhexed.out: POSIX tar archive",
+        "tries": {
+          "xxd": {
+            "cmd": "xxd -r unhexed.out > unhexed",
+            "out": "",
+            "code": 0,
+            "made": "unhexed",
+            "madeFile": "unhexed: empty",
+            "madeSize": 0
+          },
+          "bunzip2": {
+            "cmd": "bunzip2 unhexed.out",
+            "out": "bunzip2: Can't guess original name for unhexed.out -- using unhexed.out.out\nbunzip2: unhexed.out is not a bzip2 file.",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "tar": {
+            "cmd": "tar xvf unhexed.out",
+            "out": "payload.gz",
+            "code": 0,
+            "made": "payload.gz",
+            "madeFile": "payload.gz: gzip compressed data, max compression, original size modulo 2^32 65",
+            "madeSize": 85
+          },
+          "gunzip": {
+            "cmd": "gunzip unhexed.out",
+            "out": "gzip: unhexed.out: unknown suffix -- ignored",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "base64": {
+            "cmd": "base64 -d unhexed.out > decoded",
+            "out": "base64: invalid input",
+            "code": 1,
+            "made": "decoded",
+            "madeFile": "decoded: ISO-8859 text, with no line terminators",
+            "madeSize": 5
+          }
+        }
+      },
+      {
+        "file": "payload.gz",
+        "fileOut": "payload.gz: gzip compressed data, max compression, original size modulo 2^32 65",
+        "tries": {
+          "xxd": {
+            "cmd": "xxd -r payload.gz > unhexed",
+            "out": "",
+            "code": 0,
+            "made": "unhexed",
+            "madeFile": "unhexed: empty",
+            "madeSize": 0
+          },
+          "bunzip2": {
+            "cmd": "bunzip2 payload.gz",
+            "out": "bunzip2: Can't guess original name for payload.gz -- using payload.gz.out\nbunzip2: payload.gz is not a bzip2 file.",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "tar": {
+            "cmd": "tar xvf payload.gz",
+            "out": "",
+            "code": 0,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "gunzip": {
+            "cmd": "gunzip payload.gz",
+            "out": "",
+            "code": 0,
+            "made": "payload",
+            "madeFile": "payload: ASCII text",
+            "madeSize": 65
+          },
+          "base64": {
+            "cmd": "base64 -d payload.gz > decoded",
+            "out": "base64: invalid input",
+            "code": 1,
+            "made": "decoded",
+            "madeFile": "decoded: empty",
+            "madeSize": 0
+          }
+        }
+      },
+      {
+        "file": "payload",
+        "fileOut": "payload: ASCII text",
+        "tries": {
+          "xxd": {
+            "cmd": "xxd -r payload > unhexed",
+            "out": "",
+            "code": 0,
+            "made": "unhexed",
+            "madeFile": "unhexed: empty",
+            "madeSize": 0
+          },
+          "bunzip2": {
+            "cmd": "bunzip2 payload",
+            "out": "bunzip2: Can't guess original name for payload -- using payload.out\nbunzip2: payload is not a bzip2 file.",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "tar": {
+            "cmd": "tar xvf payload",
+            "out": "tar: This does not look like a tar archive\ntar: Exiting with failure status due to previous errors",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "gunzip": {
+            "cmd": "gunzip payload",
+            "out": "gzip: payload: unknown suffix -- ignored",
+            "code": 2,
+            "made": null,
+            "madeFile": null,
+            "madeSize": null
+          },
+          "base64": {
+            "cmd": "base64 -d payload > decoded",
+            "out": "",
+            "code": 0,
+            "made": "decoded",
+            "madeFile": "decoded: ASCII text, with no line terminators",
+            "madeSize": 47
+          }
+        }
+      },
+      {
+        "file": "decoded",
+        "fileOut": "decoded: ASCII text, with no line terminators",
+        "tries": {},
+        "content": "SecurinetsENIT{not-a-real-flag-just-the-format}"
+      }
+    ]
+  }
+}

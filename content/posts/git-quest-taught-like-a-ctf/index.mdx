@@ -1,0 +1,166 @@
+---
+title: "We Taught Git Like a CTF (and Why Version Control Exists at All)"
+date: "2026-12-19T09:00:00.000Z"
+summary: "Code goes from a laptop to production through a chain of copies. Version control is what keeps that chain honest."
+tags: ["git", "github", "version-control", "ctf", "workshop"]
+series: "git-quest"
+seriesOrder: 0
+---
+
+<Objective>
+- Explain what problem version control solves, using the path code takes from a laptop to real users.
+- Say what breaks when the server dies in a centralized system, and why it doesn't in Git.
+- Tell Git and GitHub apart: which one is on your machine, which one is a website.
+- Join the quest: fork the repository, enlist, and know what the bot does with your fork.
+</Objective>
+
+In November 2026 I ran two Git sessions for Securinets ENIT. Early in the first session, one slide showed a folder of zip files: `project.zip`, `project_final.zip`, `project_final_v2_REAL.zip`. I asked who had a folder like that on their laptop right now. Then we spent three hours replacing it with Git, and the students proved it by capturing flags from a bot that read their repositories. This series is that course, written down, with the parts I had to explain twice explained better.
+
+## Code is worth nothing until it leaves your laptop
+
+Code that only runs on your laptop helps nobody. Getting it to where users can reach it is called deployment, and in any serious team it goes through a chain of stages:
+
+<CodeJourney fig="01" />
+
+Each stage works on a **copy** of the code at a precise moment: the build server packages one version, the tests check that same version, and the deploy step puts that exact version on a server. If a test fails, the chain stops and users never see the broken code.
+
+Teams also run several **environments** at once. `dev` is your machine. `staging` is a twin of production where you can break things safely. `production` is where real users are. At any moment, each of them runs a *different* version of the same project. So someone has to be able to answer, precisely: which version is running where, who changed what since then, and how do we go back?
+
+That question is what version control answers. The whole pipeline above starts with a commit. Without version control, there is no pipeline, only someone copying files by hand to a server and hoping.
+
+## Before version control, history was a pile of zip files
+
+The zip-file folder fails in very ordinary ways. Two people edit the same file and the last one to upload wins, silently. Nobody knows what changed between `v2` and `v2_REAL`, or why. When something breaks, there is no way to go back to "the version from Tuesday that worked", because nobody can say which zip that was.
+
+Version control replaces that folder with **save points**, like in a video game. Each save point records the full state of the project, plus a message, an author and a time. You can look at any of them, compare two, and go back to the last good one.
+
+For people in security, there is a second reason to care: a history of who changed what, and when, is an **audit log**. When something goes wrong in production, the first question is "what changed?", and a good history answers it in seconds.
+
+## The real question is where the history lives
+
+There are two families of version control systems, and the difference is not the commands. It's **where the history is stored**.
+
+In a **centralized** system (CVS, Subversion), one server holds the history. Your machine holds a working copy: the files, no history. Every commit is sent to that server, and even reading the log asks the server.
+
+In a **distributed** system (Git, Mercurial), every clone is a full copy of the history. A commit is written to your own copy first. The server is one more copy, the one the team agrees to share.
+
+Try it. Take the server down and see who can still work:
+
+<CentralizedVsDistributed fig="02" />
+
+With Subversion and the server down, nobody can commit, and the log is unreachable too. If that server's disk dies without a backup, the project's history is gone. With Git, everyone keeps committing and reading history offline, and any clone has everything needed to rebuild the server.
+
+> [!warning] The trap
+> Distributed doesn't mean backed up. A commit you haven't pushed exists in exactly one place: your laptop. Git gives you a full copy of everyone's history, not the other way round.
+
+## Git is the tool, GitHub is a place to meet
+
+This is the confusion I hear most often, so it gets its own section.
+
+**Git** is a program on your computer. It was written in 2005 for the Linux kernel, after the kernel's developers lost free use of BitKeeper, the proprietary tool they had been using ([Pro Git, "A Short History of Git"](https://git-scm.com/book/en/v2/Getting-Started-A-Short-History-of-Git)). The goals were speed, a fully distributed design, and history that can't be changed silently. Git works with no account and no internet.
+
+**GitHub** is a website that hosts Git repositories and adds what a team needs around them: pull requests, code review, issues, and automation (GitHub Actions). GitLab and Codeberg play the same role. Think of email and Gmail: email is the protocol, and Gmail is one company's service built on it.
+
+Here is what that means in practice. After one `git clone`, everything below runs on your machine without asking GitHub anything:
+
+```terminal title="agent@laptop"
+$ git clone https://github.com/securinets-enit/git-quest.git
+Cloning into 'git-quest'...
+…
+$ cd git-quest
+$ git log --oneline
+33f41af 🤖 ci: wake up the Quest Master
+538cb8b team: create the roster
+4adac71 vault: install two locked vaults
+1e15872 fix: remove .env oops (nobody look at the history pls 🙈)
+4394819 chore: add deploy config
+3633e8c 🎬 init: operation git-quest
+$ git rev-list --max-parents=0 HEAD
+3633e8c03c3da804040e9d519d377019efb289f6
+```
+
+That is the real history of the quest's repository. Notice the commit that "removes" a `.env` file: part 04 comes back to why that removes nothing. The last command prints the **root commit**, the first commit of the history. Keep it in mind for the lab below.
+
+## The workshop was a game against a bot
+
+Each session was about an hour and a half of slides, then a quest. The quest lives in a public repository on GitHub, "HQ". Each student plays in their own fork of it, and a bot called the Quest Master grades them live.
+
+![fig. 03 · The four steps shown on the quest page: fork HQ, open a "Start the Quest" issue on HQ, do the mission and comment /check, then receive a flag and the next mission.](./start-the-quest.webp)
+
+The loop is always the same. You do the mission on your laptop, push to your fork, and comment `/check` on your quest issue. About thirty seconds later, a GitHub Actions workflow on HQ has cloned your fork, run that level's checks, and replied in the issue with a flag and the next mission. The bot puts a label on the issue for each level you pass (`level-0`, `level-1`…), and the live scoreboard in the room read those labels through GitHub's public API.
+
+Flags look like `SecurinetsENIT{…}`, and they are **personal**: the bot computes them as `md5(secret:level:username)`. The secret is a repository secret that no student can read, so nobody can compute a flag. And a flag copied from a friend is worthless for you: it was made from their username, so it also tells me who shared it.
+
+One more property matters for a security club: the bot **never runs your code**. It clones your fork with `git clone --bare` (no files checked out, no hooks) and only reads Git objects. Part 07 is about how that bot was built.
+
+![fig. 04 · A quest issue on HQ right after it was opened: the checklist "I forked this repository to my own account" and "I will NOT share my flags", with the quest label. This is my own test account.](./quest-issue.webp)
+
+<Lab title="Level 0 · Enlist" quest="Git Quest, session 1">
+
+**The problem.** Picture a room of fifty students and one HQ repository. Everyone needs a copy of it they can push to, HQ has to stay clean, and the bot has to find each copy on its own. Before you open the solution, think: why not give fifty students push access to HQ?
+
+<Solution>
+
+1. On [`securinets-enit/git-quest`](https://github.com/securinets-enit/git-quest), click **Fork**. Keep the name `git-quest` and keep "Copy the `main` branch only" checked.
+2. Go back to **HQ**, not your fork: **Issues → New issue → Start the Quest**.
+
+**Why it works.** A fork is a copy of the repository *on GitHub, under your account*. You have push rights on it, you can't damage HQ, and anyone, including the bot, can read it. That is the same model every open-source project uses to take contributions from strangers: nobody gets write access to the original, everyone works in their own fork and proposes changes back with a pull request (part 03).
+
+The bot looks for `<your-login>/git-quest` and clones it. Then it checks that your fork really descends from HQ: every root commit of HQ (`git rev-list --max-parents=0`, the command above) must also be in your fork. A commit's hash depends on its content and on its parents (part 01), so a repository that contains `3633e8c…` really did start from HQ's history.
+
+</Solution>
+
+<Mistake>
+
+The common Level 0 mistake was opening the issue in **your fork** instead of HQ. The bot only listens on HQ, and on GitHub forks have Issues turned off by default anyway. The fix is to open it on HQ.
+
+The rarer mistake is creating an empty repository named `git-quest` by hand. The name matches, but the history doesn't, and the bot says so:
+
+> [!quote] Quest Master
+> `agent/git-quest` exists but doesn't share history with `securinets-enit/git-quest`.
+> Delete it and use the **Fork** button — don't create an empty repository by hand.
+
+</Mistake>
+
+</Lab>
+
+<Quiz>
+  <Q q="Can you commit without an internet connection when you use Git?" a="Yes.">A commit is written to your own clone, which holds the full history. You only need the network to share it (`git push`, `git fetch`).</Q>
+  <Q q="Is GitHub required to use Git?" a="No.">Git is a program that works on its own, with no account. GitHub is one place to host a copy of a repository and collaborate on it.</Q>
+  <Q q="What does a fork give you that a clone doesn't?" a="A copy on GitHub that you own.">A clone is a copy on your machine. A fork is a server-side copy under your account: you can push to it, others can read it, and you can open pull requests from it to the original. In the quest you need both: you fork HQ, then clone your fork.</Q>
+</Quiz>
+
+<CheatSheet title="cheat sheet · part 00">
+
+```bash
+git --version                             # is Git installed? (the quest needs 2.34+ for part 04)
+git clone https://github.com/<you>/git-quest.git   # clone YOUR fork, not HQ
+cd git-quest
+git log --oneline                         # the history, read from your own copy
+git remote -v                             # where push/fetch go (origin = your fork)
+git rev-list --max-parents=0 HEAD         # the root commit(s): where this history starts
+```
+
+</CheatSheet>
+
+## Further reading
+
+- [Pro Git, "About Version Control"](https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control): local, centralized and distributed systems.
+- [Pro Git, "What is Git?"](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F): snapshots, local operations, integrity. It is the next part in short.
+- [GitHub Docs, "About forks"](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/about-forks).
+- The original slides of [session 1](/workshops/git-s1.html) and [session 2](/workshops/git-s2.html), which run offline in your browser (`→` next slide, `N` speaker notes). Only the live scoreboard slides are switched off.
+
+## The series
+
+- **00** · We taught Git like a CTF (this post)
+- **01** · A commit is a snapshot with a fingerprint: what a commit contains and the three areas
+- **02** · A branch is just a label: HEAD, fast-forward vs merge, conflicts
+- **03** · Remotes, forks and pull requests: push, fetch, pull, and a rejected push
+- **04** · Your repo remembers everything: leaked secrets, `.gitignore`, signed commits
+- **05** · Rewriting history without hurting anyone: stash, rebase, cherry-pick, undo
+- **06** · Shipping as a team: tags, reviews and protected branches
+- **07** · Building a CTF bot on GitHub Actions that never runs your code
+
+<Credits series="git-quest" />
+
+Next: what a commit actually is, and why changing one byte in it changes everything that comes after.
