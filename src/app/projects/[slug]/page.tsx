@@ -95,7 +95,16 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
                   return (
                     <li key={x} id={`f-${n}`} className="target-flash flex gap-5 [overflow-wrap:anywhere]">
                       <span className="w-9 shrink-0 pt-1 font-mono text-xs text-[var(--accent-hi)]">{classified ? `F-${n}` : n}</span>
-                      <p className="max-w-3xl text-lg leading-relaxed text-paper/85"><Point text={x} /></p>
+                      <div className="min-w-0">
+                        <p className="max-w-3xl text-lg leading-relaxed text-paper/85"><Point text={x} /></p>
+                        {!!p.findingTags?.[j]?.length && (
+                          <ul aria-label={`${classified ? `F-${n}` : n} tags`} className="mt-2.5 flex flex-wrap gap-1.5">
+                            {p.findingTags[j].map((t) => (
+                              <li key={t} className="rounded-sm border border-[var(--accent)]/30 bg-[var(--accent)]/[0.06] px-1.5 py-0.5 font-mono text-[0.72rem] text-[var(--accent-hi)]">{t}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     </li>
                   )
                 })}
@@ -122,6 +131,14 @@ export default async function ProjectPage({ params }: PageProps<'/projects/[slug
             <div className="label mb-3">Stack</div>
             <Stack items={p.stack} />
           </div>
+          {!!p.topics?.length && (
+            <div>
+              <div className="label mb-3">Topics</div>
+              <ul aria-label="Topics" className="flex flex-wrap gap-x-2.5 gap-y-1 font-mono text-[0.75rem] text-mute">
+                {p.topics.map((t) => <li key={t}><span aria-hidden className="text-[var(--accent)]">#</span>{t}</li>)}
+              </ul>
+            </div>
+          )}
           {(p.series || p.repo || p.links?.length) && (
             <div className="flex flex-col gap-2 font-mono text-xs">
               {p.repo && <a href={p.repo} target="_blank" rel="noreferrer" className="text-[var(--accent-hi)] underline-offset-4 hover:underline">source code ↗</a>}

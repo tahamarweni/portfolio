@@ -242,6 +242,7 @@ figure[data-rehype-pretty-code-figure] > [data-rehype-pretty-code-title] + div {
 .zf-glint-late { animation-delay: 0.35s; }
 @keyframes zf-glint { 0%, 55% { stroke-dashoffset: 70; } 100% { stroke-dashoffset: -1000; } }
 .zf-pulse { animation: zf-pulse 4.5s ease-in-out infinite; }
+@keyframes finding-sweep { 0% { top: -2%; opacity: 0; } 15% { opacity: .6; } 85% { opacity: .6; } 100% { top: 102%; opacity: 0; } }
 @keyframes zf-pulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .zf-glint { display: none; } .zf-pulse { animation: none; } }
 
