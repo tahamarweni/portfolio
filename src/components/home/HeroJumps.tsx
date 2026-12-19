@@ -8,7 +8,7 @@ const work = experience.filter((e) => e.org !== 'Securinets ENIT')
 
 export const JUMPS = [
   { label: 'Experience', sub: `${work.length} roles · ${work[0].org} now`, href: '/whoami#experience', stance: 'defense' },
-  { label: 'Major findings', sub: 'Tenant isolation · hotel SaaS', href: '/projects#op-1-p1', stance: 'offense' },
+  { label: 'Major findings', sub: 'Freelance pentest · client work', href: '/projects/client-pentest#f-01', stance: 'offense' },
   { label: 'Skills', sub: `${skills.length} areas · cloud to malware`, href: '/whoami#toolkit', stance: 'defense' },
   { label: 'Projects', sub: `${projects.length} builds · offense & defense`, href: '/projects', stance: 'neutral' },
 ] as const

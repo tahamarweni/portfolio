@@ -107,9 +107,24 @@ All 25 are on one page at `contact-sheet.png`. Use this table to avoid repeats, 
 | 08 | Five backdoors | floor plan of the breached box: legit vs intruder objects per room | the surgeon's path through the five |
 | 09 | Behind the scenes | isometric: lab server slab, caged lab/box containers, separate scoreboard | the ForceCommand route |
 
-**Not used yet:** a gantt or timeline of phases, a tree or flowchart with decision diamonds, a lock-and-key mechanism *drawn mechanically* (not a padlock icon), a map with routes, a Venn diagram, a sankey or flow-width diagram, a state machine, a cross-section of a cable or fibre, a circuit board, a periodic-table-like grid, a weighing scale or balance, a funnel, a clock face, a compass rose, a film strip, a ledger page.
+| **Projects** · one sheet each, own folder `project-<slug>/sheet.html`, rendered to `out/01-<slug>.png` and copied to `public/img/projects/<slug>.png` (set `cover:` on the project in `src/lib/site.ts`) | | | |
+| Client pentest | The boundary | section A–A through a containment wall, reservoir behind it (confidential: no client, sector, stack or method) | the seep path under the wall |
+| MFA research | Origin-bound | pin-tumbler section, end sections, key-duplicating machine as the reverse proxy | the copied session key |
+| Attack paths | Attack path map | transit / route map with legend, compass rose and scale bar | the one chained route |
+| GOAD | AD forest · the climb | botanical tree of the forest, trust bridges between domains | the climb from a workstation to DCSync |
+| Infra Kes7a | Site plan | fortification plan: outposts on a perimeter, protected keep | the callback into the keep |
+| What The Sigma | Rule lifecycle | state machine with Git rail and rollback to last known-good | the deploy → validated transition |
+| SOC lab | SOC on Azure | sankey: log sources narrowing into one case | the band that becomes a TheHive case |
+| AI-SOAR | Agents propose | flowchart with a human-authorisation decision diamond | the decision diamond |
+| AI red team | Tool-call sequence | film strip of tool-call frames | the frame carrying the injected instruction |
+| Malware lab | Sample to detection | gantt: sample and analysis lanes, IoC row | the persistence band |
+
+**Not used yet:** a Venn diagram, a cross-section of a cable or fibre, a circuit board, a periodic-table-like grid, a weighing scale or balance, a funnel, a clock face, a compass rose, a film strip, a ledger page.
 
 ## Lessons from the reviews
+
+- A one-sheet folder (a project) uses `part: 1` and `total: 2` on its PARTS entry: the title block prints `total − 1`, so this reads "SHEET 01/01" and the file is `out/01-<slug>.png`.
+- A long series name overflows the title block's first cell; repaint that cell with tighter tracking inside the sheet's own `sheet.html` (see `project-what-the-sigma`), never in `kit.js`.
 
 - Scale up: drawings that fill less than about half the sheet look empty in the 21:9 series card.
 - Keep labels off the frame and away from the right registration tick (x > 1460 collides).

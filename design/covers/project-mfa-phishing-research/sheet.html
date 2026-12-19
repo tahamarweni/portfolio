@@ -1,0 +1,151 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project · MFA research · technical sheet</title>
+<!-- Project banner: lab research on MFA bypass through a reverse proxy, and why FIDO2 resists it. -->
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: oxblood on linen, a locksmith's ledger; turquoise marks only the session copied in transit.
+window.SHEET = {
+  series: 'PROJECT · MFA RESEARCH', total: 1,
+  palette: {
+    paper: '#f2ebe3', grid: '#e5dbd0', line: '#3a1418', sub: '#6e3a3f',
+    ink: '#3a1418', steel: '#7a3b43', fog: '#c49a9c', pale: '#efdcd9',
+    hazard: '#17a2a6', hazard2: '#11807f', hazard3: '#0c5f60',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+const PI = Math.PI
+// the series name is longer than the title block's first cell: repaint it with tighter tracking
+function fitSeries() {
+  fill(poly([[1182, 718], [1426, 718], [1426, 754], [1182, 754]]), C.paper)
+  seg([1400, 716], [1400, 796], C.line, 1); text('SHEET', 1448, 730, 9, C.sub, 'center', 2)
+  text(SHEET.series, 1194, 736, 12, C.line, 'left', 0.8)
+}
+// a flat key in profile, bow on the left: blade from bx to bx+len, bottom at y, height h, V cuts on top.
+// cuts: [[x, depth]] in screen x. s: { fill, hatch, line, groove }
+function key(bx, y, len, h, cuts, s = {}) {
+  const top = y - h, pts = [[bx, y], [bx + len - 18, y], [bx + len, y - h * 0.45], [bx + len - 10, top]]
+  const cs = [...cuts].sort((a, b) => b[0] - a[0])
+  for (const [x, d] of cs) pts.push([x + 13, top], [x + 3, top + d], [x - 3, top + d], [x - 13, top])
+  pts.push([bx + 14, top], [bx + 14, top - 8], [bx, top - 8])
+  const p = poly(pts); fill(p, s.fill ?? C.pale); if (s.hatch) hatch(p, ...s.hatch); stroke(p, s.line ?? C.line, 1.8)
+  if (s.groove !== false) seg([bx + 20, y - h * 0.32], [bx + len - 26, y - h * 0.32], s.line ?? C.line, 0.8)
+  return p
+}
+// the key's bow: a disc with a hole, seen flat
+function bow(cx, cy, r, s = {}) {
+  circle(cx, cy, r, { fill: s.fill ?? C.fog, hatch: s.hatch ?? [C.steel, 45, 6, 0.9], line: s.line ?? C.line, w: 1.8 })
+  circle(cx, cy, r - 7, { line: s.line ?? C.line, w: 0.7 }); circle(cx - r * 0.35, cy, r * 0.22, { fill: C.paper, line: s.line ?? C.line, w: 1.4 })
+}
+// a compression spring between y0 and y1 at x
+function spring(x, y0, y1, w = 9, n = 7) {
+  const pts = [[x, y0]]; for (let i = 1; i < n * 2; i++) pts.push([x + (i % 2 ? w : -w), y0 + (y1 - y0) * i / (n * 2)]); pts.push([x, y1]); path(pts, C.line, 1.3)
+}
+// a keyway profile around (cx, cy): the warded slot, mirrored with sx = -1
+const WARD = [[-9, -54], [7, -54], [7, -34], [-1, -24], [10, -10], [10, 8], [-3, 20], [7, 32], [7, 54], [-9, 54], [-9, 34], [-1, 22], [-12, 6], [-12, -12], [-2, -26], [-9, -38]]
+const ward = (cx, cy, sx = 1, k = 1) => WARD.map(([x, y]) => [cx + x * sx * k, cy + y * k])
+// a plug and shell seen end-on (section), with a keyway
+function endView(cx, cy, sx) {
+  circle(cx, cy, 78, { fill: C.fog, hatch: [C.steel, 45, 6, 0.9], line: C.line, w: 2 })
+  circle(cx, cy, 52, { fill: C.pale, hatch: [C.fog, -45, 7, 0.9], line: C.line, w: 1.6 })
+  circle(cx, cy, 55, { line: C.line, w: 0.7 })
+  for (const a of [-90]) { const x = cx, y = cy - 78; rect(x - 8, y - 6, 16, 34, { fill: C.paper, line: C.line, w: 1.2 }) }
+  centerline([cx - 96, cy], [cx + 96, cy]); centerline([cx, cy - 100], [cx, cy + 96])
+  const kw = poly(ward(cx, cy, sx)); fill(kw, C.paper); stroke(kw, C.line, 1.6)
+  return kw
+}
+
+// ---------- 01 · a pin-tumbler lock drawn mechanically: the session duplicated in transit, the FIDO2 key bound to one keyway ----------
+// View: longitudinal section + end sections + a key-duplicating machine in elevation.
+function mfa() {
+  // ===== A · the genuine origin's lock in longitudinal section =====
+  const L = 320, R = 900, T = 194, B = 448, shear = 322, kwT = 346, kwB = 410
+  const shell = rect(L, T, R - L, B - T, { fill: C.fog, line: false }); hatch(shell, C.steel, 45, 7, 1)
+  const plug = rect(L, shear, R - L - 24, kwB + 16 - shear, { fill: C.pale, line: false }); hatch(plug, C.fog, -45, 7, 1)
+  stroke(shell, C.line, 2.4); stroke(poly([[L + 7, T + 7], [R - 7, T + 7], [R - 7, B - 7], [L + 7, B - 7]]), C.line, 0.7)
+  stroke(plug, C.line, 1.5)
+  rect(L, kwT, R - L - 44, kwB - kwT, { fill: C.paper, line: C.line, w: 1.2 })             // the keyway
+  const pins = [440, 530, 620, 710, 800], depth = [8, 26, 14, 30, 18]
+  // the key that fits: cut for this origin
+  const blade = key(L - 50, kwB - 4, R - L - 10, 52, pins.map((x, i) => [x, depth[i]]), { fill: C.pale, hatch: [C.fog, 0, 5, 0.8] })
+  bow(L - 86, kwB - 30, 48)
+  pins.forEach((x, i) => {
+    const keyTop = kwB - 4 - 52 + depth[i]
+    rect(x - 15, T + 14, 30, kwT - T - 14, { fill: C.paper, line: C.line, w: 1.2 })      // chamber
+    spring(x, T + 16, shear - 46)
+    rect(x - 12, shear - 46, 24, 46, { fill: C.steel, hatch: [C.ink, 0, 4, 0.8], w: 1.4 })  // driver pin
+    const kp = poly([[x - 12, shear], [x + 12, shear], [x + 12, keyTop - 7], [x, keyTop], [x - 12, keyTop - 7]])
+    fill(kp, C.fog); hatch(kp, C.steel, 90, 5, 0.8); stroke(kp, C.line, 1.4)                // key pin
+  })
+  seg([L - 10, shear], [R + 30, shear], C.line, 1.2, [10, 5])
+  text('SHEAR LINE', R + 34, shear - 14, 11, C.sub, 'left', 2)
+  // section line A–A (drawn by hand: the lower letter sits beside the line, clear of the machine below)
+  seg([R - 30, T - 22], [R - 30, B + 10], C.line, 1.2, [18, 4, 3, 4]); dot(R - 30, T - 22, 2.5); dot(R - 30, B + 10, 2.5)
+  text('A', R - 30, T - 38, 13, C.line, 'center', 0); text('A', R - 14, B + 10, 13, C.line, 'left', 0)
+  dim([440, T - 2], [530, T - 2], 'PIN STACK', -16)
+  text('GENUINE ORIGIN  pin-tumbler section', R - 50, 170, 13, C.line, 'right', 2)
+  callout([L - 86, kwB + 18], [L - 40, 472], 'FIDO2 KEY  cut for this origin', 'right')
+
+  // ===== B · end sections: the same key in the genuine keyway, and against the proxy's =====
+  const ey = 310, e1 = 1110, e2 = 1330
+  endView(e1, ey, 1)
+  const k1 = poly(ward(e1, ey, 1, 0.86)); fill(k1, C.fog); hatch(k1, C.steel, 0, 4, 0.8); stroke(k1, C.line, 1.2)
+  endView(e2, ey, -1)
+  const k2 = poly(ward(e2, ey, 1, 0.86)); hatch(k2, C.line, 0, 4, 0.7); stroke(k2, C.line, 1.4, [5, 4])
+  text('A–A  genuine origin', e1, ey + 112, 12, C.line, 'center', 2)
+  text('B–B  through the proxy', e2, ey + 112, 12, C.line, 'center', 2)
+  text('the key fits', e1, ey + 132, 11, C.sub, 'center', 1)
+  text('the key will not enter', e2, ey + 132, 11, C.sub, 'center', 1)
+  dim([e1 - 52, ey - 96], [e1 + 52, ey - 96], 'PLUG', -14)
+  text('FIDO2  bound to the real origin', 1220, 156, 12, C.line, 'center', 2)
+
+  // ===== C · the transit: a reverse proxy as a key-duplicating machine =====
+  const ty = 548, fx = 560, fw = 360, fy = 470, fh = 220
+  // the cast frame: a thick hatched casting, with apertures on the transit line
+  const frame = rect(fx, fy, fw, fh, { fill: C.fog, line: false }); hatch(frame, C.steel, 45, 7, 1)
+  rect(fx + 18, fy + 18, fw - 36, fh - 36, { fill: C.paper, line: C.line, w: 1.2 })
+  stroke(frame, C.line, 2.2); stroke(poly([[fx - 6, fy - 6], [fx + fw + 6, fy - 6], [fx + fw + 6, fy + fh + 6], [fx - 6, fy + fh + 6]]), C.line, 0.7)
+  for (const x of [fx, fx + fw - 18]) rect(x, ty - 24, 18, 40, { fill: C.paper, line: C.line, w: 1 })
+  // the transit line: user → proxy → lab service
+  arrow([[372, ty], [fx - 10, ty]], C.line, 1.6)
+  arrow([[fx + fw + 10, ty], [1100, ty]], C.line, 1.6)
+  // the user's session key arriving, and the original held in the upper jaw
+  key(220, ty + 12, 132, 28, [[262, 6], [292, 16], [322, 10]], { fill: C.pale, hatch: [C.fog, 0, 5, 0.8] })
+  text('USER', 200, ty - 60, 13, C.line, 'left', 2); text('signs in', 200, ty - 40, 11, C.sub, 'left', 1)
+  const ox = fx + 50, cuts = [[ox + 50, 6], [ox + 90, 16], [ox + 130, 10]]
+  rect(ox, ty + 12, 170, 14, { fill: C.steel, hatch: [C.ink, 45, 4, 0.8], w: 1.2 })          // upper jaw
+  key(ox, ty + 12, 170, 28, cuts, { fill: C.pale, hatch: [C.fog, 0, 5, 0.8] })
+  // tracer stylus reading the cuts, linked by a carriage to the cutter below
+  const sxp = ox + 90, ax = fx + fw - 64
+  const sty = poly([[sxp - 8, fy + 34], [sxp + 8, fy + 34], [sxp, ty - 16 + 16]]); fill(sty, C.steel); stroke(sty, C.line, 1.2)
+  rect(sxp - 14, fy + 20, ax - sxp + 28, 14, { fill: C.steel, hatch: [C.ink, 0, 4, 0.8], w: 1.2 })   // carriage beam
+  rect(ax, fy + 20, 14, 108, { fill: C.steel, hatch: [C.ink, 90, 4, 0.8], w: 1.2 })                  // carriage arm
+  rect(sxp - 14, fy + 114, ax - sxp + 28, 14, { fill: C.steel, hatch: [C.ink, 0, 4, 0.8], w: 1.2 })  // cutter beam
+  seg([sxp, fy + 128], [sxp, fy + 140], C.line, 3)
+  // the cutter wheel, on the duplicate
+  const cw = fy + 164
+  circle(sxp, cw, 22, { fill: C.pale, line: C.line, w: 1.6 })
+  for (let a = 0; a < 360; a += 20) { const t = a * PI / 180; seg([sxp + 22 * Math.cos(t), cw + 22 * Math.sin(t)], [sxp + 27 * Math.cos(t + 0.12), cw + 27 * Math.sin(t + 0.12)], C.line, 1.2) }
+  circle(sxp, cw, 6, { fill: C.line, line: false })
+  centerline([sxp, fy + 40], [sxp, fy + fh - 10])
+  // the copied session: the one accent, a duplicate being cut in the lower jaw
+  const lj = fy + fh - 18
+  rect(ox, lj - 10, 170, 10, { fill: C.steel, hatch: [C.ink, 45, 4, 0.8], w: 1.2 })               // lower jaw
+  key(ox, lj - 10, 170, 22, [[ox + 50, 6], [ox + 90, 12]], { fill: C.hazard, hatch: [C.hazard2, 0, 5, 0.8], line: C.hazard3, groove: false })
+  // labels
+  text('LAB SERVICE', 1112, ty - 20, 13, C.line, 'left', 2); text('genuine origin', 1112, ty + 2, 11, C.sub, 'left', 1)
+  callout([fx + 9, fy + 160], [520, 650], 'REVERSE PROXY  evilginx phishlet', 'left')
+  callout([ox + 160, lj - 22], [1000, 652], 'COPIED SESSION  cut in transit', 'right')
+  fitSeries()
+}
+
+window.PARTS = [
+  { slug: 'mfa-phishing-research', part: 1, total: 2, title: 'ORIGIN-BOUND', note: 'COPIED IN TRANSIT · BOUND TO ORIGIN', draw: mfa },
+]
+</script>

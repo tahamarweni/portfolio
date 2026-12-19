@@ -42,8 +42,8 @@ export function projectField(): Field {
   return {
     word: 'projects', noun: 'projects', relation: 'same side',
     legend: [{ label: 'offense', color: SIDE.offense }, { label: 'defense', color: SIDE.defense }],
-    items: projects.map((p, i) => ({
-      title: p.name, href: `#op-${i + 1}`, color: p.stance === 'offense' ? SIDE.offense : SIDE.defense, group: p.stance ?? 'neutral',
+    items: projects.map((p) => ({
+      title: p.name, href: `/projects/${p.slug}`, color: p.stance === 'offense' ? SIDE.offense : SIDE.defense, group: p.stance ?? 'neutral',
       meta: [p.status, p.stance, p.period, p.distinction?.toLowerCase().includes('top grade') ? 'top grade' : p.status === 'classified' ? 'confidential' : ''].filter(Boolean).join(' · '),
     })),
   }

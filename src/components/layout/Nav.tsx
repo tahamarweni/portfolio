@@ -29,14 +29,15 @@ function useWhere(path: string) {
   useEffect(() => {
     const seg = path.split('/')[1] ?? ''
     const label = site.nav.find((n) => path.startsWith(n.href))?.label ?? (seg || 'home')
-    const article = /^\/(blog|writeups|series)\/./.test(path)
+    const article = /^\/(blog|writeups|series|projects)\/./.test(path)
     let raf = 0
     const read = () => {
       raf = 0
-      const hs = [...document.querySelectorAll<HTMLElement>('main h2')].filter((h) => h.offsetParent !== null && !h.closest('nav, aside, footer'))
+      const hs = [...document.querySelectorAll<HTMLElement>('main h2')].filter((h) => h.offsetParent !== null && !h.closest('nav, aside, footer') && !h.hasAttribute('data-nav-skip'))
       const line = innerHeight * 0.32
-      let i = -1
-      hs.forEach((h, k) => { if (h.getBoundingClientRect().top < line) i = k })
+      // the heading (or its card) nearest above the line, not the last in DOM order: a grid can place a later card higher up
+      let i = -1, best = -Infinity
+      hs.forEach((h, k) => { const t = (h.closest('article') ?? h).getBoundingClientRect().top; if (t < line && t > best + 1) { i = k; best = t } })
       const doc = document.documentElement
       const pct = Math.round(Math.min(1, scrollY / Math.max(1, doc.scrollHeight - innerHeight)) * 100)
       const title = article ? clean(document.querySelector('main h1')) || site.name : i >= 0 ? clean(hs[i]) : site.name

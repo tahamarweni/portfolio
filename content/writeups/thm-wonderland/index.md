@@ -2,6 +2,7 @@
 title: "Wonderland"
 date: "2025-07-19T17:16:00.000Z"
 summary: "Medium-rated TryHackMe Linux Lab."
+cover: "./featured.jpeg"
 platform: "tryhackme"
 kind: "room"
 difficulty: "medium"

@@ -156,6 +156,14 @@ export const experience: Experience[] = [
 ]
 
 export type Project = {
+  /** its page: /projects/<slug> */
+  slug: string
+  /** a milestone (client finding) rather than a build: listed on the milestones side */
+  milestone?: boolean
+  /** public source code: shows an open-source badge */
+  repo?: string
+  /** its banner: a technical sheet from design/covers/project-<slug>/, copied to /img/projects/<slug>.png */
+  cover?: string
   name: string
   codename?: string
   stance: Stance
@@ -166,30 +174,37 @@ export type Project = {
   points: string[]
   stack: string[]
   series?: string
+  /** tags whose posts and writeups belong on its page, besides its series */
+  tags?: string[]
   image?: string
   links?: { label: string; href: string }[]
 }
 
 export const projects: Project[] = [
   {
-    name: 'Multi-Tenant SaaS Pentest — Hotel Property Management Platform',
+    slug: 'client-pentest',
+    cover: '/img/projects/client-pentest.png',
+    milestone: true,
+    name: 'Client Penetration Test',
     stance: 'offense',
     status: 'classified',
-    distinction: 'Triggered a GDPR Article 33 breach assessment',
+    distinction: 'Escalated to a regulatory breach assessment',
     summary:
-      'Authorized black-box penetration test of a commercial multi-tenant hotel property-management SaaS serving a European hotel group — 19 properties across 3 countries. A single API layer exposed unauthenticated access to all 19 production databases, reachable without any credentials.',
+      'A freelance, authorized penetration test for a client operating across several continents. Several critical findings put sensitive production data within reach, and the real exposure turned out far wider than the client believed.',
     points: [
-      'Tenant-isolation bypass: a single API endpoint resolved queries against all 19 hotel databases, though the vendor’s connection list presented only 8 tenants — 11 properties were reachable but hidden from the management interface.',
-      '15+ unauthenticated REST endpoints exposed 113-field guest profiles — full names, passport / ID and fiscal numbers, dates of birth, digital signatures, billing amounts and room assignments — an estimated 370,000+ guest records across the platform.',
-      'Novel zero-write schema oracle: two invalid foreign-key values in one INSERT always aborted the transaction while MSSQL error messages disclosed table, column and constraint names — mapping the full relational schema without creating a single record.',
-      'A connection-string injection in the caching layer became a blind file-existence oracle across the production Windows server, confirming the config files that held every tenant’s database connection string.',
-      'Stored-XSS-to-session-hijack chain: an unauthenticated reservation carried a payload that ran inside a staff member’s authenticated dashboard, yielding a session token and 58 authenticated API controllers — guest data, payment cards, door-lock management and audit logs.',
-      'Bypassed Cloudflare’s managed JS challenge and WAF via a content-type / referrer combination, and reached the origin directly past the CDN; unauthenticated SignalR hubs leaked real-time POS events and exposed server methods (reload / operational DoS) across every property at once.',
-      'GDPR Article 33–34 impact: passport, fiscal and billing data reachable without authentication across 19 databases in 3 countries — a notifiable personal-data breach with Article 83(5) exposure. Mapped the vendor’s internal topology (SQL instances, AD forest, an end-of-life Exchange 2013) to show one supplier’s posture governed all 19 properties.',
+      'Critical exposure: sensitive production data was reachable far beyond its intended boundary, across the organisation’s entities in several countries.',
+      'Large-scale impact: a significant volume of personal and business records was exposed, enough to warrant a formal regulatory assessment.',
+      'Original technique: a new way of mapping the target’s internals without modifying a single record.',
+      'Chained weaknesses: individually minor issues combined into a path to the systems that mattered most.',
+      'Privileged foothold: one chain ended in authenticated access to internal operational functions.',
+      'Perimeter bypass: edge protections were circumvented to reach core systems directly.',
+      'Business impact: every finding tied to its regulatory and supply-chain consequences, with a prioritised remediation path.',
     ],
-    stack: ['Multi-tenant SaaS', 'BOLA / IDOR', 'API security', 'Error-based oracle (MSSQL)', 'Cloudflare WAF bypass', 'SignalR exploitation', 'XSS → session hijack', 'GDPR Art. 33/34', 'Supply-chain risk', 'Black-box pentest', 'IIS / ASP.NET'],
+    stack: ['Penetration testing', 'Attack chaining', 'Risk assessment', 'Regulatory impact', 'Supply-chain risk', 'Remediation planning', 'Responsible disclosure'],
   },
   {
+    slug: 'azure-attack-paths',
+    cover: '/img/projects/azure-attack-paths.png',
     name: 'Azure Attack Path Analysis',
     stance: 'defense',
     status: 'active',
@@ -202,6 +217,8 @@ export const projects: Project[] = [
     stack: ['Azure', 'CMDB', 'CVE', 'MITRE ATT&CK', 'Attack paths'],
   },
   {
+    slug: 'infra-kes7a',
+    cover: '/img/projects/infra-kes7a.png',
     name: 'Purple Team C2 Framework: Resilient Multi-Cloud Infrastructure',
     codename: 'Infra Kes7a',
     image: '/img/c2-infra.png',
@@ -220,6 +237,9 @@ export const projects: Project[] = [
     series: 'infra-kes7a',
   },
   {
+    slug: 'azure-soc-stack',
+    cover: '/img/projects/azure-soc-stack.png',
+    tags: ['sysmon', 'siem', 'soc'],
     name: 'Monitoring & Response Stack on Azure',
     image: '/img/soc-lab.png',
     stance: 'defense',
@@ -235,6 +255,8 @@ export const projects: Project[] = [
     stack: ['Azure', 'Wazuh', 'TheHive', 'Cortex', 'MISP', 'Sysmon', 'SOAR'],
   },
   {
+    slug: 'what-the-sigma',
+    cover: '/img/projects/what-the-sigma.png',
     name: 'Detection-as-Code for IBM QRadar',
     codename: 'What The Sigma',
     stance: 'defense',
@@ -250,6 +272,9 @@ export const projects: Project[] = [
     series: 'what-the-sigma',
   },
   {
+    slug: 'agentic-ai-soar',
+    cover: '/img/projects/agentic-ai-soar.png',
+    tags: ['soc', 'threat-detection'],
     name: 'Agentic AI-SOAR for Security Investigation',
     stance: 'defense',
     status: 'active',
@@ -262,6 +287,8 @@ export const projects: Project[] = [
     stack: ['CrewAI', 'LLM agents', 'KQL', 'SPL', 'Elastic', 'MITRE ATT&CK'],
   },
   {
+    slug: 'ai-red-team',
+    cover: '/img/projects/ai-red-team.png',
     name: 'Agentic AI Red Team Framework',
     stance: 'offense',
     status: 'shipped',
@@ -276,6 +303,9 @@ export const projects: Project[] = [
     stack: ['Prompt injection', 'Tool-calling', 'LLM agents', 'Threat modelling', 'Detection rules'],
   },
   {
+    slug: 'goad-lab',
+    cover: '/img/projects/goad-lab.png',
+    tags: ['active-directory', 'bloodhound', 'kerberos', 'adcs'],
     name: 'Active Directory Attack Lab',
     codename: 'GOAD',
     stance: 'offense',
@@ -290,6 +320,9 @@ export const projects: Project[] = [
     stack: ['GOAD', 'BloodHound', 'Rubeus', 'Mimikatz', 'Impacket', 'MITRE ATT&CK'],
   },
   {
+    slug: 'mfa-phishing-research',
+    cover: '/img/projects/mfa-phishing-research.png',
+    tags: ['red-team', 'opsec'],
     name: 'Phishing Infrastructure for MFA-Bypass Research',
     stance: 'offense',
     status: 'shipped',
@@ -303,6 +336,9 @@ export const projects: Project[] = [
     stack: ['Evilginx', 'Cloud', 'MFA', 'FIDO2'],
   },
   {
+    slug: 'malware-analysis',
+    cover: '/img/projects/malware-analysis.png',
+    tags: ['reverse-engineering', 'dfir'],
     name: 'Malware Analysis & DFIR',
     image: '/img/malware-lab.png',
     stance: 'defense',
@@ -317,6 +353,13 @@ export const projects: Project[] = [
     stack: ['IDA', 'Ghidra', 'gdb', 'YARA', 'MITRE ATT&CK'],
   },
 ]
+
+/** the home page's urgent pill: the newest thing worth a click */
+export const milestone = {
+  label: 'Latest milestone',
+  title: 'Client data breach, found & reported',
+  href: '/projects/client-pentest#findings',
+}
 
 export const education = [
   {
@@ -349,11 +392,20 @@ export const rankings = [
   { event: 'Cube CTF 2025', result: '5th of 375 teams', detail: 'top 1.3%', category: 'CTF' },
 ] as const
 
-/** Real-world findings worth leading with — the field counterpart to the rankings. */
+export type Milestone = { kind: 'finding' | 'research' | 'ranking'; when: string; title: string; line: string; href?: string; cta?: string; latest?: boolean }
+
+/** the projects page's left side: findings, research and results, newest first */
+export const milestones: Milestone[] = [
+  { kind: 'finding', when: 'Client work', title: 'Client data breach, found & reported', line: 'Critical exposure of a client’s production data, escalated to a regulatory breach assessment.', href: '/projects/client-pentest', cta: 'read the findings', latest: true },
+  { kind: 'research', when: '2026', title: 'Research paper accepted at I2CIT', line: 'An IEEE conference. The paper goes to IEEE for publication next.' },
+  ...rankings.map((r) => ({ kind: 'ranking' as const, when: r.event.match(/\d{4}/)?.[0] ?? '', title: `${r.result}, ${r.event.replace(/ \d{4}$/, '')}`, line: `${r.detail} · ${r.category}`, href: '/whoami#board', cta: 'see the board' })),
+]
+
+/** Real-world findings worth leading with — the field counterpart to the rankings. Kept generic: client work stays confidential. */
 export const findings = [
-  { result: 'Unauthenticated access to 19 production databases', context: 'Multi-tenant hotel SaaS — a single API layer, no credentials', tag: 'CRITICAL', href: '/projects#op-1-p1' },
-  { result: '370,000+ guest records exposed', context: 'Passport, fiscal and billing data — triggered a GDPR Article 33 breach assessment', tag: 'PII', href: '/projects#op-1-p2' },
-  { result: 'Novel zero-write MSSQL schema oracle', context: 'Full relational schema mapped without writing a single record', tag: 'TECHNIQUE', href: '/projects#op-1-p3' },
+  { result: 'Critical exposure of production data', context: 'Freelance client pentest — reachable far beyond its intended boundary', tag: 'CRITICAL', href: '/projects/client-pentest#f-01' },
+  { result: 'Personal and business records exposed at scale', context: 'Escalated to a regulatory breach assessment', tag: 'PII', href: '/projects/client-pentest#f-02' },
+  { result: 'Original, zero-write mapping technique', context: 'The target’s internals mapped without modifying a single record', tag: 'TECHNIQUE', href: '/projects/client-pentest#f-03' },
 ] as const
 
 /** what I know, and where I used it: every row points at evidence on this site */

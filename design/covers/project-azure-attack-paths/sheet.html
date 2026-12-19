@@ -1,0 +1,160 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project · Attack Paths · technical sheet</title>
+<!-- Project banner. Method: design/covers/PAINTER.md. -->
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: indigo on sandstone, a survey map's inks, with the one chained route in cerulean.
+// total: 2 so the title block reads 01/01 (part 1 of a one-sheet project).
+window.SHEET = {
+  series: 'PROJECT · ATTACK PATHS', total: 2,
+  palette: {
+    paper: '#ece0c8', grid: '#ddcfb3', line: '#1e2448', sub: '#47507e',
+    ink: '#1e2448', steel: '#343d72', fog: '#8b93bf', pale: '#e8e4dc',
+    hazard: '#2f9fd4', hazard2: '#237fb0', hazard3: '#19608a',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// ---------- 01 · attack paths: separate weaknesses on separate assets become one route once chained ----------
+// View: a route map (transit / survey plan): assets are stations, weaknesses are junctions, lines are possible paths.
+const R = Math.PI / 180
+// a cased metro line: dark casing, a toned core, optional dashed centre
+function line(pts, core, casing = C.line, wc = 11, wi = 6, centre = null) {
+  path(pts, casing, wc); path(pts, core, wi)
+  if (centre) path(pts, centre, 1.4, [6, 6])
+}
+// an asset station: a double ring, engraved
+function asset(x, y, big = false) {
+  const r = big ? 17 : 13
+  circle(x, y, r + 4, { fill: C.line, line: false })
+  circle(x, y, r, { fill: C.pale, line: C.line, w: 1.5 })
+  circle(x, y, r - 5, { hatch: [C.fog, 45, 4, 1], line: C.sub, w: 1 })
+}
+// a misconfiguration junction: an engraved diamond
+function misconf(x, y, s = 17) {
+  const p = poly([[x, y - s], [x + s, y], [x, y + s], [x - s, y]])
+  fill(p, C.steel); hatch(p, C.ink, 45, 4, 1); stroke(p, C.line, 2)
+  const q = poly([[x, y - s + 7], [x + s - 7, y], [x, y + s - 7], [x - s + 7, y]]); fill(q, C.pale); stroke(q, C.line, 1)
+}
+// a CVE junction: an engraved hexagon
+function cve(x, y, s = 17) {
+  const pts = []; for (let i = 0; i < 6; i++) pts.push([x + s * Math.cos((i * 60 + 30) * R), y + s * Math.sin((i * 60 + 30) * R)])
+  const p = poly(pts); fill(p, C.ink); stroke(p, C.line, 2)
+  const pi = []; for (let i = 0; i < 6; i++) pi.push([x + (s - 7) * Math.cos((i * 60 + 30) * R), y + (s - 7) * Math.sin((i * 60 + 30) * R)])
+  const q = poly(pi); fill(q, C.fog); hatch(q, C.line, -45, 4, 1); stroke(q, C.pale, 1)
+}
+// an ATT&CK technique marker: a small plate on a stem, like a mile post
+function technique(x, y, side = -1) {
+  seg([x, y], [x, y + side * 22], C.line, 1.4)
+  const py = y + side * 22 + (side < 0 ? -14 : 0)
+  rect(x - 10, py, 20, 14, { fill: C.pale, hatch: [C.sub, 0, 3, 1], line: C.line, w: 1.4 })
+}
+function compass(cx, cy, r) {
+  ring(cx, cy, r - 8, r, { fill: C.pale, hatch: [C.fog, 45, 4, 1], line: C.line, w: 1.4 })
+  for (let a = 0; a < 360; a += 10) { const ri = a % 90 ? r - 14 : r - 20; seg([cx + ri * Math.cos(a * R), cy + ri * Math.sin(a * R)], [cx + (r - 8) * Math.cos(a * R), cy + (r - 8) * Math.sin(a * R)], C.sub, a % 90 ? 0.8 : 1.4) }
+  for (let k = 0; k < 8; k++) {
+    const a = k * 45 - 90, L = k % 2 ? (r - 26) * 0.55 : r - 24, w = k % 2 ? 6 : 10
+    const tip = [cx + L * Math.cos(a * R), cy + L * Math.sin(a * R)]
+    const l = [cx + w * Math.cos((a - 90) * R), cy + w * Math.sin((a - 90) * R)], rr = [cx + w * Math.cos((a + 90) * R), cy + w * Math.sin((a + 90) * R)]
+    const h1 = poly([[cx, cy], l, tip]), h2 = poly([[cx, cy], tip, rr])
+    fill(h1, k % 2 ? C.fog : C.steel); fill(h2, C.pale); if (!(k % 2)) hatch(h2, C.sub, 90, 3, 0.8)
+    stroke(h1, C.line, 1.1); stroke(h2, C.line, 1.1)
+  }
+  circle(cx, cy, 4, { fill: C.line, line: false })
+  text('N', cx, cy - r - 16, 15, C.line, 'center', 0)
+}
+
+function attackPaths() {
+  // ---- the map sheet: neatline, grid reference band ----
+  const mx = 156, my = 178, mw = 980, mh = 508
+  rect(mx, my, mw, mh, { fill: C.paper, line: C.line, w: 2 })
+  rect(mx + 18, my + 18, mw - 36, mh - 36, { line: C.line, w: 0.9 })
+  const cols = 'ABCDEF', colW = (mw - 36) / 6, rowH = (mh - 36) / 4
+  for (let i = 0; i < 6; i++) {
+    const x = mx + 18 + i * colW
+    if (i) { seg([x, my], [x, my + 18], C.line, 1); seg([x, my + mh - 18], [x, my + mh], C.line, 1) }
+    text(cols[i], x + colW / 2, my + 10, 11, C.sub, 'center', 0); text(cols[i], x + colW / 2, my + mh - 8, 11, C.sub, 'center', 0)
+  }
+  for (let j = 0; j < 4; j++) {
+    const y = my + 18 + j * rowH
+    if (j) { seg([mx, y], [mx + 18, y], C.line, 1); seg([mx + mw - 18, y], [mx + mw, y], C.line, 1) }
+    text(String(j + 1), mx + 9, y + rowH / 2, 11, C.sub, 'center', 0); text(String(j + 1), mx + mw - 9, y + rowH / 2, 11, C.sub, 'center', 0)
+  }
+  // ---- terrain: the network as hatched districts with contour lines ----
+  const zoneA = rect(200, 216, 430, 200, { line: false }); hatch(zoneA, C.grid, 45, 9, 1.4)
+  const zoneB = rect(700, 470, 400, 150, { line: false }); hatch(zoneB, C.grid, -45, 9, 1.4)
+  const zoneC = rect(780, 214, 320, 140, { line: false }); hatch(zoneC, C.grid, 0, 8, 1.4)
+  rect(200, 216, 430, 200, { line: C.sub, w: 1, dash: [4, 5] })
+  rect(700, 470, 400, 150, { line: C.sub, w: 1, dash: [4, 5] })
+  rect(780, 214, 320, 140, { line: C.sub, w: 1, dash: [4, 5] })
+  text('AZURE  network', 262, 402, 11, C.sub, 'left', 2)
+
+  // ---- the possible paths (every line a route an attacker could take) ----
+  const A1 = [240, 600], W1 = [400, 600], A2 = [560, 440], W2 = [760, 440], A3 = [900, 300], A4 = [1060, 300]
+  const A5 = [240, 260], W3 = [400, 260], A6 = [560, 260], A7 = [900, 580], A8 = [1060, 580], W4 = [1060, 440], W5 = [240, 430], A9 = [560, 640]
+  line([A5, W3, A6, W2, A7, A8], C.steel)                       // north-east line
+  line([A6, A2, A9], C.fog)                                       // the north-south line
+  line([A4, W4, A8], C.pale, C.line, 11, 6, C.sub)               // a dashed possible link
+  line([A5, W5, A1], C.pale, C.line, 11, 6, C.sub)
+  line([A9, [700, 640]], C.fog); line([A3, [900, 220]], C.fog)
+  line([A1, W1, A2, W2, A3, A4], C.pale)                          // the bed the chained route runs on
+
+  // ---- the chained attack path: the only accent ----
+  const route = [A1, W1, A2, W2, A3, A4]
+  path(route, C.hazard3, 13); path(route, C.hazard, 8)
+  for (let i = 0; i < route.length - 1; i++) {                    // direction chevrons along the route
+    const [a, b] = [route[i], route[i + 1]], t = Math.atan2(b[1] - a[1], b[0] - a[0])
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+    arrowhead([m[0] + 9 * Math.cos(t), m[1] + 9 * Math.sin(t)], t, C.hazard3, 13)
+  }
+
+  // ---- stations and junctions on top ----
+  for (const p of [A5, A6, A7, A8, A9]) asset(...p)
+  for (const p of [A1, A2, A3]) asset(...p, true)
+  asset(...A4, true)
+  misconf(...W1); misconf(...W3)
+  cve(...W2); cve(...W4); cve(...W5)
+  // each step of the chain mapped to an ATT&CK technique
+  technique(320, 600, 1); technique(480, 520, 1); technique(660, 440, 1); technique(830, 370, 1); technique(980, 300, 1)
+
+  // ---- labels, metro style, kept off the lines ----
+  text('ASSET', 240, 640, 12, C.line, 'center', 2); text('cmdb', 240, 656, 11, C.sub, 'center', 1)
+  text('MISCONFIGURATION', 400, 566, 12, C.line, 'center', 1)
+  dot(466, 534, 3.5); seg([466, 534], [410, 500], C.line, 1.2); seg([410, 500], [380, 500], C.line, 1.2)
+  text('PRIVILEGE', 372, 492, 12, C.line, 'right', 1); text('ESCALATION', 372, 508, 12, C.line, 'right', 1)
+  text('ASSET', 534, 412, 12, C.line, 'right', 2)
+  text('CVE', 760, 486, 12, C.line, 'center', 2)
+  text('LATERAL MOVEMENT', 814, 446, 12, C.line, 'left', 1)
+  text('NEXT ASSET', 1060, 264, 12, C.line, 'center', 2)
+  text('ASSET', 872, 298, 12, C.line, 'right', 2)
+
+  // ---- scale bar ----
+  const sx = 880, sy = 650
+  for (let i = 0; i < 4; i++) rect(sx + i * 50, sy - 5, 50, 10, { fill: i % 2 ? C.pale : C.ink, line: C.line, w: 1 })
+  text('1 STEP = 1 ATT&CK TECHNIQUE', sx + 100, sy - 17, 11, C.sub, 'center', 1)
+
+  // ---- legend ----
+  const lx = 1178, ly = 178, lw = 270, lh = 268
+  rect(lx, ly, lw, lh, { fill: C.pale, line: C.line, w: 2 }); rect(lx + 6, ly + 6, lw - 12, lh - 12, { line: C.line, w: 0.8 })
+  rect(lx + 6, ly + 6, lw - 12, 30, { fill: C.steel, hatch: [C.ink, 45, 4, 1], line: C.line, w: 0.8 })
+  text('LEGEND', lx + lw / 2, ly + 22, 12, C.pale, 'center', 4)
+  const rows = [['CMDB', 'asset', (x, y) => asset(x, y)], ['MISCONFIGURATION', 'azure', (x, y) => misconf(x, y, 14)], ['CVE', 'known flaw', (x, y) => cve(x, y, 14)],
+    ['ATT&CK TECHNIQUE', 'one per step', (x, y) => { seg([x, y + 12], [x, y], C.line, 1.4); rect(x - 10, y - 9, 20, 14, { fill: C.pale, hatch: [C.sub, 0, 3, 1], line: C.line, w: 1.4 }) }], ['POSSIBLE PATH', 'not chained', (x, y) => line([[x - 16, y], [x + 16, y]], C.pale, C.line, 11, 6, C.sub)]]
+  rows.forEach(([a, b, draw], i) => {
+    const y = ly + 70 + i * 40; draw(lx + 36, y)
+    text(a, lx + 66, y - 7, 12, C.line, 'left', 1); text(b, lx + 66, y + 9, 11, C.sub, 'left', 1)
+  })
+  // ---- compass rose ----
+  compass(1312, 580, 74)
+}
+
+window.PARTS = [
+  { slug: 'azure-attack-paths', part: 1, title: 'ATTACK PATH MAP', note: 'SEPARATE WEAKNESSES · ONE ROUTE', draw: attackPaths },
+]
+</script>

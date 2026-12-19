@@ -1,0 +1,142 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project · GOAD · technical sheet</title>
+<!-- Project banner. Method: design/covers/PAINTER.md. -->
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: navy-black on slate, a herbarium plate's inks, with the one climb in emerald.
+// total: 2 so the title block reads 01/01 (part 1 of a one-sheet project).
+window.SHEET = {
+  series: 'PROJECT · GOAD', total: 2,
+  palette: {
+    paper: '#dfe4ea', grid: '#cfd6de', line: '#141d2b', sub: '#3e4b60',
+    ink: '#141d2b', steel: '#4a5872', fog: '#9aa6b8', pale: '#eef1f5',
+    hazard: '#1d9a6c', hazard2: '#167a55', hazard3: '#105a3f',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// ---------- 01 · GOAD: an attack climbs the forest's trust structure from a workstation to the domain controller ----------
+// View: a botanical specimen plate of an AD forest: trunk (forest root), domain branches, a trust brace, DC and workstation leaves.
+const R = Math.PI / 180
+const qb = (a, c, b, t) => [(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]]
+const qpts = (a, c, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => qb(a, c, b, i / n))
+// a tapered limb along a quadratic curve: barked fill, engraved, outlined
+function limb(a, c, b, w0, w1, bark = true) {
+  const n = 48, L = [], Rr = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, p = qb(a, c, b, t), q = qb(a, c, b, Math.min(1, t + 0.01)), p0 = qb(a, c, b, Math.max(0, t - 0.01))
+    const ang = Math.atan2(q[1] - p0[1], q[0] - p0[0]), w = (w0 + (w1 - w0) * t) / 2
+    L.push([p[0] - w * Math.sin(ang), p[1] + w * Math.cos(ang)]); Rr.push([p[0] + w * Math.sin(ang), p[1] - w * Math.cos(ang)])
+  }
+  const shape = poly([...L, ...Rr.reverse()])
+  fill(shape, C.fog); if (bark) hatch(shape, C.steel, 80, 5, 1)
+  stroke(shape, C.line, 1.8)
+  return shape
+}
+// a workstation: an almond leaf with a midrib and veins, on a short petiole
+function leaf(x, y, ang, len = 46) {
+  const t = ang * R, tip = [x + len * Math.cos(t), y + len * Math.sin(t)], n = [-Math.sin(t), Math.cos(t)], w = len * 0.3
+  const m = [(x + tip[0]) / 2, (y + tip[1]) / 2]
+  const p = new Path2D(); p.moveTo(x, y)
+  p.quadraticCurveTo(m[0] + n[0] * w * 1.6, m[1] + n[1] * w * 1.6, ...tip); p.quadraticCurveTo(m[0] - n[0] * w * 1.6, m[1] - n[1] * w * 1.6, x, y)
+  fill(p, C.pale); hatch(p, C.fog, ang + 60, 5, 1); stroke(p, C.line, 1.5)
+  seg([x, y], tip, C.sub, 1)
+  for (const k of [0.3, 0.5, 0.7]) { const b = [x + (tip[0] - x) * k, y + (tip[1] - y) * k]; for (const s of [1, -1]) seg(b, [b[0] + (Math.cos(t) * 0.4 + n[0] * s) * w * 0.8, b[1] + (Math.sin(t) * 0.4 + n[1] * s) * w * 0.8], C.sub, 0.7) }
+  return tip
+}
+// a domain controller: a seed pod in section (rings, hatched husk, dark core)
+function dc(x, y, r = 30) {
+  circle(x, y, r + 7, { fill: C.steel, hatch: [C.ink, 30, 4, 1], line: C.line, w: 2 })
+  circle(x, y, r, { fill: C.pale, line: C.line, w: 1.5 })
+  circle(x, y, r * 0.62, { fill: C.fog, hatch: [C.sub, -30, 4, 1], line: C.line, w: 1.2 })
+  circle(x, y, r * 0.25, { fill: C.ink, line: false })
+}
+// the trust: a little truss bridge braced between two limbs (a tree surgeon's brace)
+function trussBridge(a, b, h = 16) {
+  const t = Math.atan2(b[1] - a[1], b[0] - a[0]), n = [Math.sin(t) * h, -Math.cos(t) * h], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = 6
+  const A2 = [a[0] + n[0], a[1] + n[1]], B2 = [b[0] + n[0], b[1] + n[1]]
+  const deck = poly([a, b, B2, A2]); fill(deck, C.pale)
+  seg(a, b, C.line, 2.4); seg(A2, B2, C.line, 1.6)
+  for (let i = 0; i <= k; i++) {
+    const p = [a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k], q = [p[0] + n[0], p[1] + n[1]]
+    seg(p, q, C.line, 1.1)
+    if (i < k) { const p2 = [a[0] + (b[0] - a[0]) * (i + 1) / k + n[0], a[1] + (b[1] - a[1]) * (i + 1) / k + n[1]]; seg(i % 2 ? q : p, i % 2 ? [p2[0] - n[0], p2[1] - n[1]] : p2, C.sub, 1) }
+  }
+  for (const p of [a, b]) circle(p[0], p[1], 5, { fill: C.ink, line: false })
+}
+function label(s, d, x, y, align = 'left', c = C.line) { text(s, x, y - 8, 12, c, align, 1); if (d) text(d, x, y + 9, 11, C.sub, align, 1) }
+function lead(from, knee, to) { dot(from[0], from[1], 3.5); path([from, knee, to], C.line, 1.1) }
+
+function goad() {
+  const gx = 720, gy = 628
+  // ---- the ground and the roots: the forest root, drawn in section ----
+  const soil = rect(260, gy, 960, 56, { line: false }); fill(soil, C.paper); hatch(soil, C.sub, 45, 8, 0.8)
+  seg([260, gy], [1220, gy], C.line, 2); seg([260, gy + 56], [1220, gy + 56], C.line, 0.8)
+  for (const [ex, ey, cx] of [[560, 676, 650], [880, 674, 790], [640, 684, 690], [800, 684, 760], [480, 660, 600], [980, 662, 850]]) {
+    limb([gx + (ex < gx ? -14 : 14), gy - 4], [cx, gy + 12], [ex, ey], 14, 2, false)
+  }
+  // ---- the trunk (forest root domain) and two domain branches ----
+  const lb = [[gx + 4, 520], [540, 520], [400, 352]]                  // left domain branch (the climb starts here)
+  const rb = [[gx - 4, 470], [900, 470], [1040, 318]]                 // right domain branch
+  limb(...lb, 28, 9); limb(...rb, 26, 9)
+  limb([gx, 330], [800, 300], [850, 236], 14, 5)                       // a crown twig
+  limb([gx, 360], [640, 330], [600, 280], 12, 5)
+  const trunk = limb([gx, gy + 6], [gx - 14, 420], [gx, 236], 60, 20)
+  // twigs and workstation leaves
+  const L1 = qb(...lb, 0.45), L2 = qb(...lb, 0.72), R1 = qb(...rb, 0.4), R2 = qb(...rb, 0.68)
+  limb(L1, [L1[0] - 10, L1[1] + 40], [L1[0] - 40, L1[1] + 70], 8, 3)
+  limb(L2, [L2[0] - 40, L2[1] + 6], [L2[0] - 80, L2[1] + 24], 8, 3)
+  limb(R1, [R1[0] + 10, R1[1] + 40], [R1[0] + 44, R1[1] + 70], 8, 3)
+  limb(R2, [R2[0] + 40, R2[1] + 6], [R2[0] + 80, R2[1] + 26], 8, 3)
+  const ws = [L1[0] - 40, L1[1] + 70]                                   // the workstation where the climb starts
+  leaf(...ws, 110); leaf(L2[0] - 80, L2[1] + 24, 165)
+  leaf(R1[0] + 44, R1[1] + 70, 70); leaf(R2[0] + 80, R2[1] + 26, 15); leaf(850, 236, -60, 40); leaf(600, 280, -150, 40)
+  // domain controllers: one at each branch tip, the forest's at the crown
+  const dcL = [400, 352], dcR = [1040, 318], dcRoot = [gx, 226]
+  // the trusts: braces between each domain branch and the trunk
+  const bL = [dcL[0] + 34, dcL[1] - 14], bL2 = [gx - 18, 290], bR = [gx + 18, 270], bR2 = [dcR[0] - 34, dcR[1] - 14]
+  trussBridge(bL, bL2, 14)
+  trussBridge(bR, bR2, 14)
+  dc(...dcL); dc(...dcR); dc(...dcRoot, 34)
+
+  // ---- the climb: the only accent, from the workstation leaf to the forest DC ----
+  const climb = [
+    ...[[ws[0] + 4, ws[1] + 4]],
+    ...qpts(L1, [L1[0] - 10, L1[1] + 40], [L1[0] - 40, L1[1] + 70], 12).reverse(),
+    ...qpts(...lb, 30).filter((_, i) => i >= 13),
+  ]
+  const c2 = [dcL, bL, bL2, [gx - 4, 280], [gx - 2, dcRoot[1] + 40]]
+  for (const [pts, w] of [[climb, 9], [c2, 9]]) { path(pts, C.hazard3, w + 4); path(pts, C.hazard, w) }
+  dc(...dcL); dc(...dcRoot, 34)
+  arc(dcRoot[0], dcRoot[1], 52, 160, 290, C.hazard3, 3, [], true)
+
+  // ---- the attack chain, called out in a column on the left ----
+  const lx = 300
+  lead([ws[0] - 4, ws[1] + 6], [lx + 30, ws[1] + 52], [lx + 8, ws[1] + 52]); label('KERBEROASTING', 'as-rep roasting', lx, ws[1] + 52, 'right')
+  const pA = qb(...lb, 0.55); lead([pA[0] - 6, pA[1] - 12], [lx + 30, 440], [lx + 8, 440]); label('ACL ABUSE', 'up the domain', lx, 440, 'right')
+  lead([dcL[0] - 38, dcL[1] + 4], [lx + 30, 352], [lx + 8, 352]); label('PASS-THE-HASH', 'lateral movement', lx, 352, 'right')
+  lead([500, 316], [lx + 30, 262], [lx + 8, 262]); label('PASS-THE-TICKET', 'across the trust', lx, 262, 'right')
+  lead([dcRoot[0] - 54, dcRoot[1] - 10], [lx + 30, 186], [lx + 8, 186]); label('DCSYNC', 'at the domain controller', lx, 186, 'right')
+
+  // ---- the specimen's parts, called out on the right ----
+  const rx = 1150
+  lead([dcRoot[0] + 38, dcRoot[1]], [rx - 30, 186], [rx - 8, 186]); label('DOMAIN CONTROLLER', 'forest root', rx, 186)
+  lead([dcR[0] + 38, dcR[1]], [rx - 30, 330], [rx - 8, 330]); label('DOMAIN CONTROLLER', 'domain', rx, 330)
+  lead([880, 282], [rx - 30, 244], [rx - 8, 244]); label('CROSS-DOMAIN TRUST', '', rx, 252)
+  lead([R2[0] + 110, R2[1] + 22], [rx - 30, 460], [rx - 8, 460]); label('WORKSTATION', '', rx, 468)
+  lead([1080, gy + 28], [rx - 30, 590], [rx - 8, 590]); label('AD FOREST', 'ttps · iocs · detection vectors', rx, 590)
+
+  // ---- plate furniture: a height dimension and the figure caption ----
+  text('FIG. 1   ACTIVE DIRECTORY ATTACK LAB  ·  GOAD', 260, 708, 11, C.sub, 'left', 3)
+}
+
+window.PARTS = [
+  { slug: 'goad-lab', part: 1, title: 'AD FOREST · THE CLIMB', note: 'WORKSTATION TO DOMAIN CONTROLLER', draw: goad },
+]
+</script>
