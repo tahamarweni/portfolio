@@ -86,6 +86,26 @@ All 25 are on one page at `contact-sheet.png`. Use this table to avoid repeats, 
 | 04 | Idempotent deploy | front elevation of a drawer cabinet keyed by UUID | the updated drawer |
 | 05 | Does it fire | strip chart: attack window, event spikes, re-run window | the re-run window |
 | 06 | Coverage map | polar chart: phases as rings into the Navigator layer | the validated ring (kept honest: empty while nothing is validated) |
+| **Git Quest** · sepia on ledger green, indelible violet · `git-quest/sheet.html` (posts are `.mdx`: render writes `out/`, copy each PNG to the post's `featured.png`) | | | |
+| 00 | The quest | radial: HQ repo at the hub, forks and clones on the orbit, the loop arc | the push → /check → flag loop |
+| 01 | A commit | anatomy: header plates (tree, parent, author, committer, message) into a SHA-1 funnel | the 7-character id |
+| 02 | A branch is a label | slide rule: commits as graduations, branch names as cursors | the main cursor |
+| 03 | Four places | architect's plan: working dir, staging, local repo, origin, upstream as rooms, commands as doors | the push door |
+| 04 | Ghost in the history | geological section: commits as strata, the deleted file as a fossil, borehole | the fossil secret |
+| 05 | Rewriting history | projection drawing: five originals projected through a rebase plane into one commit | the squashed commit |
+| 06 | Shipping as a team | canal lock elevation: branch → PR boat → protected gate → main, tag as a benchmark | the protect-main gate |
+| 07 | The Quest Master | circuit board: issue_comment edge connector, if: gate, bot.py chip, bare clone | the git clone --bare chip |
+| **Operation Lighthouse** · bone on garnet-black, beam ice · `operation-lighthouse/sheet.html` (series name repainted in the title cell with tighter tracking) | | | |
+| 00 | The workshop | section through the lighthouse: kernel bedrock, shell door, R1–R6 floors | the lamp and beam (the finale) |
+| 01 | The kernel | radial protection rings: hardware core, kernel sectors, syscall wall with one door | cat's openat/read/write through the door |
+| 02 | The shell | conveyor production line READ → SPLIT → EXPAND → FIND → FORK → EXEC → WAIT | the EXPAND station |
+| 03 | Everything is a file | exploded anatomy: directory names → inode → data blocks, symlink inode | the inode |
+| 04 | Pipes | process piping: log tank, six tool vessels with fd 0/1/2, stderr manifold to /dev/null, gauge | the stdout → stdin line |
+| 05 | Permissions | DIP-switch banks: /usr/bin/passwd 4755, ops_key 0644/0600, /tmp 1777 | the SUID switch |
+| 06 | Processes | strip chart: PID 1, the respawning parent, the miner, the beacon's signals | the parent's loop trace |
+| 07 | The network | sequence diagram: handshake, 403 → X-Agent → 200, PIN comb into the vault | the 10,000-PIN comb |
+| 08 | Five backdoors | floor plan of the breached box: legit vs intruder objects per room | the surgeon's path through the five |
+| 09 | Behind the scenes | isometric: lab server slab, caged lab/box containers, separate scoreboard | the ForceCommand route |
 
 **Not used yet:** a gantt or timeline of phases, a tree or flowchart with decision diamonds, a lock-and-key mechanism *drawn mechanically* (not a padlock icon), a map with routes, a Venn diagram, a sankey or flow-width diagram, a state machine, a cross-section of a cable or fibre, a circuit board, a periodic-table-like grid, a weighing scale or balance, a funnel, a clock face, a compass rose, a film strip, a ledger page.
 
