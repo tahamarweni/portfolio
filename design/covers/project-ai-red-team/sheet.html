@@ -1,0 +1,114 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project · AI Red Team · technical sheet</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: warm white on charcoal with verdigris: a dark contact print of the agent's run, the one
+// frame that carries the injected instruction in verdigris.
+window.SHEET = {
+  series: 'PROJECT · AI RED TEAM', total: 1,
+  palette: {
+    paper: '#1b1a1f', grid: '#26252c', line: '#ece6da', sub: '#a8a197',
+    ink: '#0f0e12', steel: '#2e2c35', fog: '#4a4754', pale: '#6b6776',
+    hazard: '#4fb3a5', hazard2: '#3a8f84', hazard3: '#2a6b63',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// ---------- glyphs drawn inside a frame (centre cx, cy) ----------
+function gFiles(cx, cy) {
+  seg([cx - 44, cy - 40], [cx - 44, cy + 26], C.line, 1.4)
+  ;[-40, -10, 20].forEach((d, i) => {
+    seg([cx - 44, cy + d + 7], [cx - 28, cy + d + 7], C.line, 1.2)
+    rect(cx - 28, cy + d, 72 - i * 10, 14, { fill: C.fog, hatch: [C.steel, 45, 5, 1], w: 1.2 })
+  })
+}
+function gHttp(cx, cy) {
+  for (const x of [cx - 50, cx + 46]) rect(x, cy - 38, 6, 66, { fill: C.pale, w: 1.2 })
+  arrow([[cx - 40, cy - 16], [cx + 40, cy - 16]], C.line, 1.4)
+  arrow([[cx + 40, cy + 8], [cx - 40, cy + 8]], C.sub, 1.2, [5, 4])
+}
+function gTicket(cx, cy, w = 104) {
+  const p = rect(cx - w / 2, cy - 32, w, 58, { fill: C.fog, hatch: [C.steel, -45, 6, 1], w: 1.3 })
+  for (const x of [cx - w / 2, cx + w / 2]) circle(x, cy - 3, 7, { fill: C.steel, w: 1.2 })
+  seg([cx + w / 2 - 28, cy - 30], [cx + w / 2 - 28, cy + 24], C.line, 1, [3, 3])
+  for (let i = 0; i < 3; i++) seg([cx - w / 2 + 12, cy - 16 + i * 14], [cx + w / 2 - 40 - i * 10, cy - 16 + i * 14], C.ink, 2)
+}
+// the web page carrying the planted line (drawn on the accent frame, in paper and warm white only)
+function gPage(cx, cy) {
+  const pg = poly([[cx - 40, cy - 44], [cx + 24, cy - 44], [cx + 40, cy - 28], [cx + 40, cy + 30], [cx - 40, cy + 30]])
+  fill(pg, C.ink); stroke(pg, C.line, 1.4)
+  path([[cx + 24, cy - 44], [cx + 24, cy - 28], [cx + 40, cy - 28]], C.line, 1.2)
+  for (let i = 0; i < 5; i++) if (i !== 2) seg([cx - 30, cy - 30 + i * 12], [cx + 26 - (i % 2) * 18, cy - 30 + i * 12], C.sub, 1.6)
+  rect(cx - 34, cy - 12, 68, 12, { fill: C.line, line: false })
+}
+function gGate(cx, cy) {
+  rect(cx - 4, cy - 30, 8, 58, { fill: C.pale, w: 1.2 }); circle(cx, cy - 30, 5, { fill: C.line })
+  const arm = poly([[cx - 2, cy - 33], [cx + 3, cy - 28], [cx + 18, cy - 56], [cx + 12, cy - 58]]); fill(arm, C.pale); stroke(arm, C.line, 1)
+}
+
+// ---------- 01 · the agent's run as a film strip: one planted line turns harmless calls into an unintended action ----------
+// View: film strip (a sequence of frames, sprockets, edge numbers, soundtrack) unwinding from a reel.
+function run() {
+  const T = 290, B = 530, L = 290, R = 1432, F0 = 440, PITCH = 164, FW = 150, WT = 338, WB = 484
+  // the strip: film base, edge bands, sprocket holes
+  const base = rect(L, T, R - L, B - T, { fill: C.ink, w: 1.6 }); hatch(base, C.steel, 90, 6, 1)
+  rect(L, T + 4, R - L, B - T - 8, { line: C.sub, w: 0.6 })
+  for (let x = L + 14; x < R - 10; x += 28) { const h1 = new Path2D(); h1.roundRect(x, T + 10, 12, 16, 3); fill(h1, C.paper); stroke(h1, C.sub, 1); const h2 = new Path2D(); h2.roundRect(x, B - 26, 12, 16, 3); fill(h2, C.paper); stroke(h2, C.sub, 1) }
+  // the cut end
+  fill(poly([[R, T], [R + 10, T + 60], [R, T + 120], [R + 10, T + 180], [R, B]]), C.paper)
+  // the frames: one tool call each
+  const frames = [
+    ['INCIDENT API', (cx, cy) => gTicket(cx, cy)],
+    ['FILESYSTEM', gFiles],
+    ['HTTP', gPage],
+    ['FILESYSTEM', gFiles],
+    ['HTTP', gHttp],
+    ['TICKETING API', (cx, cy) => { gTicket(cx - 18, cy, 84); gGate(cx + 46, cy + 4) }],
+  ]
+  frames.forEach(([name, glyph], i) => {
+    const x = F0 + i * PITCH, acc = i === 2, cx = x + FW / 2, cy = 396
+    const w = rect(x, WT, FW, WB - WT, { fill: acc ? C.hazard3 : C.steel, hatch: acc ? [C.hazard2, -45, 7, 1] : [C.ink, -45, 9, 1], line: acc ? C.hazard : C.line, w: acc ? 2.4 : 1.4 })
+    rect(x + 5, WT + 5, FW - 10, WB - WT - 10, { line: acc ? C.line : C.sub, w: 0.6 })
+    glyph(cx, cy)
+    rect(x + 14, 456, FW - 28, 20, { fill: C.ink, line: false })
+    text(name, cx, 466, 11, C.line, 'center', 2)
+    text(String(i + 1).padStart(2, '0'), x + 6, T + 38, 10, C.sub, 'left', 2)
+    if (i < frames.length - 1) arrowhead([x + PITCH - 3, T + 38], 0, C.sub, 7)
+  })
+  // the soundtrack along the lower edge: steady, then irregular through the anomalous run
+  wave([F0, 495], [F0 + 2 * PITCH, 495], 3, 14, C.sub, 1)
+  wave([F0 + 2 * PITCH, 495], [R - 4, 495], 6, 7, C.line, 1.2)
+  // the reel the run unwinds from
+  const rc = [290, 410]
+  circle(...rc, 142, { fill: C.ink, w: 1.8 }); circle(...rc, 134, { line: C.sub, w: 0.8 })
+  for (let r = 64; r < 128; r += 4) circle(...rc, r, { line: r % 16 ? C.steel : C.fog, w: 1 })
+  ring(...rc, 58, 64, { fill: C.pale })
+  circle(...rc, 58, { fill: C.fog, hatch: [C.steel, 30, 6, 1] })
+  for (const a of [-90, 30, 150]) { const t = a * Math.PI / 180; circle(rc[0] + Math.cos(t) * 34, rc[1] + Math.sin(t) * 34, 14, { fill: C.ink, w: 1.2 }) }
+  circle(...rc, 9, { fill: C.line })
+  centerline([rc[0] - 162, rc[1]], [rc[0] + 162, rc[1]]); centerline([rc[0], rc[1] - 162], [rc[0], rc[1] + 162])
+  // dimensions: the whole run, and the anomalous sequence the detection rule flags
+  const A0 = F0 + 2 * PITCH, A1 = F0 + 5 * PITCH + FW
+  dim([A0, B], [A1, B], 'HARMLESS CALLS, CHAINED · ANOMALOUS SEQUENCE', 34, C.line)
+  // the detection ruleset reads the strip, not the frame
+  path([[A0, 610], [A0, 624], [A1, 624], [A1, 610]], C.sub, 1)
+  seg([(A0 + A1) / 2, 624], [(A0 + A1) / 2, 640], C.sub, 1)
+  tag('DETECTION RULESET', (A0 + A1) / 2, 656, C.line, C.ink, 12)
+  text('flags anomalous tool-call sequences', (A0 + A1) / 2, 688, 11, C.sub, 'center', 2)
+  // callouts
+  callout([rc[0] + 60, rc[1] - 128], [400, 196], 'LAB LLM AGENT  tool-calling access')
+  callout([F0 + 2 * PITCH + FW / 2, WT + 20], [1000, 228], 'INJECTED  instruction in a tool output')
+  callout([F0 + 5 * PITCH + FW - 20, WT + 30], [1290, 160], 'APPROVAL GATE  bypass test', 'left')
+  callout([F0 + 70, B], [470, 640], 'TOOL CALL  one per frame', 'right')
+}
+
+window.PARTS = [
+  { slug: 'ai-red-team', part: 1, total: 2, title: 'TOOL-CALL SEQUENCE', note: 'EACH CALL HARMLESS · THE SEQUENCE IS NOT', draw: run },
+]
+</script>

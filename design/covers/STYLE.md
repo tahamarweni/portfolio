@@ -111,6 +111,14 @@ A series sets its identity at the top of its `sheet.html`, before loading the ki
 | Infra Kes7a | umber on cream, rust and copper faces, sun orange | `#f1e4ce` | `#282426` | `#a54829` · `#d4925e` · `#f8efe0` | `#e06d36` |
 | What The Sigma | blueprint: pale lines on deep navy, IBM blue | `#0c1b33` | `#d7e3fa` | `#152846` · `#21396a` · `#2f4f86` | `#78a9ff` |
 | Field notes (standalone posts, `notes/sheet.html`) | plum and rose on cool grey | `#ecebee` | `#2a2330` | `#5e4566` · `#a993ad` · `#ddd5df` | `#d9667f` |
+| Project · client pentest | charcoal and vermilion on white | `#f7f5f1` | `#1c1c1e` | `#3d3b38` · `#9b968e` · `#e4e0d8` | `#e0442b` |
+| Project · MFA research | oxblood on linen, turquoise | `#f2ebe3` | `#3a1418` | `#7a3b43` · `#c49a9c` · `#efdcd9` | `#17a2a6` |
+| Project · attack paths | indigo on sandstone, cerulean | `#ece0c8` | `#1e2448` | `#343d72` · `#8b93bf` · `#e8e4dc` | `#2f9fd4` |
+| Project · GOAD | navy-black on slate, emerald | `#dfe4ea` | `#141d2b` | `#4a5872` · `#9aa6b8` · `#eef1f5` | `#1d9a6c` |
+| Project · SOC lab | deep teal on bone, brass | `#f3eee4` | `#10323a` | `#24545e` · `#86aab0` · `#dfeae9` | `#c79a2b` |
+| Project · AI-SOAR | olive and ochre on parchment, lapis | `#efe5cc` | `#2e321d` | `#5f6634` · `#b2a86c` · `#f2ead4` | `#2c5db5` |
+| Project · AI red team | warm white on charcoal, verdigris | `#1b1a1f` | `#ece6da` | `#2e2c35` · `#4a4754` · `#6b6776` | `#4fb3a5` |
+| Project · malware lab | sage on green-black, signal orange | `#0f1a17` | `#d6e6dc` | `#1c2e27` · `#2f4a3f` · `#4d6b5d` | `#ff7a2f` |
 | Git Quest | ledger: sepia ink on ledger green, indelible (copying-pencil) violet | `#e2eadb` | `#2a2018` | `#6e5340` · `#b9a487` · `#f3f0e3` | `#7446c9` |
 | Operation Lighthouse | night watch: bone on garnet-black, madder faces, beam ice | `#24131a` | `#f2e6da` | `#3f2229` · `#663942` · `#8e5c62` | `#8fdcea` |
 

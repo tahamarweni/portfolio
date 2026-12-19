@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
 import { BookOpen, Crosshair, Layers, CornerDownLeft, Terminal } from 'lucide-react'
-import { site } from '@/lib/site'
+import { projects, site } from '@/lib/site'
 
 export type SearchItem = { type: 'writeup' | 'post' | 'series' | 'page'; title: string; url: string; meta: string; keywords: string }
 
@@ -31,7 +31,8 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
     ...site.nav.map((n) => ({ type: 'page' as const, title: n.label, url: n.href, meta: 'page', keywords: '' })),
     { type: 'page', title: 'Experience', url: '/whoami#experience', meta: 'profile', keywords: 'work roles whoami' },
     { type: 'page', title: 'Skills', url: '/whoami#toolkit', meta: 'profile', keywords: 'toolkit' },
-    { type: 'page', title: 'Major findings', url: '/projects#op-1-p1', meta: 'projects', keywords: 'pentest databases' },
+    { type: 'page', title: 'Major findings', url: '/projects/client-pentest#f-01', meta: 'projects', keywords: 'pentest findings' },
+    ...projects.map((p) => ({ type: 'page' as const, title: p.codename ? `${p.codename} · ${p.name}` : p.name, url: `/projects/${p.slug}`, meta: 'project', keywords: p.stack.join(' ') })),
     { type: 'page', title: 'Topics and tools', url: '/tags', meta: 'tags', keywords: 'techniques' },
     ...items,
   ], [items])

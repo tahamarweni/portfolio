@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { posts, writeups, series } from '@/lib/content'
-import { site } from '@/lib/site'
+import { projects, site } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ['', '/writeups', '/blog', '/projects', '/whoami', '/tags'].map((p) => ({ url: `${site.url}${p}` }))
@@ -8,5 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...pages,
     ...[...posts, ...writeups].map((x) => ({ url: `${site.url}${x.url}`, lastModified: x.updated ?? x.date })),
     ...series.map((s) => ({ url: `${site.url}${s.url}` })),
+    ...projects.map((p) => ({ url: `${site.url}/projects/${p.slug}` })),
   ]
 }

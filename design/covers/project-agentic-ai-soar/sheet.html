@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PROJECT · AI-SOAR · technical sheet</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: olive and ochre on parchment, like an old procedure manual; lapis only for the human decision.
+window.SHEET = {
+  series: 'PROJECT · AI-SOAR', total: 1,
+  palette: {
+    paper: '#efe5cc', grid: '#e0d3b4', line: '#2e321d', sub: '#5a5f3a',
+    ink: '#2e321d', steel: '#5f6634', fog: '#b2a86c', pale: '#f2ead4',
+    hazard: '#2c5db5', hazard2: '#224a92', hazard3: '#19376e',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// an engraved process plate: double outline, hatched index strip with its step number, rivets
+function plate(cx, cy, n, name, detail, w = 178, h = 84) {
+  const x = cx - w / 2, y = cy - h / 2
+  rect(x + 5, y + 5, w, h, { fill: C.steel, hatch: [C.ink, -45, 4, 1], line: false })
+  rect(x, y, w, h, { fill: C.pale, line: C.line, w: 1.8 })
+  rect(x + 5, y + 5, w - 10, h - 10, { line: C.sub, w: 0.7 })
+  rect(x + 5, y + 5, 26, h - 10, { fill: C.fog, hatch: [C.steel, 90, 4, 1], line: C.sub, w: 0.7 })
+  circle(x + 18, cy, 11, { fill: C.pale, line: C.line, w: 1 }); text(n, x + 18, cy + 1, 10, C.ink, 'center', 0)
+  for (const [px, py] of [[x + w - 11, y + 11], [x + w - 11, y + h - 11]]) circle(px, py, 2.5, { fill: C.fog, line: C.line, w: 0.8 })
+  text(name, x + 31 + (w - 31) / 2, cy - 11, 12, C.line, 'center', 1.5)
+  text(detail, x + 31 + (w - 31) / 2, cy + 13, 11, C.sub, 'center', 1)
+}
+// a flowchart terminator (stadium)
+function terminator(cx, cy, name, detail, w = 150, h = 64, s = {}) {
+  const p = new Path2D(); p.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2)
+  fill(p, s.fill ?? C.fog); hatch(p, s.hatchC ?? C.steel, 0, 5, 1)
+  const q = new Path2D(); q.roundRect(cx - w / 2 + 8, cy - h / 2 + 8, w - 16, h - 16, (h - 16) / 2); fill(q, C.pale); stroke(q, C.sub, 0.8)
+  stroke(p, C.line, 1.8)
+  text(name, cx, cy - (detail ? 7 : 0), 12, C.line, 'center', 2); if (detail) text(detail, cx, cy + 11, 10, C.sub, 'center', 1)
+}
+
+// ---------- 01 · agents work the alert, a human decides: a flowchart with one decision diamond ----------
+// View: flowchart (process plates, stored-data drum, decision diamond)
+function soar() {
+  const Y = 290, xs = [222, 430, 642, 854, 1066, 1280]
+  // the process line
+  for (let i = 0; i < 5; i++) arrow([[xs[i] + (i ? 94 : 80), Y], [xs[i + 1] - 92, Y]], C.line, 1.6)
+  terminator(xs[0], Y, 'ALERT', 'normalised', 160, 72)
+  plate(xs[1], Y, '01', 'TRIAGE', 'alert triage')
+  plate(xs[2], Y, '02', 'INVESTIGATION', 'entity pivots')
+  plate(xs[3], Y, '03', 'CTI ENRICHMENT', 'iocs · att&ck')
+  plate(xs[4], Y, '04', 'HUNTING', 'kql · spl · elastic')
+  plate(xs[5], Y, '05', 'RESPONSE PLAN', 'recommendations')
+
+  // CrewAI agents span the five plates
+  dim([xs[1] - 89, Y - 46], [xs[5] + 89, Y - 46], 'CREWAI · LLM AGENTS · TOOLS THROUGH CONTROLLED APIS', -44)
+
+  // the shared incident state: a stored-data drum under the flow
+  const sx0 = 330, sx1 = 920, sy = 520, sr = 74, rx = 26
+  const body = new Path2D(); body.moveTo(sx0, sy - sr); body.lineTo(sx1, sy - sr); body.ellipse(sx1, sy, rx, sr, 0, -Math.PI / 2, Math.PI / 2); body.lineTo(sx0, sy + sr); body.ellipse(sx0, sy, rx, sr, 0, Math.PI / 2, -Math.PI / 2); body.closePath()
+  fill(body, C.fog); hatch(body, C.steel, 90, 6, 1)
+  const band = new Path2D(); band.rect(sx0, sy - sr + 12, sx1 - sx0, 2 * sr - 24); ctx.save(); ctx.clip(body); fill(band, C.pale); ctx.restore()
+  stroke(body, C.line, 1.8)
+  circle(sx0, sy, rx, { fill: C.pale, hatch: [C.fog, 45, 5, 1], line: C.line, w: 1.6 }, sr)
+  circle(sx0, sy, rx - 8, { line: C.sub, w: 0.7 }, sr - 10)
+  centerline([sx0 - 50, sy], [sx1 + 50, sy])
+  // the fields it holds
+  const row = (items, y) => { let x = sx0 + 60; for (const it of items) { ctx.save(); ctx.font = '11px Sheet'; ctx.letterSpacing = '2px'; const w = ctx.measureText(it).width + 16; ctx.restore(); tag(it, x + w / 2, y, C.line, C.paper, 11); x += w + 14 } }
+  row(['entities', 'iocs', 'evidence', 'timelines'], sy - 22)
+  row(['att&ck techniques', 'hypotheses', 'findings'], sy + 22)
+  // agents read and write the shared state
+  for (const x of xs.slice(1, 4)) { const top = sy - sr; path([[x, Y + 48], [x, top]], C.sub, 1.2, [5, 5]); dot(x, top, 3, C.sub); arrowhead([x, Y + 48], -Math.PI / 2, C.sub, 9) }
+  path([[xs[4], Y + 48], [xs[4], sy - 40], [sx1 + 20, sy - 40]], C.sub, 1.2, [5, 5]); dot(sx1 + 20, sy - 40, 3, C.sub); arrowhead([xs[4], Y + 48], -Math.PI / 2, C.sub, 9)
+
+  // the human decision before containment (accent)
+  const dx = 1280, dy = 492, hw = 112, hh = 80
+  arrow([[dx, Y + 48], [dx, dy - hh - 2]], C.line, 1.6)
+  const dia = poly([[dx, dy - hh], [dx + hw, dy], [dx, dy + hh], [dx - hw, dy]])
+  fill(poly([[dx + 5, dy - hh + 5], [dx + hw + 5, dy + 5], [dx + 5, dy + hh + 5], [dx - hw + 5, dy + 5]]), C.hazard3)
+  fill(dia, C.hazard); hatch(dia, C.hazard2, 45, 5, 1); stroke(dia, C.hazard3, 2)
+  const inner = poly([[dx, dy - hh + 20], [dx + hw - 28, dy], [dx, dy + hh - 20], [dx - hw + 28, dy]])
+  fill(inner, C.pale); stroke(inner, C.hazard3, 1)
+  text('HUMAN', dx, dy - 9, 11, C.ink, 'center', 2); text('AUTHORISES?', dx, dy + 9, 11, C.ink, 'center', 1)
+
+  // yes: down to containment
+  arrow([[dx, dy + hh + 2], [dx, 618]], C.line, 1.8)
+  text('YES', dx + 12, dy + hh + 20, 12, C.line, 'left', 2)
+  const cp = rect(dx - 84, 620, 168, 52, { fill: C.ink, hatch: [C.steel, -45, 5, 1], w: 1.8 })
+  rect(dx - 72, 630, 144, 32, { fill: C.pale, line: C.line, w: 1 })
+  text('CONTAINMENT', dx, 646, 12, C.line, 'center', 2)
+  // no: back to the plan, nothing contained
+  path([[dx - hw - 2, dy], [1120, dy], [1120, 384], [1222, 384], [1222, Y + 46]], C.line, 1.6, [8, 5]); arrowhead([1222, Y + 46], -Math.PI / 2, C.line, 11)
+  text('NO', 1108, 430, 12, C.line, 'right', 2)
+  text('nothing contained', 1160, 514, 11, C.sub, 'right', 1)
+
+  // callouts
+  callout([sx0 + 160, sy + sr], [460, 652], 'SHARED INCIDENT STATE  memory for every agent')
+}
+
+window.PARTS = [
+  { slug: 'agentic-ai-soar', part: 1, total: 2, title: 'AGENTS PROPOSE', note: 'AGENTS INVESTIGATE · A HUMAN AUTHORISES', draw: soar },
+]
+</script>

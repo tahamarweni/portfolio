@@ -1,15 +1,16 @@
 'use client'
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '@/lib/cn'
+import { Lead, Opener, Path, Tile, Volume, type BlogPost, type BlogSeries } from './BlogFront'
 
 export type BlogTopic = { slug: string; title: string; summary: string; color: string; count: number }
-export type BlogSeries = { slug: string; title: string; url: string; topic: string; color: string; parts: string[] }
-export type BlogItem = { slug: string; topic: string; series?: string; text: string }
+export type { BlogSeries, BlogPost }
 
 // selection lives in the URL hash: #<topic> or #series/<slug>, so filtered views are linkable
 const subscribe = (cb: () => void) => { window.addEventListener('hashchange', cb); return () => window.removeEventListener('hashchange', cb) }
+const scrollUp = () => document.getElementById('notes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const readHash = () => decodeURIComponent(window.location.hash.slice(1))
 function select(h: string) {
   if (h) window.location.hash = h
@@ -29,9 +30,7 @@ function Side({ h, hash, onPick, color, label, count, sub }: { h: string; hash: 
   )
 }
 
-export function BlogExplorer({ topics, series, items, cards }: {
-  topics: BlogTopic[]; series: BlogSeries[]; items: BlogItem[]; cards: Record<string, ReactNode>
-}) {
+export function BlogExplorer({ topics, series, items }: { topics: BlogTopic[]; series: BlogSeries[]; items: BlogPost[] }) {
   const hash = useSyncExternalStore(subscribe, readHash, () => '')
   const [q, setQ] = useState('')
   const activeSeries = hash.startsWith('series/') ? series.find((s) => s.slug === hash.slice(7)) : undefined
@@ -46,7 +45,12 @@ export function BlogExplorer({ topics, series, items, cards }: {
       terms.every((t) => i.text.includes(t)))
   }, [items, q, activeSeries, activeTopic])
 
-  const visibleTopics = activeTopic ? [activeTopic] : topics
+  const byslug = useMemo(() => Object.fromEntries(items.map((p) => [p.slug, p])), [items])
+  const lead = items[0]
+  // newest activity first: a series ranks by its most recent part
+  const latest = (s: BlogSeries) => Math.max(...s.parts.map((slug) => +new Date(byslug[slug]?.iso ?? 0)))
+  const shownSeries = series.filter((s) => !activeTopic || s.topic === activeTopic.slug).sort((a, b) => latest(b) - latest(a))
+  const singles = items.filter((p) => (!p.series || !series.some((s) => s.slug === p.series)) && (!activeTopic || p.topic === activeTopic.slug))
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
@@ -74,73 +78,59 @@ export function BlogExplorer({ topics, series, items, cards }: {
       </aside>
 
       <div className="min-w-0">
-        {/* current view heading */}
         <AnimatePresence initial={false} mode="wait">
           <motion.div key={hash + (q ? '?' : '')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-            {(activeTopic || activeSeries) && (
-              <div className="mb-10 border-b border-line pb-8">
+            {(activeTopic || activeSeries) && !q && (
+              <div className="mb-12">
                 <div className="flex items-center gap-3 font-mono text-[0.75rem] uppercase tracking-[0.2em]" style={{ color: activeTopic?.color }}>
                   <span className="h-px w-8" style={{ background: activeTopic?.color }} />
                   {activeSeries ? <>series <span className="text-dim">in</span> {activeTopic?.title}</> : 'topic'}
                 </div>
                 <h2 className="display mt-3 text-4xl text-paper md:text-5xl">{activeSeries?.title ?? activeTopic?.title}</h2>
-                {!activeSeries && activeTopic?.summary && <p className="mt-3 max-w-2xl text-mute">{activeTopic.summary}</p>}
-                {activeSeries && <Link href={activeSeries.url} className="mt-4 inline-block font-mono text-xs text-mute hover:text-paper">open the series page →</Link>}
+                {(activeSeries?.summary || activeTopic?.summary) && <p className="mt-3 max-w-2xl text-pretty text-mute">{activeSeries?.summary || activeTopic?.summary}</p>}
+                <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs">
+                  <button onClick={() => select('')} className="text-mute hover:text-paper">← every note</button>
+                  {activeSeries && <Link href={activeSeries.url} className="text-mute hover:text-paper">the series page ↗</Link>}
+                </div>
               </div>
             )}
 
-            {q || activeSeries ? (
-              <div className="space-y-1">
-                {(activeSeries ? activeSeries.parts.filter((slug) => matches.some((m) => m.slug === slug)) : matches.map((m) => m.slug))
-                  .map((slug) => <div key={slug}>{cards[slug]}</div>)}
-                {matches.length === 0 && <p className="py-16 text-center font-mono text-sm text-dim">No posts found. Try a broader search.</p>}
-              </div>
+            {q ? (
+              <section>
+                <Opener kicker={`${matches.length} found`} title={`“${q.trim()}”`} />
+                {matches.length > 0
+                  ? <div className="grid gap-5 sm:grid-cols-2">{matches.map((p) => <Tile key={p.slug} p={p} />)}</div>
+                  : <p className="py-16 text-center font-mono text-sm text-dim">Nothing matches. Try a broader word.</p>}
+              </section>
+            ) : activeSeries ? (
+              <Path s={activeSeries} byslug={byslug} slugs={activeSeries.parts} />
             ) : (
-              <div className="space-y-16">
-                {visibleTopics.map((t) => {
-                  const inTopic = items.filter((i) => i.topic === t.slug)
-                  const topicSeries = series.filter((s) => s.topic === t.slug)
-                  const singles = inTopic.filter((i) => !i.series || !topicSeries.some((s) => s.slug === i.series))
-                  return (
-                    <section key={t.slug}>
-                      {!activeTopic && (
-                        <button onClick={() => select(t.slug)} className="group mb-5 flex w-full items-end justify-between gap-4 border-b border-line pb-4 text-left">
-                          <div>
-                            <div className="flex items-center gap-2.5">
-                              <span className="size-2 rounded-full" style={{ background: t.color, boxShadow: `0 0 12px ${t.color}` }} />
-                              <h2 className="display text-3xl text-paper md:text-4xl">{t.title}</h2>
-                            </div>
-                            {t.summary && <p className="mt-2 text-sm text-mute">{t.summary}</p>}
-                          </div>
-                          <span className="shrink-0 font-mono text-xs text-dim transition group-hover:text-paper">{t.count} posts →</span>
-                        </button>
-                      )}
-                      <div className="space-y-6">
-                        {topicSeries.map((s) => (
-                          <div key={s.slug} className="rounded-md border border-line bg-ink-1/50">
-                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-                              <div className="flex items-center gap-2.5 font-mono text-xs">
-                                <span className="uppercase tracking-[0.2em]" style={{ color: s.color }}>series</span>
-                                <span className="text-paper">{s.title}</span>
-                                <span className="text-dim">· {s.parts.length} parts</span>
-                              </div>
-                              <button onClick={() => select(`series/${s.slug}`)} className="font-mono text-xs text-mute hover:text-paper">
-                                {s.parts.length > 3 && !activeTopic ? `all ${s.parts.length} parts →` : 'focus →'}
-                              </button>
-                            </div>
-                            <div className="p-1.5">{(activeTopic ? s.parts : s.parts.slice(0, 3)).map((slug) => <div key={slug}>{cards[slug]}</div>)}</div>
-                          </div>
-                        ))}
-                        {singles.length > 0 && (
-                          <div>
-                            {topicSeries.length > 0 && <div className="label mb-2 px-3">{'//'} standalone</div>}
-                            <div className="space-y-1">{singles.map((i) => <div key={i.slug}>{cards[i.slug]}</div>)}</div>
-                          </div>
-                        )}
-                      </div>
-                    </section>
-                  )
-                })}
+              <div className="space-y-20">
+                {!activeTopic && lead && (
+                  <section><Opener kicker="the latest" title="Fresh off the desk" color={lead.color} /><Lead p={lead} /></section>
+                )}
+                {activeTopic ? shownSeries.map((s) => (
+                  <section key={s.slug}>
+                    <Opener kicker={`series · ${s.parts.length} ${s.parts.length === 1 ? 'part' : 'parts'}`} title={s.title} color={s.color}
+                      aside={<button onClick={() => { select(`series/${s.slug}`); scrollUp() }} className="shrink-0 font-mono text-xs text-mute hover:text-paper">focus →</button>} />
+                    <Path s={s} byslug={byslug} slugs={s.parts} />
+                  </section>
+                )) : shownSeries.length > 0 && (
+                  <section>
+                    <Opener kicker={`${shownSeries.length} series · read in order`} title="Series" />
+                    <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2">
+                      {shownSeries.map((s) => <Volume key={s.slug} s={s} byslug={byslug} onFocus={() => { select(`series/${s.slug}`); scrollUp() }} />)}
+                    </div>
+                  </section>
+                )}
+                {singles.length > 0 && (
+                  <section>
+                    <Opener kicker="one-offs" title={activeTopic && !shownSeries.length ? 'Notes' : 'Standalone notes'} />
+                    <div className={cn('grid gap-5', singles.length > 1 && 'sm:grid-cols-2')}>
+                      {singles.map((p) => <Tile key={p.slug} p={p} wide={singles.length === 1} />)}
+                    </div>
+                  </section>
+                )}
               </div>
             )}
           </motion.div>

@@ -1,7 +1,7 @@
 import { posts as allPosts, writeups as allWriteups, series as allSeries, topics as allTopics } from '#content'
 import type { Post, Writeup, Series, Topic } from '#content'
 import htbRaw from '../../content/data/htb-stats.json'
-import type { Stance } from './site'
+import type { Project, Stance } from './site'
 
 export type { Post, Writeup, Series, Topic }
 
@@ -108,3 +108,15 @@ export const label = {
   platform: { hackthebox: 'HackTheBox', tryhackme: 'TryHackMe', vulnlab: 'VulnLab', ctf: 'CTF', research: 'Research' },
   kind: { machine: 'Machine', sherlock: 'Sherlock', room: 'Room', cve: 'CVE', challenge: 'Challenge', prolab: 'Pro Lab' },
 } as const
+
+/** what to read about a project: its series parts in order, then posts and writeups sharing its tags */
+export function projectWriting(p: Project) {
+  const parts = p.series ? seriesParts(p.series) : []
+  const inSeries = new Set(parts.map((x) => x.slug))
+  const tags = new Set(p.tags ?? [])
+  const related = [...posts.filter((x) => !inSeries.has(x.slug)), ...writeups]
+    .filter((x) => x.tags.some((t) => tags.has(t)))
+    .sort(byDate)
+    .slice(0, 6)
+  return { parts, related }
+}

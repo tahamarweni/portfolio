@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PROJECT · SOC LAB · technical sheet</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: deep teal on bone with brass: a SOC console's calm ink, and brass only for the case that comes out.
+window.SHEET = {
+  series: 'PROJECT · SOC LAB', total: 1,
+  palette: {
+    paper: '#f3eee4', grid: '#e4ddcf', line: '#10323a', sub: '#2f5a62',
+    ink: '#10323a', steel: '#24545e', fog: '#86aab0', pale: '#dfeae9',
+    hazard: '#c79a2b', hazard2: '#a37d1f', hazard3: '#7c5e15',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// a sankey ribbon from a vertical edge at x0 (a0..b0) to one at x1 (a1..b1)
+function ribbon(x0, a0, b0, x1, a1, b1, s = {}) {
+  const m = (x0 + x1) / 2, p = new Path2D()
+  p.moveTo(x0, a0); p.bezierCurveTo(m, a0, m, a1, x1, a1); p.lineTo(x1, b1); p.bezierCurveTo(m, b1, m, b0, x0, b0); p.closePath()
+  if (s.fill) fill(p, s.fill); if (s.hatch) hatch(p, ...s.hatch); if (s.hatch2) hatch(p, ...s.hatch2)
+  const e = new Path2D(); e.moveTo(x0, a0); e.bezierCurveTo(m, a0, m, a1, x1, a1); e.moveTo(x1, b1); e.bezierCurveTo(m, b1, m, b0, x0, b0)
+  stroke(e, s.line ?? C.line, s.w ?? 1.5, s.dash ?? [])
+  return p
+}
+// a stage node: an engraved vertical bar with a double outline
+function node(x, a, b, w = 20) {
+  rect(x - w / 2 - 4, a - 6, w + 8, b - a + 12, { fill: C.paper, line: C.line, w: 0.8 })
+  rect(x - w / 2, a, w, b - a, { fill: C.ink, hatch: [C.steel, 45, 5, 1], w: 1.6 })
+}
+
+// ---------- 01 · the SOC lab as a flow-width chart: many raw logs narrowed into a few enriched cases ----------
+// View: sankey / flow-width diagram on a staged axis
+function soc() {
+  const X = { src: 200, norm: 480, corr: 770, enr: 1050, cs: 1290 }
+  // stage centre lines behind everything
+  for (const x of Object.values(X)) centerline([x, 170], [x, 640])
+
+  // 01 sources: three raw log streams, each engraved differently
+  const src = [['SYSMON', 180, 300, 230, 350, 45], ['WINDOWS EVENT LOGS', 330, 430, 350, 450, -45], ['LINUX SYSLOG', 460, 540, 450, 530, 0]]
+  for (const [name, a, b, na, nb, ang] of src) {
+    ribbon(X.src, a, b, X.norm - 14, na, nb, { fill: C.pale, hatch: [C.fog, ang, 6, 1] })
+    rect(X.src - 18, a, 18, b - a, { fill: C.steel, hatch: [C.ink, 90, 4, 1], w: 1.4 })
+    tag(name, X.src + 30 + name.length * 5.4, (a + b) / 2, C.line, C.paper, 11)
+  }
+
+  // the rest falls away at correlation: no rule matched
+  ribbon(X.norm + 14, 350, 530, X.corr - 40, 586, 606, { fill: C.paper, hatch: [C.fog, -60, 9, 1], line: C.sub, w: 1.2, dash: [6, 5] })
+  rect(X.corr - 40, 578, 90, 36, { fill: C.pale, hatch: [C.sub, 45, 4, 1], line: C.sub, w: 1 })
+  seg([X.corr - 52, 614], [X.corr + 62, 614], C.line, 2)
+
+  // 02 → 03: normalised events; only what a rule matches becomes an alert
+  ribbon(X.norm + 14, 230, 350, X.corr - 14, 320, 440, { fill: C.fog, hatch: [C.steel, 30, 6, 1] })
+  // 03 → 04: alerts into enrichment
+  ribbon(X.corr + 14, 320, 440, X.enr - 14, 362, 442, { fill: C.fog, hatch: [C.steel, 30, 6, 1], hatch2: [C.steel, -30, 6, 1] })
+  // CTI inflows: Cortex and MISP join the band at enrichment
+  ribbon(925, 236, 250, X.enr - 14, 334, 348, { fill: C.steel, hatch: [C.ink, 0, 3, 1], w: 1.2 })
+  ribbon(925, 282, 296, X.enr - 14, 348, 362, { fill: C.steel, hatch: [C.ink, 0, 3, 1], w: 1.2 })
+  tag('CORTEX', 880, 243, C.line, C.paper, 11); tag('MISP', 890, 289, C.line, C.paper, 11)
+
+  // 04 → 05: the enriched alert that becomes a case (accent)
+  ribbon(X.enr + 14, 334, 442, X.cs - 8, 366, 410, { fill: C.hazard, hatch: [C.hazard2, 45, 6, 1], line: C.hazard3, w: 1.8 })
+
+  // stage nodes
+  node(X.norm, 230, 530); node(X.corr, 320, 440); node(X.enr, 334, 442)
+
+  // the case in TheHive: an engraved docket plate
+  rect(X.cs - 8, 330, 132, 116, { fill: C.paper, line: C.line, w: 2 })
+  rect(X.cs - 2, 336, 120, 104, { fill: C.steel, hatch: [C.ink, -45, 5, 1], line: C.line, w: 0.8 })
+  rect(X.cs + 14, 350, 88, 76, { fill: C.pale, line: C.line, w: 1.2 })
+  for (let i = 0; i < 4; i++) seg([X.cs + 24, 366 + i * 15], [X.cs + (i === 0 ? 70 : 92), 366 + i * 15], C.sub, i === 0 ? 2 : 1)
+  rect(X.cs + 14, 340, 34, 10, { fill: C.pale, line: C.line, w: 1 })
+
+  // the volume axis and dimensions
+  dim([X.src - 18, 180], [X.src - 18, 540], 'RAW VOLUME', 30)
+  dim([X.cs + 140, 366], [X.cs + 140, 410], 'CASE', -14)
+
+  // the stage axis
+  seg([150, 640], [1420, 640], C.line, 1.4)
+  for (let x = 160; x <= 1410; x += 20) seg([x, 640], [x, x % 100 === 0 ? 634 : 637], C.sub, 1)
+  const stages = [[X.src, '01 SOURCES', 'raw logs'], [X.norm, '02 NORMALISE', 'common schema'], [X.corr, '03 CORRELATE · ALERT', 'att&ck-mapped rules'], [X.enr, '04 ENRICH', 'soar playbooks'], [X.cs + 58, '05 CASE', 'thehive']]
+  for (const [x, name, detail] of stages) { seg([x, 640], [x, 652], C.line, 1.4); text(name, x, 668, 12, C.line, 'center', 2); text(detail, x, 688, 11, C.sub, 'center', 2) }
+
+  // callouts
+  callout([X.norm, 224], [560, 186], 'WAZUH  sysmon · event logs · syslog together')
+  callout([X.corr - 30, 597], [930, 592], 'NO RULE MATCHED')
+  callout([X.corr + 8, 446], [860, 548], 'ATT&CK RULES  validated on a goad range')
+  callout([X.enr + 6, 448], [1120, 500], 'SOAR PLAYBOOKS  ioc · misp')
+  callout([X.cs + 40, 330], [1290, 214], 'THEHIVE  case opened automatically', 'left')
+}
+
+window.PARTS = [
+  { slug: 'azure-soc-stack', part: 1, total: 2, title: 'SOC ON AZURE', note: 'MANY LOGS IN · FEW CASES OUT', draw: soc },
+]
+</script>

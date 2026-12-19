@@ -1,0 +1,112 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>What The Sigma · project banner</title>
+<!-- Project banner: same identity as design/covers/what-the-sigma (palette copied exactly), a view none of its sheets use. -->
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: What The Sigma's blueprint (pale lines on deep navy, IBM blue only for the proof), copied from its series sheet.
+window.SHEET = {
+  series: 'WHAT THE SIGMA · PROJECT', total: 1,
+  palette: {
+    paper: '#0c1b33', grid: '#15284a', line: '#d7e3fa', sub: '#8ea7d4',
+    ink: '#071225', steel: '#152846', fog: '#21396a', pale: '#2f4f86',
+    hazard: '#78a9ff', hazard2: '#4589ff', hazard3: '#0f62fe',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+// a top bracket spanning x0..x1, label above it (copied from the Infra Kes7a sheet's helper)
+function bracket(x0, x1, y, label, c = C.sub, lx = (x0 + x1) / 2) {
+  seg([x0, y], [x1, y], c, 1); seg([x0, y], [x0, y + 8], c, 1); seg([x1, y], [x1, y + 8], c, 1)
+  text(label, lx, y - 12, 12, c, 'center', 2)
+}
+const RS = 58
+// a state as an engraved roundel: hatched rim, dark face, its name on one or two lines
+function state(x, y, l1, l2, dashed = false) {
+  if (dashed) {
+    circle(x, y, RS, { line: C.sub, w: 1.4, dash: [6, 5] })
+    circle(x, y, RS - 12, { fill: C.steel, line: C.sub, w: 1, dash: [3, 4] })
+  } else {
+    ring(x, y, RS - 12, RS, { fill: C.fog, hatch: [C.pale, 45, 5, 1], line: C.line, w: 1.6 })
+    circle(x, y, RS - 12, { fill: C.ink, line: C.line, w: 1.2 })
+    circle(x, y, RS - 18, { line: C.steel, w: 1 })
+  }
+  if (l2) { text(l1, x, y - 9, 11, C.line, 'center', 1); text(l2, x, y + 9, 11, C.line, 'center', 1) }
+  else text(l1, x, y, 11, C.line, 'center', 1)
+}
+// a transition between two roundels: from edge to edge along the centre line
+function edge(a, b, c = C.line, w = 1.5, dash = []) {
+  const t = Math.atan2(b[1] - a[1], b[0] - a[0]), g = RS + 6
+  const A = [a[0] + Math.cos(t) * g, a[1] + Math.sin(t) * g], B = [b[0] - Math.cos(t) * g, b[1] - Math.sin(t) * g]
+  arrow([A, B], c, w, dash); return [A, B]
+}
+
+// ---------- PROJECT · the rule lifecycle as a state machine: Git is the truth, a failed check rolls back ----------
+// View: state machine (states as roundels, guarded transitions). Accent: the validation transition only.
+function lifecycle() {
+  // the series name is longer than the title block's first cell: re-set it a little tighter so it clears the SHEET column
+  rect(1181, 717, 218, 38, { fill: C.paper, line: false }); rect(1398, 720, 28, 32, { fill: C.paper, line: false }); seg([1400, 716], [1400, 796], C.line, 1)
+  text(SHEET.series, 1196, 736, 12, C.line, 'left', 1.2)
+  const Y = 410, Yb = 612
+  const S = { rule: [270, Y], conv: [500, Y], dep: [730, Y], val: [1010, Y], nav: [1270, Y], lkg: [730, Yb], fail: [1010, Yb] }
+  // Git: the source of truth, drawn as the history every state is cut from
+  const gy = 204
+  rect(200, gy - 7, 1140, 14, { fill: C.steel, hatch: [C.fog, 45, 6, 1], line: C.line, w: 1.4 })
+  for (let x = 230; x <= 1320; x += 90) { circle(x, gy, 8, { fill: C.ink, line: C.line, w: 1.4 }) }
+  text('GIT  source of truth', 200, gy - 30, 12, C.line, 'left', 2)
+  text('main', 1340, gy - 30, 11, C.sub, 'right', 2)
+  // the initial transition: a merge starts the cycle
+  dot(S.rule[0], gy, 6, C.line); circle(S.rule[0], gy, 12, { line: C.line, w: 1.2 })
+  arrow([[S.rule[0], gy + 14], [S.rule[0], Y - RS - 6]], C.line, 1.5)
+  text('on merge', S.rule[0] + 14, (gy + Y - RS) / 2 + 6, 11, C.sub, 'left', 2)
+  bracket(S.conv[0] - 40, S.nav[0] + 40, 292, 'GITHUB ACTIONS  every cycle', C.sub)
+  // states
+  state(...S.rule, 'SIGMA', 'RULE'); state(...S.conv, 'CONVERTED'); state(...S.dep, 'DEPLOYED'); state(...S.val, 'VALIDATED')
+  state(...S.fail, 'FAILED'); state(...S.lkg, 'LAST', 'KNOWN-GOOD', true)
+  // the final state: the coverage layer (a bullseye, as in state-machine notation)
+  circle(...S.nav, RS, { fill: C.steel, hatch: [C.fog, -45, 6, 1], line: C.line, w: 1.6 })
+  circle(...S.nav, RS - 14, { fill: C.ink, line: C.line, w: 1.2 })
+  circle(...S.nav, 12, { fill: C.line, line: false })
+  // the files each state leaves behind
+  const ty = Y + RS + 28
+  const tu = Y - RS - 26
+  tag('rules/sigma/**.yml', S.rule[0], ty, C.sub); tag('manifest.json', S.conv[0], tu, C.sub)
+  tag('deployments.json', S.dep[0], tu, C.sub); tag('validation.json', S.val[0], tu, C.sub)
+  text('NAVIGATOR LAYER', S.nav[0], ty - 6, 12, C.line, 'center', 2); text('regenerated', S.nav[0], ty + 14, 11, C.sub, 'center', 2)
+  // transitions
+  let [a, b] = edge(S.rule, S.conv); text('convert.py', (a[0] + b[0]) / 2, Y - 18, 11, C.line, 'center', 1); text('pysigma', (a[0] + b[0]) / 2, Y + 20, 11, C.sub, 'center', 1)
+  ;[a, b] = edge(S.conv, S.dep); text('deploy.py', (a[0] + b[0]) / 2, Y - 18, 11, C.line, 'center', 1); text('qradar', (a[0] + b[0]) / 2, Y + 20, 11, C.sub, 'center', 1)
+  // the validation transition: the proof that the rule fires (the only accent)
+  ;[a, b] = edge(S.dep, S.val, C.hazard, 5)
+  const mx = (a[0] + b[0]) / 2
+  text('validate.py', mx, Y - 22, 11, C.line, 'center', 1); text('[offence fires]', mx - 14, Y + 24, 11, C.line, 'center', 1)
+  ;[a, b] = edge(S.val, S.nav); text('report_', (a[0] + b[0]) / 2, Y - 30, 11, C.line, 'center', 1); text('navigator.py', (a[0] + b[0]) / 2, Y - 14, 11, C.line, 'center', 1)
+  // the failure branch and the rollback
+  ;[a, b] = edge(S.dep, S.fail, C.line, 1.5)
+  text('[check fails]', (a[0] + b[0]) / 2 - 14, (a[1] + b[1]) / 2 + 16, 11, C.sub, 'right', 1)
+  ;[a, b] = edge(S.fail, S.lkg, C.line, 2.2)
+  text('ROLLBACK  automated', (a[0] + b[0]) / 2, Yb - 18, 11, C.line, 'center', 2)
+  // last known-good is a deployed version: it stands in for the failed one
+  ;[a, b] = edge(S.lkg, S.dep, C.sub, 1.2, [5, 5])
+  text('previous version', S.dep[0] - 14, (a[1] + b[1]) / 2, 11, C.sub, 'right', 1)
+  // the Atomic Red Team replay drives the validation transition
+  callout([S.val[0] - RS - 34, Y + 3], [1110, 548], 'ATOMIC RED TEAM  replay')
+  // key to the notation
+  const kx = 186, ky = 560
+  rect(kx, ky, 300, 120, { fill: C.steel, line: C.sub, w: 1 })
+  text('KEY', kx + 16, ky + 20, 11, C.sub, 'left', 3)
+  ring(kx + 30, ky + 52, 8, 13, { fill: C.fog, line: C.line, w: 1 }); text('state', kx + 56, ky + 52, 11, C.line, 'left', 1)
+  arrow([[kx + 150, ky + 52], [kx + 190, ky + 52]], C.line, 1.2); text('event [guard]', kx + 200, ky + 52, 11, C.line, 'left', 1)
+  circle(kx + 30, ky + 90, 13, { fill: C.steel, line: C.line, w: 1 }); circle(kx + 30, ky + 90, 5, { fill: C.line, line: false }); text('final', kx + 56, ky + 90, 11, C.line, 'left', 1)
+  circle(kx + 170, ky + 90, 13, { line: C.sub, w: 1, dash: [3, 3] }); text('restored', kx + 200, ky + 90, 11, C.line, 'left', 1)
+}
+
+window.PARTS = [
+  { slug: 'what-the-sigma', part: 1, total: 2, title: 'RULE LIFECYCLE', note: 'GIT IS THE TRUTH · A FAILED CHECK ROLLS BACK', draw: lifecycle },
+]
+</script>

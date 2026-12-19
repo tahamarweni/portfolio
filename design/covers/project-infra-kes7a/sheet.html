@@ -1,0 +1,118 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Infra Kes7a · project banner</title>
+<!-- Project banner: same identity as design/covers/infra-kes7a (palette copied exactly), a view none of its sheets use. -->
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: Infra Kes7a's own inks (umber on cream, rust and copper faces, sun orange), copied from its series sheet.
+window.SHEET = {
+  series: 'INFRA KES7A · PROJECT', total: 1,
+  palette: {
+    paper: '#f1e4ce', grid: '#e4d2b5', line: '#282426', sub: '#6e4a33',
+    ink: '#282426', steel: '#a54829', fog: '#d4925e', pale: '#f8efe0',
+    hazard: '#e06d36', hazard2: '#c3552a', hazard3: '#93401f',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+const PI = Math.PI
+const R = (cx, cy, a, r) => [cx + r * Math.cos(a * PI / 180), cy + r * Math.sin(a * PI / 180)]
+
+// a front-line outpost seen from above: thick hatched walls around an open court
+function tower(x, y, mode = 'live') {
+  if (mode === 'burned') {
+    const o = rect(x - 24, y - 24, 48, 48, { line: C.sub, w: 1.2, dash: [5, 4] }); hatch(o, C.fog, 45, 6, 0.8)
+    rect(x - 13, y - 13, 26, 26, { fill: C.paper, line: C.sub, w: 1, dash: [3, 3] })
+    return
+  }
+  const o = rect(x - 24, y - 24, 48, 48, { fill: C.steel, line: false }); hatch(o, C.ink, 45, 5, 0.8); stroke(o, C.line, 1.8)
+  rect(x - 13, y - 13, 26, 26, { fill: C.pale, line: C.line, w: 1.2 })
+  dot(x, y, 3, C.line)
+}
+
+// a bastioned keep in plan: square curtain with four arrow-head bastions, hatched wall, open court
+function keep(cx, cy, s, b) {
+  const corners = [[1, -1], [1, 1], [-1, 1], [-1, -1]], pts = []
+  corners.forEach(([a, c], i) => {
+    const h = [cx + a * (s - 20), cy + c * s], v = [cx + a * s, cy + c * (s - 20)], tip = [cx + a * (s + b), cy + c * (s + b)]
+    if (i % 2 === 0) pts.push(h, tip, v); else pts.push(v, tip, h)
+  })
+  const wall = poly(pts); fill(wall, C.fog); hatch(wall, C.steel, 45, 6, 1); stroke(wall, C.line, 2)
+  const court = rect(cx - s + 18, cy - s + 18, 2 * s - 36, 2 * s - 36, { fill: C.pale, line: C.line, w: 1.4 })
+  hatch(court, C.grid, 0, 8, 1)
+  circle(cx, cy, 20, { fill: C.ink, line: C.line, w: 1.6 }); circle(cx, cy, 11, { line: C.fog, w: 1 })
+  return pts
+}
+
+// ---------- PROJECT · the whole site in plan: disposable outposts on the perimeter, the C2 keep protected inside ----------
+// View: plan (a fortification / estate plan, seen from above). Accent: the one callback route, outpost → keep.
+function site() {
+  const cx = 700, cy = 425
+  // supply road (every tier as code): a dashed ring road outside the perimeter
+  circle(cx, cy, 272, { line: C.sub, w: 1, dash: [10, 6] }); circle(cx, cy, 262, { line: C.sub, w: 0.8, dash: [10, 6] })
+  // the exposed perimeter: a hatched ditch the outposts stand on
+  const ditch = ring(cx, cy, 214, 244, { line: false }); hatch(ditch, C.fog, 45, 7, 0.9)
+  stroke(circlePath(cx, cy, 244), C.line, 1.4); stroke(circlePath(cx, cy, 214), C.line, 1)
+  // the open ground between the perimeter and the curtain, lightly engraved
+  const ground = ring(cx, cy, 156, 214, { line: false }); hatch(ground, C.grid, -45, 9, 1)
+  // the protected tier: a solid curtain wall with a single gate on the west
+  const wall = new Path2D(); wall.arc(cx, cy, 156, PI + 0.13, PI - 0.13 + 2 * PI); wall.arc(cx, cy, 144, PI - 0.13 + 2 * PI, PI + 0.13, true); wall.closePath()
+  const inner = circle(cx, cy, 144, { line: false }); hatch(inner, C.grid, 0, 7, 1)
+  fill(wall, C.steel); hatch(wall, C.ink, 30, 5, 0.8); stroke(wall, C.line, 1.4)
+  text('PROTECTED TIER', cx, cy - 182, 12, C.sub, 'center', 3)
+  // the keep: the C2 back-end
+  keep(cx, cy, 58, 20)
+  text('C2', cx, cy + 1, 11, C.pale, 'center', 1)
+  text('C2 BACK-END', cx, cy + 96, 12, C.line, 'center', 2)
+  // outposts on the perimeter; one burned, its replacement beside it
+  const live = [180, 240, 300, 0, 60, 96], at = {}
+  for (const a of live) { at[a] = R(cx, cy, a, 229); tower(...at[a]) }
+  const burned = R(cx, cy, 126, 229); tower(...burned, 'burned')
+  // the burned outpost is replaced from code, a short way along the perimeter
+  arc(cx, cy, 196, 120, 102, C.sub, 1.2, [4, 4], true)
+  // spurs from the ring road to each outpost
+  for (const a of live) path([R(cx, cy, a, 262), R(cx, cy, a, 253)], C.sub, 1)
+  // the depot the road starts from: where every tier is written as code
+  const dx = 1030, dy = 640
+  const dep = rect(dx - 100, dy - 30, 200, 60, { fill: C.pale, line: C.line, w: 1.8 }); hatch(dep, C.fog, 0, 6, 0.8)
+  rect(dx - 100, dy - 30, 200, 60, { line: C.line, w: 1.8 })
+  tag('terraform · ansible', dx, dy, C.line, C.pale, 11)
+  path([[dx - 100, dy], R(cx, cy, 40, 272)], C.sub, 1.2, [10, 6])
+  // the approach from outside: trusted cloud services in front of the west outpost
+  const w = at[180]
+  arrow([[180, cy], [w[0] - 30, cy]], C.line, 1.4)
+  text('DOMAIN FRONTING', 186, cy - 22, 12, C.line, 'left', 2)
+  text('trusted cloud services', 186, cy + 24, 11, C.sub, 'left', 1)
+  // the callback route: west outpost, through the gate, into the keep (the only accent)
+  const route = [[w[0] + 26, cy], [cx - 78, cy]]
+  path(route, C.hazard, 4); arrowhead([cx - 76, cy], 0, C.hazard, 16)
+  text('CALLBACK', w[0] + 62, cy - 18, 11, C.line, 'left', 2)
+  // north arrow and scale note (a plan convention)
+  const nx = 200, ny = 220
+  fill(poly([[nx, ny - 34], [nx + 10, ny + 6], [nx, ny - 2], [nx - 10, ny + 6]]), C.line)
+  circle(nx, ny - 6, 24, { line: C.sub, w: 1 }); text('N', nx, ny - 48, 12, C.line, 'center', 0)
+  text('PLAN · NOT TO SCALE', nx, ny + 40, 11, C.sub, 'center', 2)
+  // purple-team annex: what the blue side learns from each operation
+  const ax = 1290, ay = 196
+  const nodes = [[ax - 92, ay + 62, 'SIEM · EDR'], [ax, ay - 34, 'SIGMA · YARA'], [ax + 92, ay + 62, 'NAVIGATOR']]
+  arc(ax, ay + 30, 82, 196, 262, C.sub, 1.2, [], true); arc(ax, ay + 30, 82, 278, 344, C.sub, 1.2, [], true); arc(ax, ay + 30, 82, 28, 152, C.sub, 1.2, [], true)
+  for (const [x, y] of nodes) { circle(x, y, 15, { fill: C.fog, line: C.line, w: 1.4 }); circle(x, y, 15, { hatch: [C.steel, 45, 5, 0.8], line: false }); circle(x, y, 6, { fill: C.pale, line: C.line, w: 1 }) }
+  text('SIEM · EDR', ax - 92, ay + 96, 11, C.line, 'center', 1); text('SIGMA · YARA', ax + 26, ay - 36, 11, C.line, 'left', 1); text('ATT&CK NAVIGATOR', ax + 92, ay + 96, 11, C.line, 'center', 1)
+  text('PURPLE TEAM LOOP', ax, ay + 124, 12, C.sub, 'center', 3)
+  // callouts
+  callout([at[0][0] + 26, at[0][1]], [1110, cy], 'REDIRECTOR  disposable front line')
+  callout(R(cx, cy, -32, 244), [1110, 372], 'PERIMETER  domains · dns · tls rotated')
+  callout(R(cx, cy, 26, 272), [1110, 520], 'SUPPLY LINES  every tier as code')
+  callout([burned[0] - 26, burned[1]], [400, 640], 'BURNED  torn down', 'left')
+  callout([at[96][0] - 10, at[96][1] + 26], [400, 690], 'REPLACED  operation kept', 'left')
+}
+
+window.PARTS = [
+  { slug: 'infra-kes7a', part: 1, total: 2, title: 'SITE PLAN', note: 'BURN ANY OUTPOST · KEEP THE OPERATION', draw: site },
+]
+</script>
