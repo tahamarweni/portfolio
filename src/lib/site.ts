@@ -172,6 +172,10 @@ export type Project = {
   distinction?: string
   summary: string
   points: string[]
+  /** display-only keywords, shown as #tags on its page (unlike `tags`, they pull in no posts) */
+  topics?: string[]
+  /** per point, in order: the techniques and weakness classes that point is about */
+  findingTags?: string[][]
   stack: string[]
   series?: string
   /** tags whose posts and writeups belong on its page, besides its series */
@@ -200,6 +204,16 @@ export const projects: Project[] = [
       'Perimeter bypass: edge protections were circumvented to reach core systems directly.',
       'Business impact: every finding tied to its regulatory and supply-chain consequences, with a prioritised remediation path.',
     ],
+    topics: ['penetration-testing', 'red-team', 'api-security', 'broken-access-control', 'idor', 'bola', 'missing-authentication', 'multi-tenant-isolation', 'pii-exposure', 'gdpr', 'attack-chaining', 'waf-bypass', 'supply-chain-risk', 'responsible-disclosure'],
+    findingTags: [
+      ['missing-authentication', 'broken-access-control', 'pii-exposure', 'CWE-306', 'API2:2023'],
+      ['data-breach', 'large-scale-exposure', 'regulatory-impact', 'gdpr'],
+      ['non-destructive-recon', 'id-space-walking', 'hidden-tenant-discovery', 'bola', 'API1:2023'],
+      ['attack-chaining', 'stored-xss', 'business-logic', 'CWE-79'],
+      ['privileged-foothold', 'authorization-bypass', 'broken-function-level-authorization', 'API5:2023'],
+      ['waf-bypass', 'origin-ip-exposure', 'header-trust-abuse'],
+      ['business-impact', 'supply-chain-risk', 'remediation-planning', 'responsible-disclosure'],
+    ],
     stack: ['Penetration testing', 'Attack chaining', 'Risk assessment', 'Regulatory impact', 'Supply-chain risk', 'Remediation planning', 'Responsible disclosure'],
   },
   {
@@ -214,6 +228,7 @@ export const projects: Project[] = [
       'Maps each to MITRE ATT&CK and chains them into possible attack paths: privilege escalation and lateral movement from one asset to the next.',
       'Output: chained attack paths, each step mapped to an ATT&CK technique.',
     ],
+    topics: ['cloud-security', 'azure', 'attack-paths', 'attack-graphs', 'vulnerability-management', 'misconfiguration', 'cve', 'lateral-movement', 'privilege-escalation', 'mitre-attack', 'exposure-management'],
     stack: ['Azure', 'CMDB', 'CVE', 'MITRE ATT&CK', 'Attack paths'],
   },
   {
@@ -233,6 +248,7 @@ export const projects: Project[] = [
       'Replayed real threat-actor TTPs against enterprise-style targets, producing ATT&CK-labelled telemetry with known ground truth.',
       'Purple team loop: correlated the activity with SIEM and EDR telemetry, wrote Sigma and YARA rules, tuned each until it caught its technique without noise, and measured coverage in ATT&CK Navigator.',
     ],
+    topics: ['red-team', 'purple-team', 'c2', 'command-and-control', 'adversary-emulation', 'redirectors', 'domain-fronting', 'malleable-c2', 'opsec', 'infrastructure-as-code', 'multi-cloud', 'detection-engineering', 'sigma', 'yara', 'mitre-attack'],
     stack: ['Infrastructure as code', 'Redirectors', 'Domain fronting', 'Malleable C2', 'TLS / PKI', 'Sigma', 'YARA', 'ATT&CK Navigator'],
     series: 'infra-kes7a',
   },
@@ -252,6 +268,7 @@ export const projects: Project[] = [
       'ATT&CK-mapped rules validated against a GOAD Active Directory range: Kerberoasting, AS-REP Roasting, ACL abuse, Pass-the-Hash, Pass-the-Ticket, DCSync.',
       'SOAR playbooks for IoC lookups, MISP correlation and enrichment, with cases opened automatically in TheHive.',
     ],
+    topics: ['blue-team', 'soc', 'siem', 'soar', 'azure', 'wazuh', 'thehive', 'misp', 'threat-intelligence', 'log-normalisation', 'sysmon', 'active-directory-attacks', 'detection-engineering', 'mitre-attack'],
     stack: ['Azure', 'Wazuh', 'TheHive', 'Cortex', 'MISP', 'Sysmon', 'SOAR'],
   },
   {
@@ -268,6 +285,7 @@ export const projects: Project[] = [
       'Every rule change versioned, with automated rollback to the last known-good state if a deployment floods analysts with false positives.',
       'ATT&CK Navigator layers regenerated after each cycle to document real coverage.',
     ],
+    topics: ['detection-as-code', 'detection-engineering', 'sigma', 'qradar', 'aql', 'ci-cd', 'github-actions', 'atomic-red-team', 'attack-simulation', 'rollback', 'coverage-mapping', 'mitre-attack'],
     stack: ['Sigma', 'pySigma', 'QRadar', 'AQL', 'GitHub Actions', 'Atomic Red Team', 'ATT&CK Navigator'],
     series: 'what-the-sigma',
   },
@@ -284,6 +302,7 @@ export const projects: Project[] = [
       'Shared incident state and memory: entities, IoCs, evidence, timelines, ATT&CK techniques, hypotheses and findings.',
       'Generates contextual KQL, SPL and Elastic queries, pivots across related entities and explains its recommendations; containment always needs a human to authorise it.',
     ],
+    topics: ['ai-security', 'llm-agents', 'multi-agent', 'soar', 'soc-automation', 'alert-triage', 'threat-hunting', 'cti-enrichment', 'kql', 'spl', 'human-in-the-loop', 'mitre-attack'],
     stack: ['CrewAI', 'LLM agents', 'KQL', 'SPL', 'Elastic', 'MITRE ATT&CK'],
   },
   {
@@ -300,6 +319,7 @@ export const projects: Project[] = [
       'Chained harmless tool calls into unintended actions; tested agent-boundary and approval-gate bypasses.',
       'Delivered a threat model and a detection ruleset that flags anomalous tool-call sequences, for SOC integration.',
     ],
+    topics: ['ai-red-teaming', 'llm-security', 'prompt-injection', 'indirect-prompt-injection', 'tool-call-abuse', 'agent-security', 'approval-gate-bypass', 'threat-modelling', 'detection-engineering', 'owasp-llm-top-10'],
     stack: ['Prompt injection', 'Tool-calling', 'LLM agents', 'Threat modelling', 'Detection rules'],
   },
   {
@@ -317,6 +337,7 @@ export const projects: Project[] = [
       'Attack chains mapped to MITRE ATT&CK: Kerberoasting, AS-REP Roasting, ACL abuse, Pass-the-Hash, Pass-the-Ticket, DCSync, lateral movement.',
       'Each TTP documented with its IoCs and detection vectors; the same range validated the Azure monitoring stack’s detections.',
     ],
+    topics: ['active-directory', 'red-team', 'kerberoasting', 'as-rep-roasting', 'acl-abuse', 'pass-the-hash', 'pass-the-ticket', 'dcsync', 'lateral-movement', 'bloodhound', 'impacket', 'detection-engineering', 'mitre-attack'],
     stack: ['GOAD', 'BloodHound', 'Rubeus', 'Mimikatz', 'Impacket', 'MITRE ATT&CK'],
   },
   {
@@ -333,6 +354,7 @@ export const projects: Project[] = [
       'Trusted cloud services, used to study how detection and evasion mechanisms behave.',
       'The lesson for defenders: phishing-resistant MFA such as FIDO2, and conditional access.',
     ],
+    topics: ['phishing', 'mfa-bypass', 'adversary-in-the-middle', 'evilginx', 'session-hijacking', 'red-team', 'apt-emulation', 'fido2', 'phishing-resistant-mfa', 'conditional-access', 'identity-security'],
     stack: ['Evilginx', 'Cloud', 'MFA', 'FIDO2'],
   },
   {
@@ -350,6 +372,7 @@ export const projects: Project[] = [
       'Reconstructed the infection chains, mapped behaviour to MITRE ATT&CK, and extracted host- and network-based IoCs.',
       'Wrote persistence- and behaviour-based YARA signatures and validated them in the SOC lab.',
     ],
+    topics: ['malware-analysis', 'reverse-engineering', 'dfir', 'static-analysis', 'dynamic-analysis', 'banking-trojan', 'ransomware', 'zeus', 'wannacry', 'ioc-extraction', 'yara', 'sandboxing', 'mitre-attack'],
     stack: ['IDA', 'Ghidra', 'gdb', 'YARA', 'MITRE ATT&CK'],
   },
 ]

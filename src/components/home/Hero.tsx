@@ -1,16 +1,15 @@
 'use client'
 import { useState } from 'react'
-import Link from 'next/link'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
-import { experienceYears, milestone, site } from '@/lib/site'
+import { experienceYears, site } from '@/lib/site'
+import { FindingSignal } from './FindingSignal'
 import { HeroJumps } from './HeroJumps'
 import { HeroDither } from './HeroDither'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
 /**
- * The first screen. Words first (who, how long, what kind of engineer), the latest milestone as an urgent pill, then four
+ * The first screen. Words first (who, how long, what kind of engineer), the latest finding as an alert beside the name, then four
  * direct routes to the evidence. The name rises in, the rest follows; the dither behind answers the routes.
  */
 export function Hero() {
@@ -27,6 +26,7 @@ export function Hero() {
           <span className="h-px w-5 bg-[var(--accent)]" />
           {site.location} · {experienceYears} years in security
         </motion.div>
+        <div className="lg:grid lg:grid-cols-[1fr_22rem] lg:items-center lg:gap-10">
         <h1 className="mt-6 text-paper md:mt-9">
           <motion.span initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.1 }}
             className="display block text-[clamp(4rem,10vw,9rem)] leading-[0.92]">
@@ -37,6 +37,8 @@ export function Hero() {
             Marouani<span className="text-[var(--accent)]">.</span>
           </motion.span>
         </h1>
+        <FindingSignal className="hidden lg:mt-9 lg:block" />
+        </div>
 
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8, ease }}
           className="mt-7 grid gap-6 md:mt-10 md:grid-cols-[1fr_auto] md:items-center md:gap-12">
@@ -45,19 +47,7 @@ export function Hero() {
             <p className="mt-3 text-pretty text-mute md:text-lg">
               I do security, and whatever I find along the way. I love dealing with infrastructure, security issues, outages and poking around systems.
             </p>
-            <Link href={milestone.href} data-stance="offense" data-track="hero-milestone"
-              className="group mt-6 inline-flex max-w-full items-center gap-3 rounded-2xl sm:rounded-full border border-[var(--accent)]/50 bg-[var(--accent)]/[0.08] py-2 pl-3 pr-4 transition hover:border-[var(--accent)] hover:bg-[var(--accent)]/[0.14] md:mt-8">
-              <span aria-hidden className="relative flex size-2.5 shrink-0">
-                <span className="absolute inset-0 animate-ping rounded-full bg-[var(--accent)] opacity-70" />
-                <span className="relative size-2.5 rounded-full bg-[var(--accent)]" />
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
-                <span className="shrink-0 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-[var(--accent-hi)]">{milestone.label}</span>
-                <span aria-hidden className="hidden h-4 w-px shrink-0 bg-[var(--accent)]/40 sm:block" />
-                <span className="min-w-0 text-sm font-medium text-paper sm:truncate md:text-[0.95rem]">{milestone.title}</span>
-              </span>
-              <ArrowRight aria-hidden strokeWidth={1.75} className="size-4 shrink-0 text-[var(--accent-hi)] transition group-hover:translate-x-0.5" />
-            </Link>
+            <FindingSignal className="mt-6 max-w-md lg:hidden" />
           </div>
           <HeroJumps on={on} onActive={setOn} />
         </motion.div>
