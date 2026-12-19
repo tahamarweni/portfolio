@@ -111,6 +111,8 @@ A series sets its identity at the top of its `sheet.html`, before loading the ki
 | Infra Kes7a | umber on cream, rust and copper faces, sun orange | `#f1e4ce` | `#282426` | `#a54829` · `#d4925e` · `#f8efe0` | `#e06d36` |
 | What The Sigma | blueprint: pale lines on deep navy, IBM blue | `#0c1b33` | `#d7e3fa` | `#152846` · `#21396a` · `#2f4f86` | `#78a9ff` |
 | Field notes (standalone posts, `notes/sheet.html`) | plum and rose on cool grey | `#ecebee` | `#2a2330` | `#5e4566` · `#a993ad` · `#ddd5df` | `#d9667f` |
+| Git Quest | ledger: sepia ink on ledger green, indelible (copying-pencil) violet | `#e2eadb` | `#2a2018` | `#6e5340` · `#b9a487` · `#f3f0e3` | `#7446c9` |
+| Operation Lighthouse | night watch: bone on garnet-black, madder faces, beam ice | `#24131a` | `#f2e6da` | `#3f2229` · `#663942` · `#8e5c62` | `#8fdcea` |
 
 **A new series** picks a palette that is clearly different from every row (different paper, line and accent family), suited to its subject, and adds itself to this table. Avoid red-and-green pairs and neon "cyber" colours. Unused directions, for example:
 

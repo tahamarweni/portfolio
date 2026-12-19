@@ -1,0 +1,480 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Operation Lighthouse · technical sheets</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: NIGHT WATCH. A hacked server investigated at night: bone lines on garnet-black paper,
+// madder and brick faces like the red bands of a lighthouse, and the one thing that matters in
+// beam ice, the cold light of the lamp. Every sheet is a different kind of drawing (PAINTER.md catalogue).
+window.SHEET = {
+  series: 'OPERATION LIGHTHOUSE', total: 10,
+  palette: {
+    paper: '#24131a', grid: '#321e25', line: '#f2e6da', sub: '#c39c95',
+    ink: '#140a0e', steel: '#3f2229', fog: '#663942', pale: '#8e5c62',
+    hazard: '#8fdcea', hazard2: '#5fbfd3', hazard3: '#3b97ae',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+const PI = Math.PI, rad = (d) => d * PI / 180
+function tw(s, size = 13, sp = 2) { ctx.save(); ctx.font = `${size}px ${FONT}`; ctx.letterSpacing = sp + 'px'; const w = ctx.measureText(s).width; ctx.restore(); return w }
+function lab(x, y, name, detail, side = 'right', size = 13) {
+  const wn = tw(name, size, 2), wd = detail ? tw(detail, size - 1, 1) : 0, tot = wn + (detail ? 10 + wd : 0)
+  const x0 = side === 'right' ? x : x - tot
+  text(name, x0, y, size, C.line, 'left', 2); if (detail) text(detail, x0 + wn + 10, y, size - 1, C.sub, 'left', 1)
+}
+function co(from, to, name, detail, side = 'right') {
+  const knee = [to[0] + (side === 'right' ? -36 : 36), to[1]]
+  dot(from[0], from[1], 3.5); seg(from, knee, C.line, 1.1); seg(knee, to, C.line, 1.1)
+  lab(to[0] + (side === 'right' ? 8 : -8), to[1], name, detail, side)
+}
+function bracket(x0, x1, y, label, c = C.sub) {
+  seg([x0, y], [x1, y], c, 1); seg([x0, y], [x0, y + 8], c, 1); seg([x1, y], [x1, y + 8], c, 1)
+  text(label, (x0 + x1) / 2, y - 13, 12, c, 'center', 2)
+}
+function brace(x0, x1, y, label, c = C.sub) {
+  seg([x0, y], [x1, y], c, 1); seg([x0, y], [x0, y - 8], c, 1); seg([x1, y], [x1, y - 8], c, 1)
+  text(label, (x0 + x1) / 2, y + 16, 12, c, 'center', 1)
+}
+function screw(x, y, r = 7) { circle(x, y, r, { fill: C.fog, w: 1.2 }); seg([x - r * 0.7, y - r * 0.7], [x + r * 0.7, y + r * 0.7], C.line, 1.2) }
+function plate3d(x, y, w, h, fillc = C.steel, hatchc = null, d = 10, ang = 0) {
+  const rgt = poly([[x + w, y], [x + w + d, y - d], [x + w + d, y + h - d], [x + w, y + h]]); fill(rgt, C.ink); stroke(rgt, C.line, 1.2)
+  const top = poly([[x, y], [x + w, y], [x + w + d, y - d], [x + d, y - d]]); fill(top, C.pale); stroke(top, C.line, 1.2)
+  const f = rect(x, y, w, h, { fill: fillc, w: 1.6 }); if (hatchc) hatch(f, hatchc, ang, 6, 1)
+  return f
+}
+// a label set on a dark backing so it reads over hatching
+function plain(s, x, y, size = 11, c = C.line, align = 'center', sp = 1) {
+  const w = tw(s, size, sp) + 12, x0 = align === 'center' ? x - w / 2 : align === 'left' ? x - 6 : x - w + 6
+  rect(x0, y - size * 0.8, w, size * 1.6, { fill: C.paper, line: false }); text(s, x, y, size, c, align, sp)
+}
+
+// ---------- 00 · OPERATION LIGHTHOUSE: climb from agent to root, one round per floor ----------
+// View: section through the tower. Kernel as the bedrock, the shell at the door, a round on each floor, the finale in the lantern.
+function tower() {
+  const cx = 560, base = 650, top = 252, hb = 124, ht = 74, wt = 22
+  const hw = (y) => ht + (hb - ht) * (y - top) / (base - top)
+  // sea and bedrock
+  const rock = poly([[330, base], [790, base], [830, 700], [290, 700]]); fill(rock, C.steel); hatch(rock, C.ink, 45, 5, 1); stroke(rock, C.line, 1.6)
+  for (let y = 664; y <= 694; y += 14) for (let x = 160; x < 1450; x += 46) if (x < 280 || x > 1230) path([[x, y], [x + 12, y - 5], [x + 24, y]], C.sub, 0.9)
+  seg([150, base + 4], [300, base + 4], C.sub, 1); seg([820, base + 4], [1450, base + 4], C.sub, 1)
+  // the walls in section (hatched masonry) and the hollow inside
+  const outer = poly([[cx - ht, top], [cx + ht, top], [cx + hb, base], [cx - hb, base]]); fill(outer, C.pale); hatch(outer, C.fog, 45, 5, 1.2)
+  const inner = poly([[cx - ht + wt, top], [cx + ht - wt, top], [cx + hb - wt, base], [cx - hb + wt, base]]); fill(inner, C.ink); hatch(inner, C.steel, -45, 9, 0.8)
+  stroke(outer, C.line, 2); stroke(inner, C.line, 1.2)
+  // the red bands of a lighthouse, on the outer face
+  for (const [y0, y1] of [[300, 356], [470, 526]]) { const b = poly([[cx - hw(y0), y0], [cx - hw(y0) + wt * 0.5, y0], [cx - hw(y1) + wt * 0.5, y1], [cx - hw(y1), y1]]); fill(b, C.steel); hatch(b, C.ink, 45, 4, 1); const b2 = poly([[cx + hw(y0) - wt * 0.5, y0], [cx + hw(y0), y0], [cx + hw(y1), y1], [cx + hw(y1) - wt * 0.5, y1]]); fill(b2, C.steel); hatch(b2, C.ink, 45, 4, 1) }
+  // floors, a slit window on each, the stair climbing
+  const floors = 7, fh = (base - top) / floors, mids = []
+  for (let i = 1; i < floors; i++) { const y = base - i * fh; const f = rect(cx - hw(y) + wt, y - 4, 2 * (hw(y) - wt), 8, { fill: C.steel, w: 1 }); hatch(f, C.ink, 0, 3, 0.8) }
+  for (let i = 0; i < floors; i++) {
+    const y = base - (i + 0.5) * fh; mids.push(y)
+    rect(cx - hw(y) + 2, y - 12, wt - 4, 18, { fill: C.ink, w: 1 })
+    const a = i % 2 ? [cx + hw(y) - wt - 10, y + fh / 2 - 6] : [cx - hw(y) + wt + 10, y + fh / 2 - 6], b = i % 2 ? [cx - hw(y - fh) + wt + 10, y - fh / 2 + 2] : [cx + hw(y - fh) - wt - 10, y - fh / 2 + 2]
+    seg(a, b, C.sub, 1.2, [6, 4]); for (let k = 1; k < 6; k++) { const t = k / 6, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; seg([p[0] - 5, p[1]], [p[0] + 5, p[1]], C.sub, 1) }
+  }
+  // the door: ssh -p 443
+  const d = new Path2D(); d.moveTo(cx - 16, base); d.lineTo(cx - 16, base - 30); d.arc(cx, base - 30, 16, PI, 0); d.lineTo(cx + 16, base); fill(d, C.ink); stroke(d, C.line, 1.4)
+  // the gallery and the lantern
+  rect(cx - ht - 26, top - 10, 2 * ht + 52, 10, { fill: C.steel, w: 1.4 })
+  for (let x = cx - ht - 22; x <= cx + ht + 22; x += 10) seg([x, top - 10], [x, top - 30], C.line, 0.8); seg([cx - ht - 24, top - 30], [cx + ht + 24, top - 30], C.line, 1.2)
+  const lx = cx - 46, lw = 92, ly = 168, lh = top - 10 - ly
+  rect(lx, ly, lw, lh, { fill: C.ink, w: 1.6 })
+  const dome = new Path2D(); dome.moveTo(lx - 8, ly); dome.quadraticCurveTo(cx, ly - 46, lx + lw + 8, ly); dome.closePath(); fill(dome, C.steel); hatch(dome, C.ink, 90, 4, 1); stroke(dome, C.line, 1.6)
+  seg([cx, ly - 24], [cx, ly - 36], C.line, 1.6); dot(cx, ly - 38, 3)
+  // the lamp and its beam (accent)
+  const bm = poly([[cx - 20, ly + 34], [160, ly + 4], [160, ly + 90]]); hatch(bm, C.hazard3, 0, 7, 1); fill(bm, 'rgba(143,220,234,0.10)')
+  path([[cx - 20, ly + 34], [160, ly + 4]], C.hazard2, 1.2); path([[cx - 20, ly + 34], [160, ly + 90]], C.hazard2, 1.2)
+  circle(cx, ly + 34, 24, { fill: C.hazard, line: C.hazard3, w: 1.8 }); for (const r of [8, 14, 20]) circle(cx, ly + 34, r, { line: C.hazard3, w: 1 })
+  for (const x of [lx + 23, lx + 46, lx + 69]) seg([x, ly], [x, ly + lh], C.line, 1)
+  // the climb
+  dim([cx - hb - 50, base], [cx - hb - 50, top], 'agent → root', 14)
+  // the floors' schedule
+  const rows = [['SHELL', 'the door: ssh -p 443 · part 02'], ['R1 · GET AROUND', 'ls · cd · find · file · part 03'], ['R2 · PIPES & GREP', 'grep · cut · sort · uniq · part 04'], ['R3 · PERMISSIONS', 'chmod · su · sudo · keys · part 05'], ['R4 · PROCESSES', 'ps · kill · signals · part 06'], ['R5 · NETWORK', 'ss · nc · curl · auth.log · part 07'], ['R6 · ARCHIVES', 'file · xxd · tar · base64 · part 03']]
+  rows.forEach(([n, dd], i) => { const y = mids[i]; seg([cx + hw(y) + 6, y], [860, y], C.sub, 0.8, [2, 4]); dot(cx + hw(y) + 4, y, 2.5); lab(870, y, n, dd) })
+  co([cx + 26, ly + 34], [870, ly + 20], 'FINALE', 'root on the breached server · part 08')
+  co([cx + 100, 690], [870, 690], 'KERNEL', 'the bedrock everything asks · part 01')
+}
+
+// ---------- 01 · THE KERNEL: the one program that touches the hardware; everything else asks through system calls ----------
+// View: radial. Hardware at the core, the kernel around it, the system-call boundary, user space outside.
+function kernel() {
+  const cx = 840, cy = 430
+  const g = (r, d) => [cx + r * Math.cos(rad(d)), cy + r * Math.sin(rad(d))]
+  circle(cx, cy, 272, { line: C.sub, w: 1, dash: [6, 6] })
+  for (let a = 0; a < 360; a += 4) { const r0 = a % 20 ? 266 : 258; seg(g(r0, a), g(272, a), C.sub, 0.7) }
+  // kernel ring in four sectors
+  const secs = [[['scheduler'], -135], [['virtual', 'memory'], -45], [['namespaces', 'cgroups'], 45], [['drivers', 'modules'], 135]]
+  secs.forEach(([n, a], i) => { sector(cx, cy, 72, 166, a - 45 + 1, a + 45 - 1, { fill: i % 2 ? C.fog : C.steel, hatch: [i % 2 ? C.steel : C.ink, 45 + i * 30, 6, 1], w: 1.4 }) })
+  secs.forEach(([n, a]) => { const [x, y] = g(122, a); n.forEach((l, k) => plain(l, x, y + (k - (n.length - 1) / 2) * 18, 11)) })
+  // hardware core
+  circle(cx, cy, 72, { fill: C.ink, w: 1.8 }); circle(cx, cy, 64, { line: C.line, w: 0.8 })
+  text('HARDWARE', cx, cy - 12, 12, C.line, 'center', 2); text('CPU · RAM · disk', cx, cy + 10, 11, C.sub, 'center', 1)
+  // the system-call boundary: a hatched wall with one door
+  ring(cx, cy, 166, 186, { fill: C.pale, hatch: [C.ink, 0, 4, 1], w: 1.6 })
+  const gate = -20
+  sector(cx, cy, 165, 187, gate - 8, gate + 8, { fill: C.paper, line: C.line, w: 1.2 })
+  // user space: programs on an orbit
+  const progs = [['bash', -165], ['sudo', -115], ['systemd', 115], ['sshd', 165], ['cat', -20]]
+  for (const [n, a] of progs) {
+    const [x, y] = g(a === -20 ? 252 : 236, a)
+    rect(x - 36, y - 17, 72, 34, { fill: n === 'cat' ? C.fog : C.steel, hatch: [C.ink, 90, 5, 0.8], w: 1.4 })
+    rect(x - 27, y - 10, 54, 20, { fill: C.paper, line: false }); text(n, x, y, 12, C.line, 'center', 1)
+  }
+  text('USER SPACE', cx, cy - 236, 11, C.sub, 'center', 3)
+  // cat's calls through the door (accent): openat, read, write
+  arrow([g(214, gate - 3), g(120, gate - 3)], C.hazard, 3.4)
+  arrow([g(120, gate + 3.5), g(214, gate + 3.5)], C.hazard, 3.4)
+  circle(...g(106, gate), 8, { fill: C.hazard, line: C.hazard3, w: 1.4 })
+  // the refused call: /etc/shadow bounces off the wall
+  arrow([g(204, -44), g(190, -36)], C.sub, 1.6, [4, 3]); arrow([g(190, -36), g(206, -30)], C.sub, 1.6, [4, 3])
+  // the trace
+  const tx = 160, ty = 330
+  text('strace · gnucat hostname.txt', tx, ty - 34, 11, C.sub, 'left', 2)
+  const calls = ['openat("hostname.txt") = 3', 'read(3, "lighthouse\\n") = 11', 'write(1, "lighthouse\\n") = 11', 'close(3) = 0']
+  calls.forEach((c, i) => { const y = ty + i * 34; rect(tx, y - 13, 290, 26, { fill: C.steel, w: 1.1 }); text(c, tx + 12, y, 11, C.line, 'left', 0.5) })
+  co(g(206, -40), [1150, 200], 'EACCES', '/etc/shadow: the kernel refused')
+  co(g(186, gate + 9), [1150, 420], 'SYSTEM CALL', 'the only door in')
+  co(g(166, 40), [1150, 560], 'KERNEL MODE', 'any memory, any device')
+  co([778, 644], [1150, 650], 'PID 1', 'the first program it starts')
+  co([tx + 290, ty], [520, 220], 'FILE DESCRIPTOR', '3: "the file", from now on', 'left')
+}
+
+// ---------- 02 · THE SHELL: the program never sees what you typed ----------
+// View: production line in elevation. The command rides a conveyor through read, split, expand, find, fork, exec, wait.
+function shell() {
+  const by = 470, X0 = 170, X1 = 1430
+  // the belt and its rollers
+  rect(X0, by, X1 - X0, 16, { fill: C.steel, hatch: [C.ink, 60, 5, 1], w: 1.6 })
+  for (let x = X0 + 20; x < X1; x += 40) { circle(x, by + 30, 11, { fill: C.fog, w: 1.2 }); dot(x, by + 30, 2.5) }
+  rect(X0, by + 44, X1 - X0, 10, { fill: C.ink, w: 1.2 })
+  for (const x of [X0 + 330, X1 - 330]) { rect(x - 8, by + 54, 16, 60, { fill: C.steel, w: 1.2 }); rect(x - 22, by + 114, 44, 8, { fill: C.fog, w: 1 }) }
+  // stations
+  const st = [['READ', 'the line', 250], ['SPLIT', 'into words', 420], ['EXPAND', '', 600], ['FIND', '$PATH', 780], ['FORK', 'a copy of bash', 950], ['EXEC', 'becomes ls', 1120], ['WAIT', 'exit status', 1290]]
+  st.forEach(([n, d, x], i) => {
+    const acc = n === 'EXPAND', hx = x - 62, hy = 256, hw = 124, hh = 90
+    const h = rect(hx, hy, hw, hh, { fill: acc ? C.hazard : C.steel, line: acc ? C.hazard3 : C.line, w: 1.8 }); hatch(h, acc ? C.hazard2 : C.ink, 45, 6, 1.1)
+    const hood = poly([[hx - 8, hy], [hx + hw + 8, hy], [hx + hw - 10, hy - 22], [hx + 10, hy - 22]]); fill(hood, acc ? C.hazard3 : C.fog); stroke(hood, C.line, 1.4)
+    rect(hx + 12, hy + 26, hw - 24, 36, { fill: C.paper, line: acc ? C.hazard3 : C.line, w: 1.1 }); text(n, x, hy + 44, 12, C.line, 'center', 2)
+    // press arm down to the belt
+    rect(x - 5, hy + hh, 10, by - hy - hh - 70, { fill: C.fog, w: 1.2 }); rect(x - 18, by - 74, 36, 8, { fill: C.pale, w: 1.2 })
+    text(String(i + 1), hx + hw - 14, hy + 14, 10, acc ? C.ink : C.sub, 'center', 0)
+    if (d) text(d, x, hy - 38, 11, C.sub, 'center', 1)
+  })
+  // the command, transformed between stations (stacks of words riding the belt)
+  const stacks = [[170, ['ls *.log']], [335, ['ls *.log']], [510, ['ls', '*.log']], [690, ['ls', 'access.log', 'error.log']], [865, ['/usr/bin/ls', 'access.log', 'error.log']], [1035, ['bash', 'bash']], [1205, ['ls']], [1375, ['$? = 0']]]
+  stacks.forEach(([x, ws], k) => { ws.forEach((w, j) => { if (k === 0) return; tag(w, x, by - 14 - j * 25, C.line, C.steel, 10) }) })
+  // input and output
+  text('agent@lighthouse:~/evidence$ ls *.log', X0, 178, 12, C.line, 'left', 1)
+  arrow([[X0 + 2, 190], [X0 + 2, by - 4]], C.sub, 1.2)
+  co([660, 262], [780, 172], 'EXPAND', 'braces · ~ · $VARS · wildcards · quotes')
+  // below: what the program receives, with and without quotes
+  const ey = 646
+  text('WHAT rm RECEIVES', X0, ey - 22, 11, C.sub, 'left', 2)
+  text('rm my file.txt', X0, ey + 10, 12, C.line, 'left', 1); arrow([[X0 + 140, ey + 10], [X0 + 190, ey + 10]], C.sub, 1.2); tag('my', X0 + 220, ey + 10, C.line, C.steel, 10); tag('file.txt', X0 + 290, ey + 10, C.line, C.steel, 10)
+  text('rm "my file.txt"', X0, ey + 44, 12, C.line, 'left', 1); arrow([[X0 + 150, ey + 44], [X0 + 190, ey + 44]], C.sub, 1.2); tag('my file.txt', X0 + 250, ey + 44, C.line, C.steel, 10)
+  text('cat -', 640, ey + 10, 12, C.line, 'left', 1); arrow([[700, ey + 10], [740, ey + 10]], C.sub, 1.2); text('reads stdin', 750, ey + 10, 11, C.sub, 'left', 1)
+  text('cat ./-', 640, ey + 44, 12, C.line, 'left', 1); arrow([[712, ey + 44], [740, ey + 44]], C.sub, 1.2); text('the file called -', 750, ey + 44, 11, C.sub, 'left', 1)
+  lab(1000, ey + 10, '127', 'command not found'); lab(1000, ey + 44, 'cd', 'a builtin: no fork')
+}
+
+// ---------- 03 · EVERYTHING IS A FILE: a name is only a pointer to an inode ----------
+// View: exploded anatomy. Directory entries, the inode (no name), the data blocks, a hard link and a symbolic link.
+function files() {
+  // the directory: a card drawer of names
+  const dx = 170, dy = 250
+  plate3d(dx, dy, 300, 250, C.steel, C.ink, 14, 45)
+  text('DIRECTORY', dx + 16, dy + 22, 12, C.line, 'left', 2); text('~/evidence', dx + 16, dy + 42, 11, C.sub, 'left', 1)
+  const ents = [['notes.txt', '17990277', true], ['second name', '17990277', true], ['shortcut', 'its own inode', false]]
+  ents.forEach(([n, i, h], k) => { const y = dy + 80 + k * 52; rect(dx + 16, y - 18, 268, 36, { fill: C.paper, w: 1.2 }); text(n, dx + 30, y, 12, C.line, 'left', 1); text(i, dx + 270, y, 11, C.sub, 'right', 0.5) })
+  text('ln notes.txt …', dx + 16, dy + 232, 10, C.sub, 'left', 1); text('ln -s', dx + 284, dy + 232, 10, C.sub, 'right', 1)
+  // the inode (accent)
+  const ix = 620, iy = 230, iw = 300, ih = 290
+  const ip = rect(ix, iy, iw, ih, { line: false }); fill(ip, C.hazard); hatch(ip, C.hazard2, 45, 7, 1.2); stroke(ip, C.hazard3, 2.2)
+  rect(ix + 14, iy + 14, iw - 28, ih - 28, { fill: C.paper, line: C.hazard3, w: 1.2 })
+  text('INODE 17990277', ix + iw / 2, iy + 40, 13, C.line, 'center', 2)
+  const fields = [['type', 'regular file'], ['mode', '0664 -rw-rw-r--'], ['owner', 'uid 1000 agent'], ['size', '39 bytes'], ['links', '2'], ['blocks', '→ data'], ['name', 'none']]
+  fields.forEach(([k, v], i) => { const y = iy + 76 + i * 28; text(k, ix + 34, y, 11, C.sub, 'left', 1); text(v, ix + iw - 34, y, 11, C.line, 'right', 0.5); seg([ix + 30, y + 14], [ix + iw - 30, y + 14], C.grid, 0.8) })
+  // pointers: names → inode
+  for (const k of [0, 1]) { const y = dy + 80 + k * 52; arrow([[dx + 284, y], [ix - 60, y], [ix - 60, iy + 160 + k * 16], [ix - 4, iy + 160 + k * 16]], C.line, 1.4) }
+  // the symlink's own small inode, holding a path
+  const sx = 400, sy = 590
+  rect(sx, sy, 180, 70, { fill: C.steel, hatch: [C.ink, 90, 5, 1], w: 1.4 }); rect(sx + 12, sy + 26, 156, 30, { fill: C.paper, w: 1 }); text('path: notes.txt', sx + 90, sy + 41, 11, C.line, 'center', 0.5)
+  text('symlink inode', sx + 90, sy + 13, 10, C.sub, 'center', 1)
+  arrow([[380, dy + 202], [380, sy + 35], [sx - 2, sy + 35]], C.sub, 1.2, [5, 4])
+  path([[sx + 180, sy + 35], [600, sy + 35], [600, dy + 80], [dx + 290, dy + 72]], C.sub, 1, [2, 4])
+  // data blocks
+  const bx = 1060, by0 = 260
+  text('DATA BLOCKS', bx, by0 - 26, 12, C.line, 'left', 2); text('IO Block 4096', bx + 150, by0 - 26, 11, C.sub, 'left', 1)
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { const on = r === 3 && c === 0; rect(bx + c * 60, by0 + r * 56, 52, 48, { fill: on ? C.pale : C.steel, hatch: on ? [C.line, 0, 4, 0.6] : [C.ink, 45, 6, 0.8], w: 1.2 }) }
+  arrow([[ix + iw + 4, iy + 76 + 5 * 28], [1000, iy + 76 + 5 * 28], [1000, by0 + 3 * 56 + 24], [bx - 4, by0 + 3 * 56 + 24]], C.line, 1.4)
+  text('39 bytes: the content', bx + 150, by0 + 250, 11, C.sub, 'center', 1)
+  // the types ls -l prints: everything is a file
+  const ty = 650, types = [['-', 'file'], ['d', 'directory'], ['l', 'link'], ['c', '/dev/null'], ['b', 'disk'], ['p', 'pipe'], ['s', 'socket']]
+  text('ls -l TYPE', 640, ty - 34, 11, C.sub, 'left', 2)
+  types.forEach(([t, n], i) => { const x = 660 + i * 112; rect(x - 16, ty - 16, 32, 32, { fill: C.steel, w: 1.2 }); text(t, x, ty, 14, C.line, 'center', 0); text(n, x + 22, ty, 11, C.sub, 'left', 1) })
+  co([ix + iw, iy + 20], [1080, 180 + 0], 'THE FILE', 'the inode: everything but a name')
+  lab(170, 560, 'rm', 'removes a name; the data goes with the last one')
+}
+
+// ---------- 04 · PIPES: every program reads one stream and writes two; the pipe joins them ----------
+// View: piping schematic. Six small tools as vessels on one line, stdout into stdin, stderr drained apart.
+function pipes() {
+  const my = 390
+  // the source: access.log
+  const tk = rect(170, 270, 100, 240, { fill: C.steel, w: 1.8 }); hatch(tk, C.ink, 0, 6, 1)
+  circle(220, 270, 50, { fill: C.fog, w: 1.6 }, 12); for (let y = 300; y < 500; y += 24) seg([180, y], [260, y], C.pale, 0.8, [3, 3])
+  text('access.log', 220, 534, 12, C.line, 'center', 1); text('40,000–60,000 lines', 220, 554, 11, C.sub, 'center', 1)
+  const tools = ["grep ' /admin'", "cut -d' ' -f1", 'sort', 'uniq -c', 'sort -n', 'tail -1'], xs = [360, 535, 710, 885, 1060, 1235], w = 124
+  // pipes first (under the vessels)
+  const pipe = (a, b) => { rect(a, my - 11, b - a, 22, { fill: C.steel, w: 1.4 }); rect(a, my - 4, b - a, 8, { fill: C.hazard, line: false }) }
+  pipe(270, xs[0] - w / 2)
+  for (let i = 0; i < 5; i++) pipe(xs[i] + w / 2, xs[i + 1] - w / 2)
+  pipe(xs[5] + w / 2, 1356)
+  for (let i = 0; i < 6; i++) arrowhead([xs[i] - w / 2 - 2, my], 0, C.hazard, 10)
+  // the stderr drains and their manifold
+  const ey = 560
+  rect(xs[0] - 20, ey - 7, xs[5] - xs[0] + 40, 14, { fill: C.fog, w: 1.2 })
+  for (const x of xs) { rect(x - 5, my + 60, 10, ey - my - 67, { fill: C.fog, w: 1.1 }) }
+  // the vessels
+  xs.forEach((x, i) => {
+    const v = rect(x - w / 2, my - 60, w, 120, { fill: C.steel, w: 1.8 }); hatch(v, C.ink, 45, 6, 1)
+    rect(x - w / 2 + 8, my - 22, w - 16, 44, { fill: C.paper, w: 1.1 }); text(tools[i], x, my, 11, C.line, 'center', 0.5)
+    for (const [px, py, l] of [[x - w / 2 - 12, my - 24, '0'], [x + w / 2 + 12, my - 24, '1'], [x + 18, my + 76, '2']]) text(l, px, py, 10, C.sub, 'center', 0)
+    text(String(i + 1), x, my - 76, 11, C.sub, 'center', 1)
+  })
+  // the drain to /dev/null
+  rect(xs[5] + 20, ey - 7, 90, 14, { fill: C.fog, w: 1.2 })
+  const dr = poly([[xs[5] + 110, ey - 18], [xs[5] + 150, ey - 18], [xs[5] + 130, ey + 18]]); fill(dr, C.ink); stroke(dr, C.line, 1.4)
+  text('2>/dev/null', xs[5] + 130, ey + 40, 11, C.sub, 'center', 1)
+  // the answer: a reading on the gauge
+  const gx = 1400, gy = my
+  circle(gx, gy, 40, { fill: C.steel, w: 1.8 }); circle(gx, gy, 30, { fill: C.paper, w: 1.2 }); seg([gx, gy], [gx + 18, gy - 18], C.line, 2.4); dot(gx, gy, 4)
+  for (let a = 150; a <= 390; a += 30) seg([gx + 24 * Math.cos(rad(a)), gy + 24 * Math.sin(rad(a))], [gx + 30 * Math.cos(rad(a)), gy + 30 * Math.sin(rad(a))], C.line, 1)
+  text('41  203.0.113.66', gx + 30, gy + 64, 12, C.line, 'right', 1); text('the top /admin client', gx + 30, gy + 84, 11, C.sub, 'right', 1)
+  co([(xs[0] + xs[1]) / 2, my - 11], [412, 200], 'PIPE', 'stdout → stdin', 'left')
+  co([(xs[2] + xs[3]) / 2, my - 11], [810, 200], 'SORT BEFORE UNIQ', 'uniq merges neighbours only')
+  co([1150, 567], [1120, 646], 'STDERR', 'fd 2 never enters the pipe', 'left')
+  text('0 stdin · 1 stdout · 2 stderr', 170, 646, 11, C.sub, 'left', 1)
+}
+
+// ---------- 05 · PERMISSIONS: twelve bits decide; SUID makes a program run as its owner ----------
+// View: front elevation of DIP-switch banks. /usr/bin/passwd set to 4755, then the key that's too open.
+function perms() {
+  // a switch bank: bits as 12 switches in four groups of three
+  function bank(x, y, s, bits, sw = 40, acc = -1, big = true) {
+    const gw = sw * 3 + 14, W = gw * 4 + 30, H = big ? 190 : 96
+    const b = rect(x, y, W, H, { fill: C.steel, w: 2 }); hatch(b, C.ink, 45, 6, 1)
+    if (big) { for (const [px, py] of [[x + 14, y + 14], [x + W - 14, y + 14], [x + 14, y + H - 14], [x + W - 14, y + H - 14]]) screw(px, py, 6) }
+    for (let g = 0; g < 4; g++) for (let k = 0; k < 3; k++) {
+      const i = g * 3 + k, sx = x + 16 + g * gw + k * sw + (big ? 4 : 2), on = bits[i] === '1', sh = big ? 96 : 52, sy = y + (big ? 48 : 22)
+      rect(sx, sy, sw - (big ? 10 : 6), sh, { fill: C.ink, w: 1.2 })
+      const kh = sh / 2 - 4, ky = on ? sy + 4 : sy + sh / 2
+      const isAcc = i === acc
+      const kn = rect(sx + 4, ky, sw - (big ? 18 : 14), kh, { fill: isAcc ? C.hazard : C.pale, line: isAcc ? C.hazard3 : C.line, w: 1.2 }); hatch(kn, isAcc ? C.hazard2 : C.fog, 0, 4, 0.8)
+      if (big) text(s[i], sx + (sw - 10) / 2, sy + sh + 20, 13, C.line, 'center', 0)
+    }
+    return { W, gw }
+  }
+  // the main bank: /usr/bin/passwd
+  const X = 210, Y = 262, bits = '100111101101'
+  const { W, gw } = bank(X, Y, ['', '', '', 'r', 'w', 'x', 'r', 'w', 'x', 'r', 'w', 'x'], bits, 52, 0)
+  text('/usr/bin/passwd   -rwsr-xr-x   root root', X, 180, 13, C.line, 'left', 1)
+  text('ON', X - 24, Y + 72, 10, C.sub, 'center', 1); text('OFF', X - 24, Y + 122, 10, C.sub, 'center', 1)
+  const groups = [['special', '4'], ['u · owner', '7'], ['g · group', '5'], ['o · others', '5']]
+  groups.forEach(([n, o], g) => {
+    const gx = X + 16 + g * gw + 4, gx1 = gx + gw - 22
+    bracket(gx, gx1, Y - 22, n)
+    ;['4', '2', '1'].forEach((wt, k) => text(wt, gx + k * 52 + 21, Y + 32, 10, C.sub, 'center', 0))
+    rect((gx + gx1) / 2 - 22, Y + 208, 44, 40, { fill: C.paper, w: 1.4 }); text(o, (gx + gx1) / 2, Y + 228, 20, C.line, 'center', 0)
+  })
+  ;['SUID', 'SGID', 'STICKY'].forEach((l, k) => text(l, X + 16 + 4 + k * 52 + 21, Y + 166, 10, k ? C.sub : C.line, 'center', 1))
+  co([X + 42, Y + 180], [300, 600], 'SUID', 'runs as the owner: root')
+  // the small banks: a key that's too open, then fixed; /tmp's sticky bit
+  const sy = 560
+  const small = [['ops_key 0644', '000110100100', 'too open: ssh refuses it'], ['ops_key 0600', '000110000000', 'chmod 600'], ['/tmp 1777', '001111111111', 'sticky: delete only your own']]
+  small.forEach(([n, b, d], i) => {
+    const x = 600 + i * 280; bank(x, sy, Array(12).fill(''), b, 16, -1, false)
+    text(n, x, sy - 18, 12, C.line, 'left', 1); text(d, x, sy + 118, 11, C.sub, 'left', 1)
+  })
+  // reading the bits
+  co([X + W, Y + 50], [1010, 250], 'FILE', 'r read · w change · x run')
+  co([X + W, Y + 100], [1010, 320], 'FOLDER', 'r list · w create/delete · x enter')
+  co([X + W, Y + 150], [1010, 390], 'ONE SET APPLIES', 'owner, else group, else others')
+  lab(1010, 470, 'AUDIT', 'find / -perm -4000 -type f')
+}
+
+// ---------- 06 · PROCESSES: kill doesn't kill; a parent keeps restarting its child ----------
+// View: strip chart recorder. Four pens, a respawning miner, and the parent that has to go first.
+function procs() {
+  const X0 = 280, X1 = 1290, T = 210, B = 610
+  // rolls
+  for (const x of [X0 - 54, X1 + 6]) { const r = rect(x, T - 20, 48, B - T + 40, { fill: C.steel, w: 1.6 }); hatch(r, C.ink, 90, 4, 1); circle(x + 24, T - 20, 24, { fill: C.fog, w: 1.4 }, 8); circle(x + 24, B + 20, 24, { fill: C.fog, w: 1.4 }, 8) }
+  // chart paper and graticule
+  rect(X0, T, X1 - X0, B - T, { fill: C.ink, w: 1.6 })
+  for (let x = X0; x <= X1; x += 25) seg([x, T], [x, B], C.steel, (x - X0) % 100 === 0 ? 1.2 : 0.6)
+  for (let y = T; y <= B; y += 20) seg([X0, y], [X1, y], C.steel, 0.6)
+  const lanes = [['PID 1', 'init', 270], ['sysupdated', 'bash loop · sleep 3', 360], ['xmr-lite', 'the miner', 460], ['beacon', '', 550]]
+  lanes.forEach(([n, d, y]) => { text(n, X0 + 12, y - 34, 11, C.line, 'left', 1); if (d) text(d, X0 + 12 + tw(n, 11, 1) + 10, y - 34, 10, C.sub, 'left', 1) })
+  // PID 1: steady
+  seg([X0, 270], [X1, 270], C.line, 1.6)
+  // sysupdated: ticks every 3 s until it's killed (accent)
+  const kp = 1010, pts = []
+  for (let x = X0; x < kp; x += 50) { pts.push([x, 360], [x + 4, 360], [x + 4, 346], [x + 12, 346], [x + 12, 360]) }
+  pts.push([kp, 360], [kp, 384]); path(pts, C.hazard, 2.6)
+  path([[kp, 384], [X1, 384]], C.sub, 1.2, [3, 4])
+  // xmr-lite: killed, back within 3 s with a new PID; stays dead once the parent is gone
+  const kills = [430, 640, 850], re = 60, top = 440, low = 480
+  let p = [[X0, top]]
+  for (const k of kills) p.push([k, top], [k, low], [k + re, low], [k + re, top])
+  p.push([1060, top], [1060, low], [X1, low]); path(p, C.line, 2)
+  kills.forEach((k) => { dim([k, low + 14], [k + re, low + 14], '≤ 3 s', 10); tag('new PID', k + re + 40, top - 16, C.line, C.steel, 10) })
+  // beacon: TERM answered with a complaint, USR1 with the answer
+  const bY = 550
+  path([[X0, bY], [520, bY], [524, bY - 10], [528, bY], [930, bY], [934, bY - 34], [938, bY], [X1, bY]], C.line, 1.6)
+  tag('TERM: "rude."', 524, bY + 26, C.line, C.steel, 10); tag('USR1 → beacon.txt', 934, bY + 26, C.line, C.steel, 10)
+  // events
+  for (const [x, l] of [[kp, 'pkill -f sysupdated'], [1060, 'pkill -x xmr-lite']]) { seg([x, T], [x, B], C.line, 1, [6, 4]); text(l, x + (x === kp ? -8 : 8), T - 16, 11, C.line, x === kp ? 'right' : 'left', 1) }
+  kills.forEach((k) => { seg([k, 400], [k, B - 70], C.sub, 0.8, [2, 4]) }); text('kill', kills[0], 392, 10, C.sub, 'center', 1)
+  // pens
+  for (const [, , y] of lanes) { const pn = poly([[X1 - 2, y], [X1 + 26, y - 8], [X1 + 26, y + 8]]); fill(pn, C.line) }
+  // time axis
+  for (let x = X0; x <= X1; x += 100) { seg([x, B], [x, B + 10], C.line, 1) }
+  text('t →', X1, B + 46, 11, C.sub, 'right', 1)
+  lab(560, 318, 'THE PARENT', 'look up, not down: kill it first')
+  lab(1076, 508, 'STAYS DEAD')
+  text('pgrep every 3 s, respawn if missing', X0, 650, 11, C.sub, 'left', 1)
+}
+
+// ---------- 07 · THE NETWORK: a service is a process listening on a port; knock on each one by hand ----------
+// View: sequence diagram. The client and three listeners on 127.0.0.1, one connection at a time.
+function network() {
+  const L = [[260, 'agent', 'curl · nc'], [640, '127.0.0.1:8080', 'lighthouse-panel'], [1000, '127.0.0.1:4000', 'VAULT v1'], [1330, '127.0.0.1:31337', 'BACKDOOR v0.3']]
+  const top = 200, bot = 690
+  L.forEach(([x, n, d], i) => {
+    const w = i ? 180 : 140
+    const h = rect(x - w / 2, top - 30, w, 54, { fill: i ? C.steel : C.fog, w: 1.6 }); hatch(h, C.ink, 45, 6, 1)
+    rect(x - w / 2 + 8, top - 22, w - 16, 38, { fill: C.paper, w: 1 }); text(n, x, top - 10, 12, C.line, 'center', 1); text(d, x, top + 6, 10, C.sub, 'center', 1)
+    seg([x, top + 24], [x, bot], C.sub, 1, [6, 5])
+  })
+  bracket(L[1][0] - 90, L[3][0] + 90, 152, 'ss -tln · LISTEN · only this machine')
+  const msg = (y, a, b, l, c = C.line, dash = [], lx) => { arrow([[a, y], [b, y]], c, 1.4, dash); text(l, lx ?? (a + b) / 2, y - 11, 11, c === C.hazard ? C.line : c, 'center', 0.5) }
+  const act = (x, y0, y1) => { const r = rect(x - 7, y0, 14, y1 - y0, { fill: C.steel, w: 1.2 }); hatch(r, C.ink, 45, 4, 1) }
+  // TCP handshake and HTTP to 8080
+  act(260, 250, 500); act(640, 262, 500)
+  msg(275, 267, 633, 'SYN'); msg(305, 633, 267, 'SYN-ACK', C.sub, [5, 4]); msg(335, 267, 633, 'ACK')
+  msg(380, 267, 633, 'GET /'); msg(410, 633, 267, '403 Forbidden · X-Hint: agents send X-Agent', C.sub, [5, 4])
+  msg(455, 267, 633, 'GET /  +  X-Agent: securinets'); msg(485, 633, 267, '200 OK · Welcome, agent.', C.sub, [5, 4])
+  // the vault: 10,000 PINs down one connection (accent)
+  act(260, 520, 640); act(1000, 530, 640)
+  for (let i = 0; i < 26; i++) seg([267, 534 + i * 2.6], [993, 534 + i * 2.6], C.hazard, 1)
+  arrowhead([993, 566], 0, C.hazard, 12)
+  plain('seq -w 0 9999 | nc localhost 4000', 450, 520, 11, C.line, 'center', 0.5)
+  msg(628, 993, 267, 'ACCESS GRANTED', C.sub, [5, 4])
+  // the backdoor answers anyone
+  act(260, 650, 690); act(1330, 655, 690)
+  msg(665, 267, 1323, 'nc localhost 31337', C.line, [], 500); msg(685, 1323, 267, 'operator console banner', C.sub, [5, 4], 1100)
+  co([600, 455], [760, 420], 'HEADER', 'sent like the path')
+  co([1006, 548], [1080, 500], 'NO LOCKOUT'); text('10,000 PINs in 0.007 s', 1088, 520, 11, C.sub, 'left', 1)
+}
+
+// ---------- 08 · THE FINALE: five ways back, each next to the thing the admins need ----------
+// View: architect's plan of lighthouse-prod. The surgeon's path visits only the attacker's five.
+function finale() {
+  const X0 = 170, X1 = 1430, T = 200, M = 420, B = 620, WT = 14
+  const outer = rect(X0, T, X1 - X0, B - T, { line: false }); fill(outer, C.fog); hatch(outer, C.steel, 45, 5, 1); stroke(outer, C.line, 2)
+  const rooms = [[X0, T, 440, M - T], [X0 + 440, T, 410, M - T], [X0 + 850, T, X1 - X0 - 850, M - T], [X0, M, 630, B - M], [X0 + 630, M, X1 - X0 - 630, B - M]]
+  rooms.forEach(([x, y, w, h]) => rect(x + WT / 2 + (x === X0 ? WT / 2 : 0), y + WT / 2 + (y === T ? WT / 2 : 0), w - WT - (x === X0 ? 0 : 0) - (x + w === X1 ? WT / 2 : 0), h - WT - (y + h === B ? WT / 2 : 0), { fill: C.paper, hatch: [C.grid, 45, 22, 1], w: 1.2 }))
+  // doorways, all on the surgeon's lanes
+  const ly1 = T + 190, ly2 = M + 168
+  for (const [x, y] of [[X0 + 440, ly1], [X0 + 850, ly1], [X0 + 630, ly2 - 6]]) rect(x - WT / 2 - 2, y - 24, WT + 4, 48, { fill: C.paper, line: false })
+  rect(1270, M - WT / 2 - 2, 60, WT + 4, { fill: C.paper, line: false })
+  const head = (x, y, n, d) => { text(n, x, y, 12, C.line, 'left', 2); text(d, x, y + 18, 10, C.sub, 'left', 1) }
+  head(X0 + 24, T + 34, '/ETC/CRON.D', 'a job that calls home')
+  head(X0 + 464, T + 34, '/ROOT/.SSH', 'authorized_keys')
+  head(X0 + 874, T + 34, '/ETC/PASSWD', 'who is UID 0?')
+  head(X0 + 24, M + 32, 'SUID FILES', 'find / -perm -4000')
+  head(X0 + 654, M + 32, 'LISTENERS', 'ss -tlnp · ps')
+  const good = (x, y, w, s) => { rect(x, y, w, 30, { fill: C.steel, w: 1.2 }); text(s, x + 10, y + 15, 11, C.line, 'left', 0.5) }
+  const bad = (x, y, w, s) => { const r = rect(x, y, w, 30, { fill: C.ink, line: C.line, w: 1.6 }); hatch(r, C.pale, -45, 5, 0.8); rect(x + 6, y + 6, tw(s, 11, 0.5) + 10, 18, { fill: C.ink, line: false }); text(s, x + 10, y + 15, 11, C.line, 'left', 0.5); return [x + w / 2, y + 30] }
+  good(X0 + 24, T + 70, 200, 'e2scrub_all'); good(X0 + 24, T + 110, 200, 'tmp-cleanup')
+  const c1 = bad(X0 + 24, T + 150, 390, 'sys-maintenance  /dev/tcp/203.0.113.9/4444')
+  good(X0 + 464, T + 70, 360, 'ssh-ed25519 … admin@lighthouse')
+  const c2 = bad(X0 + 464, T + 150, 360, 'ssh-ed25519 … x@kali')
+  good(X0 + 874, T + 70, 370, 'root:x:0:0:root:/root:/bin/bash')
+  const c3 = bad(X0 + 874, T + 150, 370, 'sysbackup:x:0:0:System Backup')
+  good(X0 + 24, M + 70, 250, '/usr/bin/passwd')
+  const c4 = bad(X0 + 24, M + 120, 560, '/var/tmp/.X11-cache/dbus-launch  (SUID bash)')
+  good(X0 + 654, M + 70, 300, 'PID 7  sleep infinity')
+  const c5 = bad(X0 + 654, M + 120, 560, 'PID 10  [kworker/0:2]  python3 · 0.0.0.0:4444')
+  // the surgeon's path (accent): one continuous cut through the doors, past each of the five
+  const route = [[X0 + 60, ly1], [1300, ly1], [1300, ly2], [X0 + 60, ly2]]
+  path(route, C.hazard, 2.6, [10, 6]); arrowhead([X0 + 52, ly2], PI, C.hazard, 13)
+  for (const [x, y] of [c1, c2, c3]) { seg([x, y], [x, ly1], C.hazard, 2); circle(x, ly1, 6, { fill: C.hazard, line: C.hazard3, w: 1.4 }) }
+  for (const [x, y] of [c4, c5]) { seg([x, y], [x, ly2], C.hazard, 2); circle(x, ly2, 6, { fill: C.hazard, line: C.hazard3, w: 1.4 }) }
+  // the scanner, outside the box
+  seg([X0, B + 28], [X1, B + 28], C.sub, 1, [3, 4])
+  text('SCAN  from the host: docker cp · /proc/<pid>/net/tcp', X0, B + 50, 11, C.sub, 'left', 2)
+  for (const x of [X0 + 220, X0 + 645, X0 + 1060]) arrow([[x, B + 26], [x, B + 4]], C.sub, 1, [3, 3])
+  lab(X0 + 960, B + 50, 'SURGEON', 'only the attacker\'s five')
+  dot(X0 + 945, B + 50, 6, C.hazard)
+}
+
+// ---------- 09 · BEHIND THE SCENES: one forced door per student into two private containers, graded from outside ----------
+// View: isometric. The lab server, each participant's lab and box caged on it, sshd's ForceCommand route, the scanner beside.
+function platform() {
+  // a callout whose detail sits on a second line
+  const co2 = (from, to, n, d, side = 'right') => { co(from, to, n, null, side); text(d, to[0] + (side === 'right' ? 8 : -8), to[1] + 20, 11, C.sub, side === 'right' ? 'left' : 'right', 1) }
+  O = [760, 262]; K = 0.8
+  slab(0, 0, 0, 600, 380, 24)
+  // each participant: lab-<user> and box-<user>, caged together
+  const pairs = [[40, 'alice', true], [230, '', false], [420, '', false]]
+  for (const [x, , main] of pairs) {
+    cage(x - 16, 24, 24, 196, 122, 132, main ? C.line : C.sub)
+    box(x, 40, 24, 76, 76, 96, main ? { top: C.pale, left: C.fog, right: C.steel, leftHatch: C.steel } : { top: C.fog, left: C.steel, right: C.ink })
+    box(x + 100, 50, 24, 62, 62, 66, main ? { top: C.pale, left: C.steel, right: C.ink, rightHatch: C.steel } : { top: C.fog, left: C.steel, right: C.ink })
+  }
+  // the scanner: on the host, outside every container
+  box(430, 250, 24, 110, 76, 54, { top: C.pale, left: C.fog, right: C.steel, leftHatch: C.steel })
+  for (const t of [[180, 112, 70], [300, 150, 60]]) path([P(450, 250, 78), P(...t)], C.sub, 1.2, [4, 4])
+  // sshd: the one door
+  box(70, 270, 24, 90, 70, 64, { top: C.pale, left: C.fog, right: C.steel, rightHatch: C.ink })
+  // the forced route (accent): ssh → sshd → lh-enter → docker exec → lab-alice
+  route([[115, 560, 24], [115, 340, 60], [115, 305, 88], [110, 200, 120], [90, 110, 128], [78, 78, 120]], C.hazard, 3.2, [])
+  // the scoreboard, a separate machine
+  O = [1270, 540]
+  slab(0, 0, 0, 150, 110, 16); box(36, 28, 16, 70, 50, 48, { top: C.pale, left: C.fog, right: C.steel })
+  const sb = P(70, 50, 64)
+  O = [760, 262]
+  path([P(540, 290, 60), [sb[0] - 30, sb[1] + 20]], C.sub, 1.2, [6, 5])
+  // callouts
+  const pa = P(115, 560, 24); text('ssh alice@… -p 443', pa[0] + 14, pa[1] + 6, 12, C.line, 'left', 1)
+  co2(P(70, 300, 88), [500, 330], 'FORCECOMMAND', 'sudo -n /usr/local/sbin/lh-enter', 'left')
+  co2(P(40, 116, 120), [560, 196], 'lab-alice', 'agent · rounds 1 to 6', 'left')
+  co2(P(162, 50, 90), [1190, 186], 'box-alice', 'root · the finale')
+  co2(P(306, 24, 156), [1190, 286], 'EACH CONTAINER', '--network none · --cap-drop ALL')
+  co2(P(485, 326, 24), [1000, 656], 'SCANNER', 'on the host: docker cp, /proc')
+  text('SCOREBOARD', sb[0] + 10, 470, 12, C.line, 'center', 2); text('t3.small · SSH, private network', sb[0] + 10, 490, 11, C.sub, 'center', 1)
+  co2(P(0, 380, 12), [440, 600], 'LAB SERVER', 'm7i-flex.large', 'left')
+}
+
+window.PARTS = [
+  { slug: 'lighthouse-learning-linux-hacked-server', part: 0, title: 'THE WORKSHOP', note: 'FROM AGENT TO ROOT · ONE CLUE AT A TIME', draw: tower },
+  { slug: 'linux-kernel-and-everything-around-it', part: 1, title: 'THE KERNEL', note: 'EVERYTHING ELSE ASKS', draw: kernel },
+  { slug: 'linux-shell-is-just-a-program', part: 2, title: 'THE SHELL', note: 'THE PROGRAM NEVER SEES WHAT YOU TYPED', draw: shell },
+  { slug: 'linux-everything-is-a-file', part: 3, title: 'EVERYTHING IS A FILE', note: 'A NAME IS NOT A FILE', draw: files },
+  { slug: 'linux-pipes-small-tools-one-answer', part: 4, title: 'PIPES', note: 'ONE STREAM IN · TWO OUT', draw: pipes },
+  { slug: 'linux-users-permissions-keys', part: 5, title: 'PERMISSIONS', note: 'TWELVE BITS', draw: perms },
+  { slug: 'linux-processes-signals-respawn', part: 6, title: 'PROCESSES', note: 'KILL SENDS A SIGNAL', draw: procs },
+  { slug: 'linux-network-sockets-services-logs', part: 7, title: 'THE NETWORK', note: 'EVERY DOOR IS A PROCESS', draw: network },
+  { slug: 'linux-incident-response-five-backdoors', part: 8, title: 'FIVE BACKDOORS', note: 'REMOVE ONLY WHAT THE ATTACKER ADDED', draw: finale },
+  { slug: 'lighthouse-platform-behind-the-scenes', part: 9, title: 'BEHIND THE SCENES', note: 'ONE DOOR PER PERSON · GRADED FROM OUTSIDE', draw: platform },
+]
+// the series name is long: repaint the title block's first cell with tighter tracking (PAINTER.md lessons)
+for (const p of window.PARTS) { const d = p.draw; p.draw = () => { d(); rect(1181, 717, 218, 38, { fill: C.paper, line: false }); text(SHEET.series, 1196, 736, 13, C.line, 'left', 0.6) } }
+</script>

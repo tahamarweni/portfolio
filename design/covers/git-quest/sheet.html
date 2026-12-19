@@ -1,0 +1,483 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Git Quest · technical sheets</title>
+<style>
+@font-face{font-family:Sheet;src:url(../../../assets/fonts/Geist-Regular.ttf)}
+body{margin:0}canvas{display:block;width:1600px;height:900px}
+</style>
+<canvas width="3200" height="1800"></canvas>
+<script>
+// Identity: LEDGER. History is a ledger, so the sheet is ledger paper: sepia-black ink on pale ledger green,
+// sepia and khaki faces, and the accent in indelible violet, the copying-pencil ink that can't be erased
+// (like a commit). Every sheet is a different kind of drawing (PAINTER.md catalogue).
+window.SHEET = {
+  series: 'GIT QUEST', total: 8,
+  palette: {
+    paper: '#e2eadb', grid: '#cfdcc5', line: '#2a2018', sub: '#6a5442',
+    ink: '#2a2018', steel: '#6e5340', fog: '#b9a487', pale: '#f3f0e3',
+    hazard: '#7446c9', hazard2: '#5e35ad', hazard3: '#46258a',
+  },
+}
+</script>
+<script src="../technical/kit.js"></script>
+<script>
+const PI = Math.PI, rad = (d) => d * PI / 180
+// text width with the kit's letter spacing
+function tw(s, size = 13, sp = 2) { ctx.save(); ctx.font = `${size}px ${FONT}`; ctx.letterSpacing = sp + 'px'; const w = ctx.measureText(s).width; ctx.restore(); return w }
+// a two-tone label: NAME in line colour, detail in sub. side 'right' starts at x, 'left' ends at x
+function lab(x, y, name, detail, side = 'right', size = 13) {
+  const wn = tw(name, size, 2), wd = detail ? tw(detail, size - 1, 1) : 0, tot = wn + (detail ? 10 + wd : 0)
+  const x0 = side === 'right' ? x : x - tot
+  text(name, x0, y, size, C.line, 'left', 2); if (detail) text(detail, x0 + wn + 10, y, size - 1, C.sub, 'left', 1)
+}
+// a callout: dot, leader with a knee, two-tone label
+function co(from, to, name, detail, side = 'right') {
+  const knee = [to[0] + (side === 'right' ? -36 : 36), to[1]]
+  dot(from[0], from[1], 3.5); seg(from, knee, C.line, 1.1); seg(knee, to, C.line, 1.1)
+  lab(to[0] + (side === 'right' ? 8 : -8), to[1], name, detail, side)
+}
+function bracket(x0, x1, y, label, c = C.sub) {
+  seg([x0, y], [x1, y], c, 1); seg([x0, y], [x0, y + 8], c, 1); seg([x1, y], [x1, y + 8], c, 1)
+  text(label, (x0 + x1) / 2, y - 13, 12, c, 'center', 2)
+}
+function brace(x0, x1, y, label, c = C.sub) {
+  seg([x0, y], [x1, y], c, 1); seg([x0, y], [x0, y - 8], c, 1); seg([x1, y], [x1, y - 8], c, 1)
+  text(label, (x0 + x1) / 2, y + 16, 12, c, 'center', 1)
+}
+// a plate drawn with thickness (front + top + right edge)
+function plate3d(x, y, w, h, fillc = C.pale, hatchc = null, d = 10, ang = 0) {
+  const rgt = poly([[x + w, y], [x + w + d, y - d], [x + w + d, y + h - d], [x + w, y + h]]); fill(rgt, C.steel); hatch(rgt, C.ink, 60, 4, 0.8); stroke(rgt, C.line, 1.3)
+  const top = poly([[x, y], [x + w, y], [x + w + d, y - d], [x + d, y - d]]); fill(top, C.fog); stroke(top, C.line, 1.3)
+  const f = rect(x, y, w, h, { fill: fillc, w: 1.7 }); if (hatchc) hatch(f, hatchc, ang, 6, 1)
+  return f
+}
+// a commit bead: double outline, engraved
+function bead(x, y, r = 16, s = {}) {
+  circle(x, y, r + 4, { fill: s.rim ?? C.steel, w: 1.4 }); if (!s.noHatch) circle(x, y, r + 4, { hatch: [C.ink, 45, 4, 0.8], line: false })
+  circle(x, y, r, { fill: s.fill ?? C.pale, w: 1.4 }); if (s.inner !== false) circle(x, y, r * 0.35, { fill: s.dotc ?? C.line, line: false })
+}
+function ghost(x, y, r = 16) { circle(x, y, r + 4, { fill: C.paper, line: C.sub, w: 1.2, dash: [4, 4] }); circle(x, y, r, { hatch: [C.fog, 45, 5, 1], line: C.sub, w: 1, dash: [3, 3] }) }
+function screw(x, y, r = 7) { circle(x, y, r, { fill: C.fog, w: 1.2 }); seg([x - r * 0.7, y - r * 0.7], [x + r * 0.7, y + r * 0.7], C.line, 1.2) }
+// a file sheet with a dog-ear
+function fileSheet(x, y, w, h, s = {}) {
+  const e = 14, p = poly([[x, y], [x + w - e, y], [x + w, y + e], [x + w, y + h], [x, y + h]])
+  fill(p, s.fill ?? C.pale); if (s.hatch) hatch(p, ...s.hatch); stroke(p, s.line ?? C.line, s.w ?? 1.4)
+  path([[x + w - e, y], [x + w - e, y + e], [x + w, y + e]], s.line ?? C.line, 1)
+  return p
+}
+
+// ---------- 00 · THE QUEST: every clone is the whole history; one loop of fork, push, /check, flag ----------
+// View: radial. HQ at the centre with its six commits, forks on GitHub on the next orbit, clones on laptops outside.
+function quest() {
+  const cx = 800, cy = 420
+  // the outer dial: graduations like a protractor
+  circle(cx, cy, 268, { line: C.line, w: 1.6 }); circle(cx, cy, 276, { line: C.line, w: 0.8 })
+  for (let a = 0; a < 360; a += 3) { const r0 = a % 30 ? 268 : 260; seg([cx + r0 * Math.cos(rad(a)), cy + r0 * Math.sin(rad(a))], [cx + 268 * Math.cos(rad(a)), cy + 268 * Math.sin(rad(a))], C.sub, a % 30 ? 0.7 : 1.4) }
+  // clone orbit, fork band
+  circle(cx, cy, 222, { line: C.sub, w: 1, dash: [6, 6] })
+  ring(cx, cy, 140, 156, { fill: C.fog, hatch: [C.steel, 30, 5, 0.9], w: 1.3 })
+  // spokes
+  const A = [-90, -30, 30, 90, 150, 210]
+  for (const a of A) {
+    const c = Math.cos(rad(a)), s = Math.sin(rad(a))
+    seg([cx + 104 * c, cy + 104 * s], [cx + 140 * c, cy + 140 * s], C.line, 1.4)
+    seg([cx + 176 * c, cy + 176 * s], [cx + 204 * c, cy + 204 * s], C.sub, 1.1, [4, 4])
+  }
+  // HQ core: its history as a ring of six commits
+  ring(cx, cy, 64, 104, { fill: C.steel, hatch: [C.ink, -40, 5, 0.9], w: 1.6 })
+  circle(cx, cy, 64, { fill: C.pale, hatch: [C.fog, 45, 7, 1], w: 1.6 }); circle(cx, cy, 56, { line: C.line, w: 0.8 })
+  text('HQ', cx, cy - 8, 24, C.line, 'center', 3); text('git-quest', cx, cy + 20, 11, C.sub, 'center', 1)
+  for (let i = 0; i < 6; i++) { const a = rad(-90 + 30 + i * 60), x = cx + 84 * Math.cos(a), y = cy + 84 * Math.sin(a); circle(x, y, 9, { fill: C.pale, w: 1.2 }); circle(x, y, 3, { fill: C.line, line: false }) }
+  arc(cx, cy, 84, -60 + 10, -60 + 300 - 10, C.pale, 1, [2, 4])
+  // forks: a copy on GitHub with the same six commits; clones: a laptop copy with the whole history
+  for (const a of A) {
+    const c = Math.cos(rad(a)), s = Math.sin(rad(a)), fx = cx + 158 * c, fy = cy + 158 * s, kx = cx + 222 * c, ky = cy + 222 * s
+    circle(fx, fy, 20, { fill: C.pale, w: 1.5 }); circle(fx, fy, 14, { line: C.line, w: 0.8 })
+    for (let i = 0; i < 6; i++) dot(fx + 9 * Math.cos(rad(i * 60)), fy + 9 * Math.sin(rad(i * 60)), 1.8)
+    const w = 50, h = 30; const b = rect(kx - w / 2, ky - h / 2, w, h, { fill: C.fog, w: 1.5 }); hatch(b, C.steel, 90, 5, 0.8)
+    rect(kx - w / 2 + 5, ky - 6, w - 10, 12, { fill: C.pale, w: 1 })
+    for (let i = 1; i < 6; i++) seg([kx - w / 2 + 5 + i * (w - 10) / 6, ky - 6], [kx - w / 2 + 5 + i * (w - 10) / 6, ky + 6], C.line, 0.8)
+  }
+  // the Quest Master, on the HQ ring, reading a fork with a bare clone
+  const qa = rad(-58), qx = cx + 120 * Math.cos(qa), qy = cy + 120 * Math.sin(qa)
+  rect(qx - 13, qy - 13, 26, 26, { fill: C.ink, w: 1.4 }); circle(qx, qy, 5, { fill: C.pale, line: false })
+  // the one loop (accent): clone → push → fork → /check on HQ → flag back to the clone
+  const pol = (r, d) => [cx + r * Math.cos(rad(d)), cy + r * Math.sin(rad(d))]
+  const a0 = -42, a1 = -18, lobe = []
+  for (let r = 206; r >= 112; r -= 4) lobe.push(pol(r, a0))
+  for (let d = a0; d <= a1; d += 2) lobe.push(pol(112, d))
+  for (let r = 112; r <= 206; r += 4) lobe.push(pol(r, a1))
+  path(lobe, C.hazard, 3.2)
+  const arc2 = []; for (let d = a1; d >= a0; d -= 2) arc2.push(pol(206 + 10 * Math.sin(rad((d - a0) / (a1 - a0) * 180)), d))
+  path(arc2, C.hazard, 3.2)
+  arrowhead(pol(150, a0), rad(a0 + 180), C.hazard, 13); arrowhead(pol(160, a1), rad(a1), C.hazard, 13)
+  // left: the history every copy holds
+  text('IN EVERY COPY  git log --oneline', 150, 470, 11, C.sub, 'left', 2)
+  const log = [['33f41af', 'ci: wake up the Quest Master'], ['538cb8b', 'team: create the roster'], ['4adac71', 'vault: install two locked vaults'], ['1e15872', 'fix: remove .env oops'], ['4394819', 'chore: add deploy config'], ['3633e8c', 'init: operation git-quest']]
+  log.forEach(([h, m], i) => { const y = 500 + i * 30; tag(h, 190, y, C.line, C.pale, 11); text(m, 240, y, 11, C.line, 'left', 1) })
+  seg([150, 485], [150, 665], C.sub, 1)
+  // callouts
+  co([cx - 104, cy], [470, 420], 'HQ', 'securinets-enit/git-quest', 'left')
+  co(pol(84, 240), [470, 200], 'ROOT COMMIT', '3633e8c, in every fork', 'left')
+  co([qx + 10, qy - 12], [1130, 190], 'QUEST MASTER', 'git clone --bare, reads only')
+  co(pol(212, -30), [1130, 300], 'THE LOOP', 'push · /check · flag')
+  const f30 = [cx + 158 * Math.cos(rad(30)), cy + 158 * Math.sin(rad(30))]
+  co([f30[0] + 18, f30[1] + 8], [1130, 470], 'FORK', 'a copy on GitHub you own')
+  const k90 = [cx + 222 * Math.cos(rad(30)), cy + 222 * Math.sin(rad(30))]
+  co([k90[0] + 25, k90[1] + 6], [1130, 560], 'CLONE', 'the full history, offline')
+}
+
+// ---------- 01 · A COMMIT: a few lines of text, hashed into its own name ----------
+// View: anatomy. The commit object exploded into its lines, poured through SHA-1, the id stamped out; the tree fans to blobs.
+function commit() {
+  const lines = [['TREE', 'ae4c0be6…'], ['PARENT', '538cb8b8…'], ['AUTHOR', 'Securinets HQ  1792515600 +0100'], ['COMMITTER', 'Securinets HQ  1792515600 +0100'], ['MESSAGE', 'ci: wake up the Quest Master']]
+  const X = 170, W = 372
+  centerline([X + W / 2, 180], [X + W / 2, 520])
+  lines.forEach(([k, v], i) => {
+    const y = 196 + i * 64
+    plate3d(X, y, W, 40, C.pale, null)
+    rect(X, y, 104, 40, { fill: C.steel, hatch: [C.ink, 45, 4, 0.8], w: 1.4 })
+    text(k, X + 52, y + 20, 11, C.pale, 'center', 2); text(v, X + 116, y + 20, 12, C.line, 'left', 1)
+  })
+  brace(X, X + W, 534, 'the whole commit: a few lines of text')
+  // converge into the hopper
+  for (let i = 0; i < 5; i++) path([[X + W + 12, 216 + i * 64], [570, 216 + i * 64], [604, 300]], C.sub, 1, [4, 4])
+  arrowhead([600, 300], rad(60), C.sub, 8)
+  // hopper and the SHA-1 press
+  const hop = poly([[592, 270], [868, 270], [770, 420], [690, 420]]); fill(hop, C.fog); hatch(hop, C.steel, -50, 6, 1); stroke(hop, C.line, 1.8)
+  stroke(poly([[606, 282], [854, 282], [764, 412], [696, 412]]), C.line, 0.7)
+  tag('commit <size>\\0', 730, 258, C.line, C.pale, 11)
+  const body = rect(670, 420, 120, 96, { fill: C.steel, w: 1.8 }); hatch(body, C.ink, 0, 5, 1)
+  rect(686, 446, 88, 40, { fill: C.pale, w: 1.2 }); text('SHA-1', 730, 467, 15, C.line, 'center', 3)
+  for (const y of [430, 506]) for (const x of [680, 780]) screw(x, y, 4)
+  seg([730, 516], [730, 560], C.line, 2); arrowhead([730, 568], rad(90), C.line, 10)
+  // the stamped id: the accent
+  const st = rect(610, 574, 240, 56, { fill: C.hazard, line: C.hazard3, w: 2 }); hatch(st, C.hazard2, 45, 7, 1)
+  rect(622, 584, 216, 36, { fill: C.pale, line: C.hazard3, w: 1.2 }); text('33f41af', 730, 603, 22, C.ink, 'center', 4)
+  co([850, 602], [940, 662], 'ID', 'hash of the content: the fingerprint')
+  co([790, 470], [960, 452], 'SHA-1', 'type · size in bytes · NUL · content')
+  // the tree fans out to trees and blobs
+  dot(X + W + 10, 214, 3.5); path([[X + W + 10, 214], [X + W + 40, 176], [930, 176], [960, 200]], C.line, 1.1)
+  const tx = 1000, ty = 250
+  circle(tx, ty, 34, { fill: C.steel, hatch: [C.ink, 45, 4, 0.8], w: 1.6 }); circle(tx, ty, 24, { fill: C.pale, w: 1.2 }); text('tree', tx, ty, 12, C.line, 'center', 1)
+  const ents = [['tree', '.github'], ['blob', '.gitignore'], ['blob', 'README.md'], ['tree', 'agents'], ['tree', 'mission'], ['tree', 'team'], ['tree', 'vault']]
+  ents.forEach(([k, n], i) => {
+    const y = 188 + i * 30, x = 1110
+    path([[tx + 34, ty], [1070, ty], [1090, y], [x - 6, y]], C.line, 1)
+    if (k === 'tree') { rect(x, y - 10, 22, 20, { fill: C.fog, hatch: [C.steel, 0, 4, 0.8], w: 1.2 }) } else { fileSheet(x + 2, y - 11, 18, 22, { fill: C.pale, w: 1.1 }) }
+    text(k, x + 34, y, 11, C.sub, 'left', 1); text(n, x + 80, y, 12, C.line, 'left', 1)
+  })
+  text("git cat-file -p 'HEAD^{tree}'", 1110, 410, 11, C.sub, 'left', 1)
+  // one byte changes every id after it
+  const by = 560
+  text("ONE BYTE  'login' → 'Login'", 960, by - 36, 12, C.line, 'left', 2)
+  ;[0, 1, 2].forEach((i) => {
+    const x = 1000 + i * 150
+    bead(x, by + 10, 14)
+    if (i) { seg([x - 132, by + 10], [x - 20, by + 10], C.line, 1.6); arrowhead([x - 132, by + 10], PI, C.line, 9) }
+  })
+  for (let i = 0; i < 2; i++) { const x = 1075 + i * 150; text('parent', x, by - 4, 10, C.sub, 'center', 1) }
+  text('first commit', 1000, by + 46, 11, C.sub, 'center', 1)
+  arrow([[1030, by + 46], [1270, by + 46]], C.sub, 1, [4, 4]); text('every later id changes', 1150, by + 66, 11, C.sub, 'center', 1)
+}
+
+// ---------- 02 · A BRANCH IS A LABEL: a 41-byte file, slid along the history ----------
+// View: instrument. A slide rule: the history is the scale, main is the cursor that slides (fast-forward).
+function branch() {
+  const X0 = 170, X1 = 1430, T = 300, M1 = 362, M2 = 426, B = 488
+  // stock and slide
+  const up = rect(X0, T, X1 - X0, M1 - T, { fill: C.pale, w: 1.8 }); const sl = rect(X0 + 40, M1, X1 - X0 - 40, M2 - M1, { fill: C.fog, w: 1.6 }); hatch(sl, C.steel, 90, 7, 0.6)
+  const lo = rect(X0, M2, X1 - X0, B - M2, { fill: C.pale, w: 1.8 })
+  for (const x of [X0, X1 - 46]) { const cap = rect(x, T, 46, B - T, { fill: C.steel, w: 1.8 }); hatch(cap, C.ink, 45, 5, 1); screw(x + 23, T + 22); screw(x + 23, B - 22) }
+  // graduations
+  for (let x = X0 + 60; x < X1 - 56; x += 12) { const k = (x - X0 - 60) / 12; seg([x, M1], [x, M1 - (k % 5 ? 8 : 15)], C.sub, 0.8); seg([x, M2], [x, M2 + (k % 5 ? 8 : 15)], C.sub, 0.8) }
+  text('main', X0 + 58, T + 16, 11, C.sub, 'left', 2); text('feature/gadget', X0 + 98, M1 + 16, 11, C.ink, 'left', 2); text('upstream/intel-update', X0 + 58, B - 16, 11, C.sub, 'left', 2)
+  // commits as long graduation marks
+  const mainC = [[300, '3633e8c'], [420, '33f41af'], [540, 'enlist agent'], [660, 'open alpha'], [780, 'open beta']]
+  mainC.forEach(([x, l]) => { seg([x, T + 6], [x, M1], C.line, 1.8); circle(x, T + 34, 7, { fill: C.line, line: false }); text(l, x, T - 16, 11, C.line, 'center', 1) })
+  for (let i = 0; i < mainC.length - 1; i++) seg([mainC[i][0] + 7, T + 34], [mainC[i + 1][0] - 7, T + 34], C.line, 1.4)
+  // the gadget commit on the slide
+  const gx = 920
+  seg([gx, M1], [gx, M2], C.line, 1.8); circle(gx, M1 + 32, 8, { fill: C.pale, w: 1.6 }); circle(gx, M1 + 32, 3, { fill: C.line, line: false })
+  path([[787, T + 34], [820, T + 34], [860, M1 + 32], [gx - 9, M1 + 32]], C.line, 1.4)
+  text('25f9e24  feat: add gadget', gx + 40, T - 16, 11, C.line, 'left', 1)
+  // the upstream commit and the merge with two parents
+  const ux = 1080, mx = 1220
+  circle(ux, M2 + 32, 7, { fill: C.line, line: false }); seg([ux, M2], [ux, B - 6], C.line, 1.8)
+  path([[300, M2 + 32 + 0], [300, M2 + 32]], C.line, 1)
+  path([[427, T + 40], [470, M2 + 32], [ux - 8, M2 + 32]], C.sub, 1.2, [5, 4])
+  circle(mx, T + 34, 10, { fill: C.steel, w: 1.6 }); circle(mx, T + 34, 4, { fill: C.pale, line: false })
+  path([[gx + 9, M1 + 32], [mx - 40, M1 + 32], [mx - 8, T + 42]], C.line, 1.4); path([[ux + 7, M2 + 32], [mx - 20, M2 + 32], [mx - 4, T + 44]], C.line, 1.4)
+  text('merge commit', mx + 20, T - 64, 11, C.line, 'center', 1); text("two parents · 'ort'", mx + 20, T - 46, 11, C.sub, 'center', 1); seg([mx + 6, T - 36], [mx, T + 22], C.sub, 0.8)
+  // ghost cursor where main was, the real cursor where it slid to (accent)
+  const cw = 64
+  rect(780 - cw / 2, T - 4, cw, B - T + 8, { line: C.sub, w: 1.2, dash: [5, 5] })
+  const cur = rect(gx - cw / 2, T - 10, cw, B - T + 20, { line: false }); fill(cur, C.hazard); hatch(cur, C.hazard2, 90, 6, 1.4)
+  rect(gx - cw / 2 + 8, T + 2, cw - 16, B - T - 4, { fill: C.pale, line: C.hazard3, w: 1.2 })
+  stroke(cur, C.hazard3, 2); seg([gx, T + 2], [gx, B - 2], C.hazard3, 1.4)
+  seg([gx, M1], [gx, M2], C.line, 1.8); circle(gx, M1 + 32, 8, { fill: C.pale, w: 1.6 }); circle(gx, M1 + 32, 3, { fill: C.line, line: false })
+  arrow([[790, B + 30], [gx - 40, B + 30]], C.line, 1.6); text('Fast-forward', 835, B + 50, 11, C.sub, 'center', 1)
+  // HEAD pointer above the cursor
+  fill(poly([[gx, T - 44], [gx - 10, T - 62], [gx + 10, T - 62]]), C.line)
+  co([gx - 12, T - 56], [600, 196], 'HEAD', 'ref: refs/heads/main', 'left')
+  co([gx + cw / 2 - 4, T + 8], [1010, 200], 'MAIN', 'the cursor slides, nothing is copied')
+  // the branch file itself
+  const fy = 580
+  fileSheet(170, fy, 500, 96, { fill: C.pale })
+  text('.git/refs/heads/feature/gadget', 190, fy + 24, 12, C.sub, 'left', 1)
+  rect(190, fy + 44, 440, 30, { fill: C.fog, hatch: [C.pale, 0, 3, 0.6], w: 1.1 })
+  text('25f9e24f721c488d2d1dc8109497012c8b80d500', 410, fy + 59, 12, C.ink, 'center', 0.5)
+  dim([190, fy + 88], [630, fy + 88], '41 bytes: 40 hex + newline', 14)
+  // hanging labels under the rule
+  for (const [x, l, d] of [[gx, 'feature/gadget', 'another label, same commit'], [ux, 'upstream/intel-update', "HQ's branch"]]) {
+    seg([x, B + (x === gx ? 10 : 0)], [x, 600], C.line, 1); circle(x, 600, 4, { fill: C.line, line: false })
+    tag(l, x, 624, C.line, C.pale, 11); text(d, x, 652, 11, C.sub, 'center', 1)
+  }
+  lab(170, 556, 'BRANCH', 'a file holding one commit id')
+}
+
+// ---------- 03 · FOUR PLACES, FIVE COMMANDS: a rejected push protects someone else's work ----------
+// View: architect's plan. Four rooms, doors for add, commit, push, a corridor back for fetch and pull.
+function remotes() {
+  const T = 250, B = 540, xs = [170, 470, 760, 1060, 1430], WT = 14
+  // walls (hatched poché)
+  const outer = rect(xs[0], T, xs[4] - xs[0], B - T, { line: false }); fill(outer, C.steel); hatch(outer, C.ink, 45, 5, 1)
+  for (let i = 0; i < 4; i++) rect(xs[i] + (i ? WT / 2 : WT), T + WT, xs[i + 1] - xs[i] - (i ? WT / 2 : WT) - (i === 3 ? WT : WT / 2), B - T - 2 * WT, { fill: i === 3 ? C.pale : C.paper, w: 1.2 })
+  stroke(poly([[xs[0], T], [xs[4], T], [xs[4], B], [xs[0], B]]), C.line, 2)
+  // GitHub room: a different wall hatch
+  const gh = rect(xs[3] + WT / 2, T + WT, xs[4] - xs[3] - WT * 1.5, B - T - 2 * WT, { fill: C.pale, w: 1.2 }); hatch(gh, C.fog, 0, 10, 0.6)
+  const names = [['WORKING DIRECTORY', 'the files you edit'], ['STAGING AREA', '.git/index'], ['LOCAL REPOSITORY', '.git'], ['REMOTE · ORIGIN', 'your fork on GitHub']]
+  names.forEach(([n, d], i) => { text(n, xs[i] + 30, T + 40, 12, C.line, 'left', 2); text(d, xs[i] + 30, T + 60, 11, C.sub, 'left', 1) })
+  // doors: a gap in the wall, a leaf and its swing
+  function door(x, y0, open = true, accent = false) {
+    rect(x - WT / 2 - 1, y0, WT + 2, 70, { fill: C.paper, line: false })
+    seg([x - WT / 2, y0], [x + WT / 2, y0], C.line, 1.4); seg([x - WT / 2, y0 + 70], [x + WT / 2, y0 + 70], C.line, 1.4)
+    if (open) { seg([x, y0], [x + 66, y0 + 12], C.line, 2.2); arc(x, y0, 68, 10, 90, C.sub, 0.9, [3, 3]) }
+    else { const l = rect(x - 8, y0 - 4, 16, 78, { fill: C.hazard, line: C.hazard3, w: 1.8 }); hatch(l, C.hazard3, 45, 4, 1); arrow([[1014, y0 + 35], [x - 14, y0 + 35]], C.line, 1.6) }
+  }
+  door(xs[1], 360); door(xs[2], 360); door(xs[3], 360, false, true)
+  for (const [x, l] of [[xs[1], 'git add'], [xs[2], 'git commit'], [xs[3], 'git push']]) { tag(l, x, 456, C.line, C.pale, 11) }
+  // furniture: files, the index card, commits
+  fileSheet(220, 330, 56, 72, { fill: C.pale, hatch: [C.fog, 0, 8, 1] }); fileSheet(300, 370, 56, 72, { fill: C.pale, hatch: [C.fog, 0, 8, 1] })
+  text('team/roster.md', 300, 490, 11, C.sub, 'center', 1)
+  rect(540, 360, 150, 84, { fill: C.pale, w: 1.4 }); for (let i = 0; i < 4; i++) seg([552, 378 + i * 16], [676 - i * 18, 378 + i * 16], C.fog, 2)
+  text('the next commit', 615, 490, 11, C.sub, 'center', 1)
+  const cy = 420
+  ;[820, 880, 940].forEach((x, i) => { bead(x, cy, 11); if (i) seg([x - 49, cy], [x - 15, cy], C.line, 1.4) })
+  bead(1000, cy, 11, { fill: C.fog }); seg([951, cy], [985, cy], C.line, 1.4)
+  tag('main', 1000, cy - 44, C.line, C.pale, 11)
+  // origin/main: an alcove recording what the remote had last time you asked
+  rect(800, 470, 150, 44, { fill: C.fog, hatch: [C.steel, -45, 6, 0.8], w: 1.2 }); tag('origin/main', 875, 492, C.line, C.pale, 11)
+  ;[1140, 1200, 1260].forEach((x, i) => { bead(x, cy, 11); if (i) seg([x - 49, cy], [x - 15, cy], C.line, 1.4) })
+  bead(1330, cy, 11, { fill: C.steel, dotc: C.pale }); seg([1271, cy], [1315, cy], C.line, 1.4)
+  text("t1 · teammate's commit", 1330, cy + 40, 11, C.sub, 'center', 1)
+  // the corridor below: fetch comes back to origin/main only; pull continues into main and the files
+  const ky = 590
+  rect(xs[0], B + 10, xs[4] - xs[0], 70, { line: C.line, w: 1, dash: [2, 4] })
+  arrow([[1260, B - 14], [1260, ky], [875, ky], [875, 520]], C.line, 1.8)
+  tag('git fetch', 1060, ky, C.line, C.pale, 11)
+  arrow([[860, ky + 24], [660, ky + 24], [330, ky + 24], [330, 504]], C.sub, 1.4, [7, 5])
+  tag('git pull = fetch + merge', 560, ky + 24, C.sub, C.paper, 11)
+  // the upstream annex
+  const an = rect(1200, 158, 230, 70, { fill: C.pale, w: 1.6 }); hatch(an, C.fog, 0, 10, 0.6)
+  text('UPSTREAM', 1220, 182, 12, C.line, 'left', 2); text('securinets-enit/git-quest', 1220, 204, 11, C.sub, 'left', 1)
+  arrow([[1316, 228], [1316, 262]], C.sub, 1.2, [4, 4])
+  bracket(xs[0], xs[3] - 4, 200, 'YOUR MACHINE'); bracket(xs[3] + 4, 1180, 200, 'GITHUB')
+  co([xs[3], 356], [1030, 226], 'REJECTED', '(fetch first): t1 is not in your history', 'left')
+}
+
+// ---------- 04 · GHOST IN THE HISTORY: a deleted secret is a fossil under every later snapshot ----------
+// View: geological section. Commits as strata, newest on top; the borehole reaches the .env in 4394819.
+function secrets() {
+  const X0 = 360, X1 = 1010
+  const layers = [['33f41af', 'ci: wake up the Quest Master', 244, C.pale, [C.fog, 0, 9, 1]], ['538cb8b', 'team: create the roster', 304, C.fog, [C.steel, 30, 7, 0.9]], ['4adac71', 'vault: install two locked vaults', 362, C.pale, [C.fog, -30, 6, 1]], ['1e15872', 'fix: remove .env oops', 432, C.fog, [C.pale, 90, 5, 1]], ['4394819', 'chore: add deploy config', 492, C.pale, [C.fog, 45, 7, 1]], ['3633e8c', 'init: operation git-quest', 590, C.steel, [C.ink, -45, 5, 1]]]
+  const bot = 690
+  const edge = (y, i) => { const p = []; for (let x = X0; x <= X1; x += 10) p.push([x, y + (i ? Math.sin(x / 70 + i * 1.7) * 6 : 0)]); return p }
+  layers.forEach(([h, m, y, f, hh], i) => {
+    const top = edge(y, i), nxt = i < layers.length - 1 ? edge(layers[i + 1][2], i + 1) : [[X1, bot], [X0, bot]]
+    const pts = top.concat(i < layers.length - 1 ? nxt.slice().reverse() : nxt)
+    const p = poly(pts); fill(p, f); hatch(p, ...hh); path(top, C.line, 1.6)
+  })
+  stroke(poly([[X0, 244], [X1, 244], [X1, bot], [X0, bot]]), C.line, 2)
+  layers.forEach(([h, m, y], i) => { const yy = (y + (i < 5 ? layers[i + 1][2] : bot)) / 2; tag(h, X0 + 52, yy, C.line, C.pale, 11); const w = tw(m, 11, 1) + 16; rect(X0 + 92, yy - 10, w, 20, { fill: i === 5 ? C.ink : C.paper, line: false }); text(m, X0 + 100, yy, 11, i === 5 ? C.pale : C.line, 'left', 1) })
+  // the surface: HEAD
+  seg([X0 - 10, 244], [X1 + 10, 244], C.line, 2.4)
+  const fx = 860, fy = 520
+  // derrick and borehole
+  path([[fx - 34, 244], [fx, 160], [fx + 34, 244]], C.line, 1.6); seg([fx - 22, 214], [fx + 22, 214], C.line, 1.2); seg([fx - 12, 186], [fx + 12, 186], C.line, 1.2)
+  rect(fx - 9, 244, 18, fy - 262, { fill: C.paper, line: C.line, w: 1.4 }); hatch(rect(fx - 9, 244, 18, fy - 262, { line: false }), C.sub, 0, 6, 0.6)
+  // the fossil: config/.env with the passphrase (accent)
+  ctx.save(); ctx.translate(fx, fy + 22); ctx.rotate(-0.12)
+  const fs = fileSheet(-64, -32, 128, 70, { fill: C.hazard, line: C.hazard3, w: 2 }); hatch(fs, C.hazard2, 45, 6, 1)
+  rect(-54, -2, 108, 26, { fill: C.pale, line: C.hazard3, w: 1 }); text('PASSPHRASE=', 0, 11, 10, C.ink, 'center', 1)
+  ctx.restore()
+  // copies: the same strata cored from every clone, fork and cache
+  ;[[190, 'clone'], [250, 'fork'], [310, 'CI cache']].forEach(([x, l]) => {
+    const w = 34, c = rect(x - w / 2, 250, w, 430, { line: false }); fill(c, C.pale)
+    layers.forEach(([, , y, f, hh], i) => { const y2 = i < 5 ? layers[i + 1][2] : 680; const b = rect(x - w / 2, y + 6, w, y2 - y, { line: false }); fill(b, f); hatch(b, ...hh) })
+    stroke(c, C.line, 1.5); circle(x, 250, w / 2, { fill: C.pale, w: 1.4 }, 6)
+    fileSheet(x - 9, 520, 18, 22, { fill: C.pale, w: 1.1 })
+    text(l, x, 700, 11, C.sub, 'center', 1)
+  })
+  bracket(173, 327, 226, 'EVERY COPY')
+  co([fx + 10, 168], [1080, 190], 'BOREHOLE', 'git log -p -- config/.env')
+  co([X1 - 6, 460], [1080, 440], 'THE DELETE', 'a new snapshot without the file')
+  co([fx + 66, fy + 14], [1080, 540], 'THE SECRET', 'still in 4394819: git show')
+  lab(1080, 640, 'ROTATE FIRST', 'revoke it, then filter-repo')
+  dim([X0 - 26, 690], [X0 - 26, 244], 'HISTORY', 12)
+}
+
+// ---------- 05 · REWRITING HISTORY: a rebase replays commits onto a new parent, so they are new commits ----------
+// View: projection drawing. Five messy commits projected through the rebase -i plane onto main, converging into one.
+function rewrite() {
+  const my = 250, oy = 612, nx = 1120, py = 500
+  const old = [460, 600, 740, 880, 1020], names = ['wip', 'add login form', 'fix', 'fix again', 'remove console.log']
+  // the projection volume between the outer projectors
+  const vol = poly([[old[0], oy], [nx, my], [old[4], oy]]); fill(vol, C.pale); hatch(vol, C.fog, 0, 6, 0.8)
+  // main: a hatched track
+  const tr = rect(150, my - 9, 1300, 18, { fill: C.fog, w: 1.2 }); hatch(tr, C.steel, 90, 6, 0.8)
+  centerline([150, my], [1450, my])
+  const main = [[240, 'A'], [380, 'B'], [600, 'fix: restore request timeout'], [820, 'fix(security): escape username (XSS)']]
+  main.forEach(([x, l]) => { bead(x, my, 14); text(l, x + (l === 'B' ? -16 : 0), my + 44, 11, C.line, 'center', 1) })
+  tag('main', 820, my - 48, C.line, C.pale, 11); seg([820, my - 37], [820, my - 18], C.line, 1)
+  // the old branch from B: a dashed, lightly hatched track of ghosts
+  const ob = rect(440, oy - 9, 600, 18, { line: C.sub, w: 1, dash: [5, 4] }); hatch(ob, C.fog, 90, 6, 0.8)
+  path([[386, my + 18], [400, oy], [440, oy]], C.sub, 1.4, [5, 4])
+  old.forEach((x, i) => { ghost(x, oy, 14); text(names[i], x, oy + 40, 11, C.line, 'center', 1) })
+  brace(440, 1040, 676, 'the originals: on no branch now, still in git reflog')
+  // the picture plane: rebase -i main, with the todo list where each projector crosses it
+  const f = (oy - py) / (oy - my)
+  const pl = rect(420, py - 7, 820, 14, { fill: C.steel, w: 1.4 }); hatch(pl, C.ink, 45, 4, 0.9)
+  for (const x of [420, 1240]) { dot(x, py, 3); text('R', x, py - 22, 13, C.line, 'center', 0) }
+  text('rebase -i main', 1256, py, 12, C.line, 'left', 2)
+  const todo = ['pick', 'squash', 'squash', 'squash', 'squash']
+  old.forEach((x, i) => {
+    seg([x, oy - 18], [nx, my + 18], C.line, 0.9, [14, 4, 3, 4])
+    const cx = x + (nx - x) * f; circle(cx, py, 5, { fill: C.pale, w: 1.2 })
+    tag(todo[i], cx - 6, py + 30, C.line, C.pale, 10)
+  })
+  // the result: one new commit on the new parent (accent)
+  circle(nx, my, 30, { fill: C.hazard3, line: C.line, w: 1.6 }); circle(nx, my, 30, { hatch: [C.hazard2, 45, 4, 1], line: false })
+  circle(nx, my, 20, { fill: C.hazard, line: C.ink, w: 1.4 }); circle(nx, my, 7, { fill: C.pale, line: false })
+  tag('feature/login', nx, my - 62, C.line, C.pale, 11); seg([nx, my - 51], [nx, my - 32], C.line, 1)
+  co([nx + 28, my - 14], [1250, 180], 'feat: add login form'); text('the five, squashed into one', 1258, 200, 11, C.sub, 'left', 1)
+  co([nx + 30, my + 8], [1250, 330], 'NEW COMMIT'); text('new parent → new id', 1258, 350, 11, C.sub, 'left', 1)
+  lab(1250, 610, 'PUSH', '--force-with-lease')
+  text('your own branch only', 1250, 632, 11, C.sub, 'left', 1)
+}
+
+// ---------- 06 · SHIPPING AS A TEAM: the platform refuses the shortcut ----------
+// View: canal lock, longitudinal elevation. A pull request rises from its branch into main through a gated chamber.
+function ship() {
+  const bed = 600, lowW = 520, highW = 420
+  // masonry and the bed
+  const ground = poly([[150, bed], [520, bed], [520, 470], [860, 470], [860, bed - 0], [1450, bed], [1450, 690], [150, 690]])
+  const g2 = poly([[150, bed], [1450, bed], [1450, 690], [150, 690]]); fill(g2, C.fog); hatch(g2, C.steel, 45, 7, 1)
+  stroke(poly([[150, bed], [1450, bed]]), C.line, 2)
+  // right bank raised: main is higher
+  const bank = poly([[860, bed], [860, 480], [1450, 480], [1450, bed]]); fill(bank, C.paper)
+  // water bodies
+  const w1 = rect(150, lowW, 370, bed - lowW, { line: false }); fill(w1, C.pale); hatch(w1, C.fog, 0, 8, 1.2)
+  const w2 = rect(520, highW, 340, bed - highW, { line: false }); fill(w2, C.pale); hatch(w2, C.fog, 0, 8, 1.2)
+  const w3 = rect(860, highW, 590, bed - highW, { line: false }); fill(w3, C.pale); hatch(w3, C.fog, 0, 8, 1.2)
+  for (const [a, b, y] of [[150, 520, lowW], [520, 860, highW], [860, 1450, highW]]) { seg([a, y], [b, y], C.line, 1.4); for (let x = a + 20; x < b - 10; x += 60) path([[x, y + 8], [x + 10, y + 5], [x + 20, y + 8]], C.sub, 0.8) }
+  // chamber walls (section)
+  for (const [x, w] of [[500, 20], [860, 20]]) { const wl = rect(x, 340, w, bed - 340, { fill: C.steel, w: 1.6 }); hatch(wl, C.ink, 45, 5, 1) }
+  const flo = rect(520, bed, 340, 24, { fill: C.steel, w: 1.4 }); hatch(flo, C.ink, -45, 5, 1)
+  // lower gate (plain): open
+  const lg = rect(508, 360, 8, bed - 360, { fill: C.pale, w: 1.4 }); seg([512, 360], [470, 330], C.line, 2); circle(470, 330, 5, { fill: C.line })
+  // upper gate: the ruleset (accent)
+  const ug = rect(838, 300, 22, bed - 300, { line: false }); fill(ug, C.hazard); hatch(ug, C.hazard2, 90, 5, 1.4); stroke(ug, C.hazard3, 2)
+  for (let y = 330; y < bed; y += 54) seg([838, y], [860, y], C.hazard3, 1.4)
+  seg([849, 300], [930, 262], C.hazard3, 4); circle(930, 262, 7, { fill: C.hazard3, line: false })
+  // the boat: a pull request carrying feature/login
+  const by = highW
+  const hull = poly([[580, by - 6], [800, by - 6], [776, by + 34], [606, by + 34]]); fill(hull, C.steel); hatch(hull, C.ink, 0, 5, 1); stroke(hull, C.line, 1.6)
+  rect(620, by - 46, 130, 40, { fill: C.pale, w: 1.4 }); text('PULL REQUEST', 685, by - 26, 11, C.line, 'center', 2)
+  seg([685, by - 46], [685, by - 72], C.line, 1.4); rect(685, by - 72, 30, 14, { fill: C.fog, w: 1 })
+  text('feature/login', 335, lowW - 40, 12, C.line, 'center', 2); text('a short-lived branch', 335, lowW - 20, 11, C.sub, 'center', 1)
+  text('main', 1000, highW + 40, 12, C.line, 'center', 2); text('always deployable', 1000, highW + 60, 11, C.sub, 'center', 1)
+  text('rebase main', 470, 310, 11, C.sub, 'center', 1)
+  dim([200, lowW], [200, highW], 'the lift', 14)
+  // the direct push, blocked at the bank
+  tag('git push origin main', 1130, 220, C.line, C.pale, 11)
+  arrow([[1130, 232], [1130, 298]], C.line, 1.8)
+  const stop = rect(1090, 302, 80, 18, { fill: C.steel, w: 1.4 }); hatch(stop, C.ink, 45, 4, 1)
+  for (const x of [1100, 1160]) seg([x, 320], [x, highW], C.line, 1.4)
+  text('GH013', 1186, 306, 12, C.line, 'left', 2); text('use a pull request', 1186, 326, 11, C.sub, 'left', 1)
+  // the benchmark: an annotated tag that never moves
+  const tx = 1400
+  rect(tx - 6, 330, 12, highW - 332, { fill: C.steel, w: 1.4 }); circle(tx, 316, 17, { fill: C.pale, w: 1.6 }); seg([tx - 17, 316], [tx + 17, 316], C.line, 1.6)
+  fill(poly([[tx - 17, 316], [tx, 316], [tx, 299]]), C.line); fill(poly([[tx + 17, 316], [tx, 316], [tx, 333]]), C.line)
+  text('v1.0.0', 1440, 254, 13, C.line, 'right', 2); text('annotated tag · never moves', 1440, 274, 11, C.sub, 'right', 1); seg([tx, 284], [tx, 297], C.line, 1)
+  co([930, 262], [760, 196], 'PROTECT-MAIN', '1 approval · validate · active', 'left')
+  lab(160, 240, 'MERGE', '--ff-only: no merge commit')
+  path([[410, 240], [560, 240], [640, 370]], C.line, 1.1); dot(640, 370, 3.5)
+}
+
+// ---------- 07 · THE QUEST MASTER: grade untrusted forks by reading Git objects, never by running them ----------
+// View: circuit board. The event comes in, passes a gate, and the bot reads the fork as read-only memory.
+function bot() {
+  const L = 170, T = 190, R = 1430, B = 670
+  const pcb = rect(L, T, R - L, B - T, { fill: C.pale, w: 2 }); hatch(pcb, C.grid, 45, 12, 1)
+  rect(L + 10, T + 10, R - L - 20, B - T - 20, { line: C.sub, w: 0.8 })
+  for (const [x, y] of [[L + 26, T + 26], [R - 26, T + 26], [L + 26, B - 26], [R - 26, B - 26]]) { circle(x, y, 9, { fill: C.paper, w: 1.4 }); circle(x, y, 4, { fill: C.line, line: false }) }
+  const tr = (pts) => { path(pts, C.steel, 3); for (const p of [pts[0], pts[pts.length - 1]]) circle(p[0], p[1], 4, { fill: C.pale, line: C.steel, w: 1.6 }) }
+  // input connector
+  const J1 = rect(L - 10, 300, 44, 140, { fill: C.steel, w: 1.6 }); hatch(J1, C.ink, 0, 5, 1)
+  for (let i = 0; i < 5; i++) rect(L + 34, 312 + i * 26, 18, 10, { fill: C.fog, w: 1 })
+  co([L + 10, 432], [262, 476], 'ISSUE_COMMENT', '/check', 'right')
+  // the gate: if: fork == false && startsWith(/check)
+  tr([[L + 52, 330], [300, 330]]); tr([[L + 52, 408], [300, 408]])
+  const g = new Path2D(); g.moveTo(300, 310); g.lineTo(340, 310); g.arc(340, 369, 59, -PI / 2, PI / 2); g.lineTo(300, 428); g.closePath(); fill(g, C.fog); hatch(g, C.steel, 90, 5, 0.8); stroke(g, C.line, 1.8)
+  rect(322, 357, 36, 24, { fill: C.pale, w: 1 }); text('if:', 340, 369, 13, C.line, 'center', 1)
+  tr([[399, 369], [470, 369]])
+  // the latch: one run per issue
+  rect(470, 330, 110, 78, { fill: C.steel, hatch: [C.ink, 45, 5, 1], w: 1.6 }); rect(482, 342, 86, 54, { fill: C.pale, w: 1 })
+  text('concurrency', 525, 361, 11, C.line, 'center', 1); text('one per issue', 525, 381, 10, C.sub, 'center', 1)
+  tr([[580, 369], [650, 369]])
+  // the processor: bot.py on a fresh runner
+  const cpu = rect(650, 290, 210, 200, { fill: C.ink, w: 1.8 }); hatch(cpu, C.steel, 45, 5, 1)
+  for (let i = 0; i < 7; i++) for (const x of [638, 860]) rect(x, 306 + i * 26, 12, 10, { fill: C.fog, w: 1 })
+  rect(676, 350, 158, 80, { fill: C.pale, w: 1.2 }); text('bot.py', 755, 378, 15, C.line, 'center', 2); text('ubuntu-latest', 755, 404, 11, C.sub, 'center', 1)
+  circle(668, 302, 4, { fill: C.pale, line: false })
+  // the fork as read-only memory (accent)
+  const rx = 960, ry = 214, rw = 220, rh = 150
+  tr([[872, 320], [940, 320], [940, 270], [rx - 12, 270]])
+  const rom = rect(rx, ry, rw, rh, { line: false }); fill(rom, C.hazard); hatch(rom, C.hazard2, 45, 6, 1.2); stroke(rom, C.hazard3, 2)
+  for (let i = 0; i < 5; i++) { rect(rx - 12, ry + 16 + i * 26, 12, 10, { fill: C.hazard3, line: C.line, w: 0.8 }); rect(rx + rw, ry + 16 + i * 26, 12, 10, { fill: C.hazard3, line: C.line, w: 0.8 }) }
+  rect(rx + 20, ry + 34, rw - 40, 78, { fill: C.pale, line: C.hazard3, w: 1.2 })
+  text('git clone --bare', rx + rw / 2, ry + 60, 13, C.ink, 'center', 1); text('objects · refs · no files', rx + rw / 2, ry + 86, 11, C.ink, 'center', 1)
+  const reads = ['git show <ref>:<path>', 'merge-base --is-ancestor', 'rev-list · patch-id', 'SSH SIGNATURE header']
+  reads.forEach((r, i) => { const y = ry + 21 + i * 26; seg([rx + rw + 12, y], [rx + rw + 40, y], C.steel, 2); text(r, rx + rw + 48, y, 11, C.line, 'left', 0.5) })
+  // the execution path: an open switch, never closed
+  tr([[872, 440], [960, 440]]); circle(960, 440, 5, { fill: C.pale, w: 1.4 }); seg([960, 440], [1010, 412], C.line, 2.2); circle(1030, 440, 5, { fill: C.pale, w: 1.4 })
+  tr([[1030, 440], [1030, 376]])
+  text('checkout · run · hooks', 995, 470, 11, C.sub, 'center', 1)
+  co([1036, 446], [1150, 446], 'OPEN', 'never executes the fork')
+  // the secret and the flag
+  tr([[755, 490], [755, 560], [880, 560]])
+  const can = rect(880, 530, 120, 60, { fill: C.steel, w: 1.6 }); hatch(can, C.ink, 0, 4, 1); rect(892, 542, 96, 36, { fill: C.pale, w: 1 }); text('QUEST_SALT', 940, 560, 11, C.line, 'center', 1)
+  tr([[1000, 560], [1060, 560]])
+  rect(1060, 530, 200, 60, { fill: C.fog, hatch: [C.steel, -45, 6, 0.8], w: 1.6 }); rect(1072, 542, 176, 36, { fill: C.pale, w: 1 }); text('md5(salt:level:login)', 1160, 560, 11, C.line, 'center', 0.5)
+  tr([[1260, 560], [R - 52, 560]])
+  const J2 = rect(R - 34, 500, 44, 120, { fill: C.steel, w: 1.6 }); hatch(J2, C.ink, 0, 5, 1)
+  co([R - 34, 604], [1360, 632], 'REPLY', 'label level-N · SecurinetsENIT{…}', 'left')
+  // the token's two fuses
+  for (const [x, l] of [[470, 'contents: read'], [600, 'issues: write']]) {
+    tr([[x - 30, 560], [x + 30, 560]]); rect(x - 22, 550, 44, 20, { fill: C.pale, w: 1.3 }); seg([x - 22, 560], [x + 22, 560], C.line, 1); text(l, x, 590, 11, C.sub, 'center', 1)
+  }
+  text('GITHUB_TOKEN', 535, 520, 11, C.line, 'center', 2)
+}
+
+window.PARTS = [
+  { slug: 'git-quest-taught-like-a-ctf', part: 0, title: 'THE QUEST', note: 'EVERY CLONE IS THE WHOLE HISTORY', draw: quest },
+  { slug: 'git-commit-snapshot-fingerprint', part: 1, title: 'A COMMIT', note: 'A SNAPSHOT · NAMED BY ITS HASH', draw: commit },
+  { slug: 'git-branch-is-a-label', part: 2, title: 'A BRANCH IS A LABEL', note: 'A BRANCH IS 41 BYTES', draw: branch },
+  { slug: 'git-remotes-forks-pull-requests', part: 3, title: 'FOUR PLACES', note: 'FOUR PLACES · FIVE COMMANDS', draw: remotes },
+  { slug: 'git-secrets-ignore-signing', part: 4, title: 'GHOST IN THE HISTORY', note: 'DELETED IS NOT GONE · ROTATE FIRST', draw: secrets },
+  { slug: 'git-rewriting-history', part: 5, title: 'REWRITING HISTORY', note: 'EVERY EDIT IS A NEW COMMIT', draw: rewrite },
+  { slug: 'git-shipping-as-a-team', part: 6, title: 'SHIPPING AS A TEAM', note: 'HABITS INTO RULES', draw: ship },
+  { slug: 'git-quest-ctf-bot-github-actions', part: 7, title: 'THE QUEST MASTER', note: 'READ THE OBJECTS · NEVER RUN THE CODE', draw: bot },
+]
+</script>
