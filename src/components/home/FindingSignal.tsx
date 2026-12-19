@@ -1,65 +1,36 @@
 'use client'
 import Link from 'next/link'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
 import { milestone } from '@/lib/site'
 import { cn } from '@/lib/cn'
 
-const ease = [0.16, 1, 0.3, 1] as const
-
-/** a reticle corner: two strokes that slide in from outside and lock onto the card */
-function Corner({ at }: { at: 'tl' | 'tr' | 'bl' | 'br' }) {
-  const top = at[0] === 't'
-  const left = at[1] === 'l'
-  return (
-    <motion.span aria-hidden
-      initial={{ opacity: 0, x: left ? -14 : 14, y: top ? -14 : 14 }}
-      animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{ delay: 1.0, duration: 0.7, ease }}
-      className={cn('absolute size-4 border-[var(--accent)]',
-        top ? 'top-0 border-t-2' : 'bottom-0 border-b-2',
-        left ? 'left-0 border-l-2' : 'right-0 border-r-2')} />
-  )
-}
-
 /**
- * The latest major finding, as an alert locked in a reticle: severity first, one clear invitation, the report behind it.
- * Placement is the caller's: beside the name on wide screens, under the intro on phones.
+ * The latest finding, as a line from a disclosure log rather than an alert: a margin note with a redaction bar where
+ * the client's name would be. Placement is the caller's: beside the name on wide screens, under the intro on phones.
  */
 export function FindingSignal({ className }: { className?: string }) {
   return (
-    <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.85, duration: 0.8, ease }}
-      data-stance="offense" className={cn('relative p-2', className)}>
-      <Corner at="tl" /><Corner at="tr" /><Corner at="bl" /><Corner at="br" />
+    <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.1, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      data-stance="offense" className={cn('max-w-[19rem]', className)}>
       <Link href={milestone.href} data-track="hero-milestone"
-        className="cursor-target group relative block overflow-hidden rounded-md border border-[var(--accent)]/35 bg-ink/70 p-5 backdrop-blur-sm transition hover:border-[var(--accent)] hover:bg-[var(--accent)]/[0.07]">
-        {/* the sweep: a thin line of light crossing the alert, as on a scope */}
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full motion-reduce:hidden">
-          <span className="absolute inset-x-0 h-px animate-[finding-sweep_4.5s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-[var(--accent-hi)] to-transparent opacity-60" />
-        </span>
-
-        <span className="flex items-center justify-between gap-3 font-mono text-[0.68rem] uppercase tracking-[0.14em]">
-          <span className="flex items-center gap-2 whitespace-nowrap text-[var(--accent-hi)]">
-            <span aria-hidden className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[var(--accent)] opacity-75 motion-reduce:animate-none" />
-              <span className="relative size-2 rounded-full bg-[var(--accent)]" />
-            </span>
-            sev · critical
+        className="cursor-target group block border-l border-[var(--accent)]/60 py-1 pl-4 transition-colors hover:border-[var(--accent)]">
+        <span className="flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[var(--accent-hi)]">
+          <span aria-hidden className="relative flex size-1.5">
+            <span className="absolute inset-0 animate-ping rounded-full bg-[var(--accent)] opacity-75 motion-reduce:animate-none" />
+            <span className="relative size-1.5 rounded-full bg-[var(--accent)]" />
           </span>
-          <span className="whitespace-nowrap text-dim">client pentest</span>
+          new finding · disclosed
         </span>
-
-        <span className="mt-4 block text-[1.35rem] font-medium leading-snug tracking-tight text-paper md:text-[1.5rem]">
-          See my latest <span className="text-[var(--accent-hi)]">major finding</span>
+        <span className="mt-2 block text-[0.95rem] leading-relaxed text-paper/85">
+          A client&rsquo;s{' '}
+          <span className="relative inline-block h-[0.95em] w-[4.6em] translate-y-[0.12em] overflow-hidden rounded-[1px] bg-paper align-baseline">
+            <span aria-hidden className="absolute inset-0 grid place-items-center font-mono text-[0.6rem] uppercase tracking-[0.18em] text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100">classified</span>
+          </span>
+          <span className="sr-only">(redacted)</span>{' '}
+          production data, reachable far beyond its boundary.
         </span>
-        <span className="mt-2 block text-sm leading-relaxed text-mute">
-          {milestone.title}, escalated to a regulatory breach assessment.
-        </span>
-
-        <span className="mt-5 flex items-center gap-2 border-t border-[var(--accent)]/20 pt-3 font-mono text-[0.75rem] text-[var(--accent-hi)]">
-          <span aria-hidden className="text-dim">&gt;</span>
-          open the report
-          <ArrowRight aria-hidden strokeWidth={1.75} className="size-4 transition group-hover:translate-x-1" />
+        <span className="mt-2 inline-flex items-center gap-1.5 font-mono text-[0.75rem] text-[var(--accent-hi)] underline decoration-[var(--accent)]/40 underline-offset-4 transition group-hover:decoration-[var(--accent)]">
+          read the report <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
         </span>
       </Link>
     </motion.div>

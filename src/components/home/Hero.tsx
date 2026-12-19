@@ -26,7 +26,7 @@ export function Hero() {
           <span className="h-px w-5 bg-[var(--accent)]" />
           {site.location} · {experienceYears} years in security
         </motion.div>
-        <div className="lg:grid lg:grid-cols-[1fr_22rem] lg:items-center lg:gap-10">
+        <div className="lg:grid lg:grid-cols-[1fr_19rem] lg:items-start lg:gap-10">
         <h1 className="mt-6 text-paper md:mt-9">
           <motion.span initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.1 }}
             className="display block text-[clamp(4rem,10vw,9rem)] leading-[0.92]">
@@ -37,7 +37,7 @@ export function Hero() {
             Marouani<span className="text-[var(--accent)]">.</span>
           </motion.span>
         </h1>
-        <FindingSignal className="hidden lg:mt-9 lg:block" />
+        <FindingSignal className="hidden lg:mt-16 lg:block" />
         </div>
 
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8, ease }}
