@@ -80,8 +80,13 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
                 <div className="mt-1 text-mute">{e.subtitle}</div>
                 {e.headline && <p className="mt-4 text-lg text-[var(--accent-hi)]">{e.headline}</p>}
                 {e.points.length > 0 && (
-                  <ul className={cn('mt-4 space-y-2 text-sm leading-relaxed text-paper/75', !right && 'md:ml-auto')}>
-                    {e.points.map((p) => <li key={p}>{p}</li>)}
+                  <ul className={cn('mt-5 max-w-xl space-y-3 text-left text-[0.92rem] leading-relaxed text-paper/70', !right && 'md:ml-auto')}>
+                    {e.points.map((p) => (
+                      <li key={p} className="relative pl-6">
+                        <span aria-hidden className="absolute left-0.5 top-[0.6em] size-[7px] rotate-45 border border-[var(--accent)] bg-[color-mix(in_oklab,var(--accent)_35%,transparent)]" />
+                        <Marked text={p} />
+                      </li>
+                    ))}
                   </ul>
                 )}
                 {e.image && (
@@ -101,6 +106,23 @@ export function BladeTimeline({ entries }: { entries: PathEntry[] }) {
         })}
       </ol>
     </div>
+  )
+}
+
+/** `**lead**` reads as the line's headline; `==term==` gets a highlighter stroke in the entry's accent. */
+function Marked({ text }: { text: string }) {
+  const terms = (t: string, k: string) =>
+    t.split(/==(.+?)==/g).map((part, i) =>
+      i % 2 ? (
+        <mark key={k + i} className="rounded-[2px] bg-transparent bg-[linear-gradient(transparent_58%,color-mix(in_oklab,var(--accent)_30%,transparent)_58%)] px-0.5 text-paper">{part}</mark>
+      ) : part,
+    )
+  return (
+    <>
+      {text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
+        i % 2 ? <strong key={i} className="font-medium text-paper">{terms(part, `b${i}-`)}</strong> : terms(part, `t${i}-`),
+      )}
+    </>
   )
 }
 
