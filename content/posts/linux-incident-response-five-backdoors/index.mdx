@@ -217,7 +217,7 @@ The *Scan* button on the scoreboard never asked the box anything. A compromised 
 
 That's the general lesson: **don't trust the tools of the machine you're investigating**. Real responders boot from clean media, read the disk from another machine, or use tools they brought with them.
 
-The checker had one blind spot, which only showed up when replaying it for this post. Killing the box's main process (`kill 7`, or `kill 1`) restarts the container, and the fake kworker only starts on first boot. So the listener disappears and the *Listener* check passes without anyone finding it. You can try it in the simulation above. On a real server the attacker would have made the listener restart with the machine, and that "fix" would have lasted until the next reboot. TODO(taha): say whether anyone passed the finale this way, if the scoreboard data shows it.
+The checker had one blind spot, which only showed up when replaying it for this post. Killing the box's main process (`kill 7`, or `kill 1`) restarts the container, and the fake kworker only starts on first boot. So the listener disappears and the *Listener* check passes without anyone finding it. You can try it in the simulation above. On a real server the attacker would have made the listener restart with the machine, and that "fix" would have lasted until the next reboot.
 
 ## In the lab: the finale
 

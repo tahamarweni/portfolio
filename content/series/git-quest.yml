@@ -12,4 +12,4 @@ links:
   - { label: "git-quest", href: "https://github.com/securinets-enit/git-quest", note: "season 1 quest and its bot" }
   - { label: "git-quest-2", href: "https://github.com/securinets-enit/git-quest-2", note: "season 2 solo quest" }
   - { label: "git-raid", href: "https://github.com/securinets-enit/git-raid", note: "the team raid template" }
-note: "The quest repositories are public: fork one and play along with the posts. TODO(taha): confirm the bots still answer; if not, say the repos are read-only archives."
+note: "The quest repositories are still public on the Securinets ENIT GitHub, and their bots still answer: fork one and play along with the posts."

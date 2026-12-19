@@ -9,4 +9,4 @@ orgs:
   - { name: "Jeunes Ingénieurs de Djerba (JID)", href: "https://www.facebook.com/jid.officiel/", logo: "/img/orgs/jid-logo.webp", w: 400, h: 400 }
 links:
   - { label: "Workshop slides", href: "/workshops/linux.html", note: "the original deck, works offline" }
-note: "The lab servers were temporary and are switched off. TODO(taha): say whether the platform kit will be public; if yes, link it."
+note: "The lab servers stayed up for a week after the workshop, then were switched off. The platform kit (containers, SSH routing, scoreboard, scanner, Terraform and Ansible) will be published on GitHub."

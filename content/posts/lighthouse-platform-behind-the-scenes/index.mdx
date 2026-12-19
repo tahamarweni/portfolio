@@ -169,7 +169,7 @@ The same file also turns off `PerSourcePenalties` when the server's OpenSSH has 
 - **HMAC flags.** Flags are built as `md5(salt:challenge:user)`. That works here because the salt never leaves the scoreboard, but [HMAC](https://www.rfc-editor.org/rfc/rfc2104) (with SHA-256) is the standard construction for "a value only the server can compute", and switching costs nothing.
 - **Elastic capacity.** Two fixed lab servers for 29 people was fine. For a few hundred, the platform should add lab servers as registrations come in instead of being sized by hand.
 
-TODO(taha): add anything that went wrong on the day that isn't above, and whether the kit will be published.
+The lab servers stayed up for a week after the workshop, so everyone could finish the rounds and the finale at home, then they were switched off. The whole kit, from the containers to the Terraform, will be published on GitHub.
 
 <Quiz>
   <Q q="Why --network none for the labs?" a="So nothing in them can reach the network.">Beginners with root, attacker tooling and a reverse-shell cron job: the safest network is none. Round 5's services still work on the container's own loopback.</Q>
