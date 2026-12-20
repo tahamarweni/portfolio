@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { ArticleHero } from '@/components/content/ArticleHero'
 import { Reveal } from '@/components/home/Reveal'
 import { SeriesCredits } from '@/components/content/SeriesCredits'
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/series/[slug]'>): Promise<Metadata> {
   const s = getSeries((await params).slug)
-  return s ? { title: `${s.title} — series`, description: s.summary } : {}
+  return s ? { title: `${s.title} — series`, description: s.summary, ...seo(s.url, { title: s.title, description: s.summary }) } : {}
 }
 
 export default async function SeriesPage({ params }: PageProps<'/series/[slug]'>) {

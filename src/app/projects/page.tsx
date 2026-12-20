@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { Container } from '@/components/ui/primitives'
 import { PageHeader } from '@/components/content/PageHeader'
 import { ProjectsSplit, type BuildCard } from '@/components/projects/ProjectsSplit'
@@ -7,7 +8,7 @@ import { milestones, projects } from '@/lib/site'
 import { projectWriting } from '@/lib/content'
 import { projectField } from '@/lib/wordfield'
 
-export const metadata: Metadata = { title: 'Projects', description: 'Milestones and findings on one side, builds and open source on the other: client pentests, research, red and purple team infrastructure, detection-as-code, AI security and malware analysis.' }
+export const metadata: Metadata = { title: 'Projects', description: 'Milestones and findings on one side, builds and open source on the other: client pentests, research, red and purple team infrastructure, detection-as-code, AI security and malware analysis.', ...seo('/projects') }
 
 /** two sides: the record (findings, research, rankings) and the workshop (what I built) */
 export default function ProjectsPage() {

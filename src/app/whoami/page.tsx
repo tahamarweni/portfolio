@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { Container } from '@/components/ui/primitives'
 import { HtbCard } from '@/components/content/HtbCard'
 import { Reveal } from '@/components/home/Reveal'
@@ -9,7 +10,7 @@ import { RavenMark } from '@/components/brand/RavenMark'
 import { htb } from '@/lib/content'
 import { site, experience, education, skills, certifications, rankings, findings, languages, oneLiner, experienceYears, slug } from '@/lib/site'
 
-export const metadata: Metadata = { title: 'Profile', description: `${site.name}: DevSecOps experience, education, skills and security findings.` }
+export const metadata: Metadata = { title: 'Profile', description: `About ${site.name}, platform security engineer and researcher: experience, education, skills, rankings and security findings.`, ...seo('/whoami') }
 
 // two blades: training first, oldest to newest; then the work, most recent first (the order of the CV)
 const schooling: PathEntry[] = [...education].reverse().map((e) => ({ period: e.period, title: e.short, subtitle: e.degree, stance: 'neutral', kind: 'education', points: e.points }))

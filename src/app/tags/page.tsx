@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { Container } from '@/components/ui/primitives'
 import { PageHeader } from '@/components/content/PageHeader'
 import { allTags } from '@/lib/content'
 
-export const metadata: Metadata = { title: 'Tags' }
+export const metadata: Metadata = { title: 'Tags', ...seo('/tags') }
 
 export default function TagsPage() {
   const tags = allTags()

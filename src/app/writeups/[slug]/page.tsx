@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { MDXContent } from '@/components/mdx'
 import { Mitre } from '@/components/mdx/KillChain'
 import { ArticleHero } from '@/components/content/ArticleHero'
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<'/writeups/[slug]'>
   const w = getWriteup((await params).slug)
   if (!w) return {}
   const title = `${label.platform[w.platform]} ${w.title}`
-  return { title, description: w.summary, openGraph: { title, description: w.summary, type: 'article', publishedTime: w.date } }
+  return { title, description: w.summary, keywords: w.tags, ...seo(w.url, { title, description: w.summary, type: 'article', publishedTime: w.date, authors: [site.name], tags: w.tags }) }
 }
 
 export default async function WriteupPage({ params }: PageProps<'/writeups/[slug]'>) {
