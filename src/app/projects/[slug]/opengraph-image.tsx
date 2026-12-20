@@ -12,5 +12,5 @@ export function generateStaticParams() {
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const p = projects.find((x) => x.slug === slug)!
-  return ogImage({ kicker: `project · ${p.status}`, title: p.codename ?? p.name, sub: p.summary, stance: p.stance === 'offense' ? 'offense' : 'defense' })
+  return ogImage({ kicker: `project · ${p.status}`, title: p.codename ?? p.name, sub: p.summary, cover: p.cover, stance: p.stance === 'offense' ? 'offense' : 'defense' })
 }
