@@ -138,7 +138,7 @@ export function Nav() {
               className="flex h-[52px] items-center gap-3 pl-1 pr-1.5">
               <Link href="/" aria-label={`${site.name}, home`} data-track="nav" data-track-label="island-home" className="relative grid size-11 shrink-0 place-items-center rounded-full">
                 <Ring progress={progress} />
-                <RavenMark mono className="size-7" />
+                <RavenMark className="size-7" />
               </Link>
               <button type="button" onClick={expand} aria-label={`Show navigation. You are in: ${where.title}`} data-track="nav" data-track-label="island-open"
                 className="min-w-0 max-w-[min(56vw,22rem)] py-1 text-left">
@@ -165,7 +165,7 @@ export function Nav() {
 
               <div className="flex h-[52px] items-center gap-2 pl-2 pr-2">
                 <Link href="/" aria-label={`${site.name}, home`} className="group flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1 sm:gap-2.5 lg:pr-3 transition hover:bg-paper/[0.04]">
-                  <RavenMark mono className="size-8 transition duration-500 group-hover:rotate-[-6deg]" />
+                  <RavenMark className="size-8 transition duration-500 group-hover:rotate-[-6deg]" />
                   <span className="hidden min-[380px]:inline whitespace-nowrap text-[0.9rem] font-medium tracking-[-0.01em] text-paper">{site.name}</span>
                 </Link>
 
