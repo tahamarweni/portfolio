@@ -5,10 +5,11 @@
 export const site = {
   name: 'Taha Marouani',
   handle: 'tahamarweni',
-  url: 'https://taha-marouani.site',
-  title: 'Taha Marouani — Cloud Security & DevSecOps',
+  url: 'https://www.taha-marouani.site',
+  title: 'Taha Marouani — Platform Security Engineer & Researcher',
+  jobTitle: 'Platform Security Engineer',
   description:
-    'Security engineer across cloud, DevSecOps and detection: I look at an architecture like an attacker and fix it like a platform engineer. Writeups, research and field notes by Taha Marouani.',
+    'Taha Marouani, platform security engineer and researcher in Tunisia: penetration testing, cloud and Kubernetes security, detection engineering. Writeups, research and field notes.',
   roles: ['Cloud Security & DevSecOps', 'Penetration Testing', 'Detection Engineering', 'Red Team Infrastructure', 'DFIR & Threat Hunting'],
   location: 'Ben Arous, Tunisia',
   socials: {

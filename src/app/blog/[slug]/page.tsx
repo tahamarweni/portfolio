@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { ld, seo } from '@/lib/seo'
+import { site } from '@/lib/site'
 import { MDXContent } from '@/components/mdx'
 import { ArticleHero } from '@/components/content/ArticleHero'
 import { Toc } from '@/components/content/Toc'
@@ -15,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<'/blog/[slug]'>): Promise<Metadata> {
   const p = getPost((await params).slug)
   if (!p) return {}
-  return { title: p.title, description: p.summary, openGraph: { title: p.title, description: p.summary, type: 'article', publishedTime: p.date } }
+  return { title: p.title, description: p.summary, keywords: p.tags, ...seo(p.url, { title: p.title, description: p.summary, type: 'article', publishedTime: p.date, modifiedTime: p.updated ?? p.date, authors: [site.name], tags: p.tags }) }
 }
 
 /** a sticky side panel that scrolls on its own, independent of the page */
@@ -34,6 +36,12 @@ export default async function PostPage({ params }: PageProps<'/blog/[slug]'>) {
   const tags = [...new Set(p.tags)]   // a tag listed twice in front matter shows once
   return (
     <main data-stance={postStance(p)}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld({
+        '@type': 'BlogPosting', headline: p.title, description: p.summary, url: `${site.url}${p.url}`, mainEntityOfPage: `${site.url}${p.url}`,
+        datePublished: p.date, dateModified: p.updated ?? p.date, keywords: p.tags.join(', '), inLanguage: 'en',
+        image: `${site.url}${p.url}/opengraph-image`, author: { '@id': `${site.url}/#person`, '@type': 'Person', name: site.name, url: site.url },
+        ...(p.series ? { isPartOf: { '@type': 'CreativeWorkSeries', name: getSeries(p.series)?.title, url: `${site.url}/series/${p.series}` } } : {}),
+      }) }} />
       <ArticleHero cover={p.cover} title={p.title} summary={p.summary}
         crumbs={[{ label: 'blog', href: '/blog' }, { label: topic.slug, href: `/blog#${topic.slug}` }, ...(s ? [{ label: s.slug, href: s.url }] : [])]}>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-xs text-dim">

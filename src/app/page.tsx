@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import Link from 'next/link'
 import { Hero } from '@/components/home/Hero'
 import { Arsenal } from '@/components/home/Arsenal'
@@ -8,6 +10,9 @@ import { Container, SectionHead } from '@/components/ui/primitives'
 import { WriteupCard, PostRow, SeriesCard } from '@/components/content/Cards'
 import { posts, writeups, series, htb } from '@/lib/content'
 import { experience } from '@/lib/site'
+
+
+export const metadata: Metadata = { ...seo('/') }
 
 export default function Home() {
   const featuredSeries = ['infra-kes7a', 'what-the-sigma'].map((s) => series.find((x) => x.slug === s)).filter((s) => s !== undefined)

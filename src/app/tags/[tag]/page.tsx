@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { Container } from '@/components/ui/primitives'
 import { PageHeader } from '@/components/content/PageHeader'
 import { WriteupCard, PostRow } from '@/components/content/Cards'
@@ -10,7 +11,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<'/tags/[tag]'>): Promise<Metadata> {
-  return { title: `#${decodeURIComponent((await params).tag)}` }
+  const tag = (await params).tag
+  return { title: `#${decodeURIComponent(tag)}`, ...seo(`/tags/${tag}`) }
 }
 
 export default async function TagPage({ params }: PageProps<'/tags/[tag]'>) {

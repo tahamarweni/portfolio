@@ -65,7 +65,7 @@ function Footer() {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 22, color: '#a8a19a' }}>
       <span style={{ color: '#f7f2ee' }}>{site.name}</span>
-      <span>{site.url.replace('https://', '')}</span>
+      <span>{site.url.replace(/^https:\/\/(www\.)?/, '')}</span>
     </div>
   )
 }
@@ -131,7 +131,7 @@ export async function ogImage({ kicker, title, sub, stance = 'neutral', cover, f
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 22, color: '#a8a19a' }}>
             <span style={{ color: '#f7f2ee' }}>{site.name} · {TAGLINE}</span>
-            <span>{site.url.replace('https://', '')}</span>
+            <span>{site.url.replace(/^https:\/\/(www\.)?/, '')}</span>
           </div>
         </div>
       </div>

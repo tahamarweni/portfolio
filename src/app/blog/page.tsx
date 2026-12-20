@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { Container } from '@/components/ui/primitives'
 import { PageHeader } from '@/components/content/PageHeader'
 import { BlogExplorer, type BlogPost, type BlogSeries } from '@/components/content/BlogExplorer'
 import { posts, series, seriesParts, seriesTopic, postTopic, postStance, topicInfo, usedTopics, formatDate, partNo, getSeries } from '@/lib/content'
 import { blogField } from '@/lib/wordfield'
 
-export const metadata: Metadata = { title: 'Blog', description: 'Field notes on offensive and defensive security, DevOps and networking, organised by topic.' }
+export const metadata: Metadata = { title: 'Blog', description: 'Field notes on offensive and defensive security, DevOps and networking, organised by topic.', ...seo('/blog') }
 
 export default function BlogPage() {
   const topics = usedTopics()

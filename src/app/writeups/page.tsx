@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { Container } from '@/components/ui/primitives'
 import { WriteupCard } from '@/components/content/Cards'
 import { WriteupExplorer } from '@/components/content/WriteupExplorer'
@@ -6,7 +7,7 @@ import { PageHeader } from '@/components/content/PageHeader'
 import { writeups, label } from '@/lib/content'
 import { writeupField } from '@/lib/wordfield'
 
-export const metadata: Metadata = { title: 'Writeups', description: 'HackTheBox machines and sherlocks, TryHackMe rooms and CVE research.' }
+export const metadata: Metadata = { title: 'Writeups', description: 'HackTheBox machines and sherlocks, TryHackMe rooms and CVE research.', ...seo('/writeups') }
 
 export default function WriteupsPage() {
   const items = writeups.map((w) => ({

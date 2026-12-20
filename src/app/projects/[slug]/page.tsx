@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { seo } from '@/lib/seo'
 import { ArrowLeft } from 'lucide-react'
 import { Container } from '@/components/ui/primitives'
 import { Reveal } from '@/components/home/Reveal'
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<'/projects/[slug]'>): Promise<Metadata> {
   const p = getProject((await params).slug)
-  return p ? { title: `${p.codename ?? p.name} — project`, description: p.summary } : {}
+  return p ? { title: `${p.codename ?? p.name} — project`, description: p.summary, keywords: p.topics, ...seo(`/projects/${p.slug}`, { title: p.codename ?? p.name, description: p.summary }) } : {}
 }
 
 export default async function ProjectPage({ params }: PageProps<'/projects/[slug]'>) {
