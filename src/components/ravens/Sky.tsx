@@ -199,7 +199,7 @@ export function Sky() {
     // ---------- the pair ----------
     const COLORS = ['#d4925e', '#7f9fce']
     const MULS = [1, 0.93]
-    const PACE = 0.7
+    const PACE = 0.5
     const birds: Bird[] = []
     for (let i = 0; i < 2; i++) {
       const p = fromScreen(W * (0.3 + i * 0.08), H * (0.3 + i * 0.05), 260 + i * 40)
@@ -281,7 +281,7 @@ export function Sky() {
       }
       if (syntheticPointer) { mouse = null; syntheticPointer = false }
       scene = undefined
-      nextScene = clock + rnd(6, 13)
+      nextScene = clock + rnd(10, 20)
     }
     const start = (name: SceneName) => {
       if (still || ![...airScenes, ...ledgeScenes].includes(name)) return false
@@ -517,7 +517,7 @@ export function Sky() {
         // stalking: a slow circle round the pointer, watching it
         if (!mouse || now > G.until) wander(b, true)
         else {
-          G.a += dt * 0.5
+          G.a += dt * 0.35
           const R = mobile() ? 120 : 170
           target = fromScreen(mouse.x + Math.cos(G.a) * R, mouse.y + Math.sin(G.a) * R * 0.55, 60 + Math.sin(G.a * 2) * 40)
           // stalking turns into an attack now and then
@@ -556,7 +556,7 @@ export function Sky() {
         else {
           const m = mouse
           if (G.phase === 'circle') {
-            G.a += dt * 0.9 * G.side
+            G.a += dt * 0.65 * G.side
             const R = mobile() ? 110 : 150
             target = fromScreen(m.x + Math.cos(G.a) * R, m.y - 40 + Math.sin(G.a) * R * 0.5, 40)
             speed = 240; acc = 600
@@ -617,8 +617,8 @@ export function Sky() {
       const g = scene?.name === 'thermal' ? 0.98 : bout || mustFlap ? 0 : climb < -0.2 ? 1 : 0.9
       b.g += (g - b.g) * Math.min(1, dt * (g < b.g ? 6 : 2.5))
       b.glide = b.g
-      // ~3 beats a second; finish a beat before settling into the glide (no frozen half-strokes)
-      const beatHz = b.goal.kind === 'mob' || b.goal.kind === 'chase' || b.goal.kind === 'evade' ? 3.6 : 3.0
+      // ~2.4 beats a second; finish a beat before settling into the glide (no frozen half-strokes)
+      const beatHz = b.goal.kind === 'mob' || b.goal.kind === 'chase' || b.goal.kind === 'evade' ? 3.0 : 2.4
       const tc = (((b.phase / (Math.PI * 2)) % 1) + 1) % 1
       const coast = b.g > 0.6 && Math.abs(tc - 0.62) < 0.05
       if (!coast) b.phase += dt * Math.PI * 2 * beatHz * (b.g > 0.6 ? 0.6 : 1)
@@ -755,7 +755,7 @@ export function Sky() {
       clock += dt
       if (clock > perchScan) { scanPerches(); perchScan = clock + 1 }
       if (!still) tickScene(dt)
-      if (!scene && clock > nextDirect) { direct(); nextDirect = clock + rnd(1.5, 3) }
+      if (!scene && clock > nextDirect) { direct(); nextDirect = clock + rnd(3, 5.5) }
       for (const b of birds) {
         b.size = U() * b.mul
         if (b.mode === 'fly') { const a = steer(b, dt); animateFlight(b, a, dt) }
