@@ -14,6 +14,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const kind = `${label.platform[w.platform]} ${label.kind[w.kind].toLowerCase()}`
   return ogImage({
     kicker: ['writeup', kind, w.difficulty?.replace('-', ' ')].filter(Boolean).join(' · '),
-    title: w.title, sub: w.summary || undefined, stance: writeupStance(w) === 'defense' ? 'defense' : 'offense',
+    title: w.title, sub: w.summary || undefined, cover: w.cover?.src, stance: writeupStance(w) === 'defense' ? 'defense' : 'offense',
   })
 }

@@ -14,6 +14,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const series = p.series ? getSeries(p.series)?.title : undefined
   return ogImage({
     kicker: series ? `series · ${series}` : `field notes · ${topicInfo(postTopic(p)).title}`,
-    title: p.title, sub: p.summary || undefined, stance: postStance(p) === 'offense' ? 'offense' : 'defense',
+    title: p.title, sub: p.summary || undefined, cover: p.cover?.src, stance: postStance(p) === 'offense' ? 'offense' : 'defense',
   })
 }
